@@ -1,0 +1,122 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { getTenantContext } from "@/lib/auth";
+import { calculateWeightedProgress } from "@/lib/progress";
+
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+// GET /api/projects/[id] - Detalhes completos da obra
+export async function GET(req: NextRequest, { params }: RouteParams) {
+  const { id } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const project = await prisma.project.findFirst({
+    where: {
+      id,
+      tenantId: context.tenant.id, // Isolamento de Tenant estrito
+    },
+    include: {
+      stages: {
+        orderBy: { order: "asc" },
+      },
+      updates: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          author: { select: { name: true } },
+          stage: { select: { name: true } },
+        },
+      },
+      documents: {
+        orderBy: { createdAt: "desc" },
+      },
+      invites: {
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
+
+  if (!project) {
+    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+  }
+
+  const progress = calculateWeightedProgress(project.stages);
+
+  return NextResponse.json({
+    project: {
+      ...project,
+      progress,
+    },
+  });
+}
+
+// PATCH /api/projects/[id] - Atualiza dados gerais da obra
+export async function PATCH(req: NextRequest, { params }: RouteParams) {
+  const { id } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const {
+      name,
+      address,
+      clientName,
+      clientEmail,
+      clientPhone,
+      startDateExpected,
+      endDateExpected,
+      status,
+      coverImageUrl,
+    } = body;
+
+    const existing = await prisma.project.findFirst({
+      where: { id, tenantId: context.tenant.id },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
+    const updated = await prisma.project.update({
+      where: { id },
+      data: {
+        ...(name && { name }),
+        ...(address !== undefined && { address }),
+        ...(clientName !== undefined && { clientName }),
+        ...(clientEmail !== undefined && { clientEmail }),
+        ...(clientPhone !== undefined && { clientPhone }),
+        ...(startDateExpected !== undefined && {
+          startDateExpected: startDateExpected ? new Date(startDateExpected) : null,
+        }),
+        ...(endDateExpected !== undefined && {
+          endDateExpected: endDateExpected ? new Date(endDateExpected) : null,
+        }),
+        ...(status && { status }),
+        ...(coverImageUrl && { coverImageUrl }),
+      },
+      include: {
+        stages: { orderBy: { order: "asc" } },
+      },
+    });
+
+    const progress = calculateWeightedProgress(updated.stages);
+
+    return NextResponse.json({
+      success: true,
+      message: "Obra atualizada com sucesso.",
+      project: {
+        ...updated,
+        progress,
+      },
+    });
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erro ao atualizar obra.", details: error.message }, { status: 500 });
+  }
+}

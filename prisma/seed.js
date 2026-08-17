@@ -1,0 +1,208 @@
+const { PrismaClient } = require("@prisma/client");
+const bcrypt = require("bcryptjs");
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("🌱 Populando banco com dados de demonstração...");
+
+  await prisma.projectUpdate.deleteMany();
+  await prisma.document.deleteMany();
+  await prisma.stage.deleteMany();
+  await prisma.invite.deleteMany();
+  await prisma.project.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.tenant.deleteMany();
+
+  // 1. Criar Tenant
+  const tenant = await prisma.tenant.create({
+    data: {
+      name: "Studio Mariana Rios Arquitetura",
+      slug: "mariana-rios",
+      plan: "PRO",
+      brandColor: "#0f766e",
+      logoUrl: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=200&q=80",
+    },
+  });
+
+  // 2. Criar Usuário Dono (Owner)
+  const passwordHash = await bcrypt.hash("senha123", 10);
+  const user = await prisma.user.create({
+    data: {
+      tenantId: tenant.id,
+      name: "Mariana Rios",
+      email: "mariana@studiorios.com.br",
+      passwordHash,
+      role: "OWNER",
+      status: "ACTIVE",
+    },
+  });
+
+  // 3. Criar Obra Principal
+  const project1 = await prisma.project.create({
+    data: {
+      tenantId: tenant.id,
+      name: "Reforma Completa - Apto Jardins 340m²",
+      address: "Al. Lorena, 1420 - Jardins, São Paulo - SP",
+      clientName: "Carolina & Lucas Ferraz",
+      clientEmail: "carolina.ferraz@email.com",
+      clientPhone: "(11) 98765-4321",
+      startDateExpected: new Date("2026-06-01"),
+      endDateExpected: new Date("2026-11-30"),
+      startDateReal: new Date("2026-06-05"),
+      status: "IN_PROGRESS",
+      coverImageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+      magicToken: "jardins-340-token-demo",
+      stages: {
+        create: [
+          {
+            name: "Estudo Preliminar & Projeto Executivo",
+            order: 1,
+            weight: 2,
+            status: "COMPLETED",
+            completionPercent: 100,
+            dateExpectedStart: new Date("2026-06-01"),
+            dateExpectedEnd: new Date("2026-06-25"),
+            dateRealStart: new Date("2026-06-05"),
+            dateRealEnd: new Date("2026-06-24"),
+          },
+          {
+            name: "Demolição, Decapagem e Descarte",
+            order: 2,
+            weight: 3,
+            status: "COMPLETED",
+            completionPercent: 100,
+            dateExpectedStart: new Date("2026-06-26"),
+            dateExpectedEnd: new Date("2026-07-15"),
+            dateRealStart: new Date("2026-06-26"),
+            dateRealEnd: new Date("2026-07-16"),
+          },
+          {
+            name: "Instalações Elétricas, Hidráulicas e Ar-Condicionado",
+            order: 3,
+            weight: 4,
+            status: "IN_PROGRESS",
+            completionPercent: 75,
+            dateExpectedStart: new Date("2026-07-17"),
+            dateExpectedEnd: new Date("2026-08-30"),
+          },
+          {
+            name: "Gesso, Forros e Alvenarias",
+            order: 4,
+            weight: 3,
+            status: "IN_PROGRESS",
+            completionPercent: 30,
+            dateExpectedStart: new Date("2026-08-15"),
+            dateExpectedEnd: new Date("2026-09-15"),
+          },
+          {
+            name: "Revestimentos Cerâmicos, Porcelanatos e Mármores",
+            order: 5,
+            weight: 5,
+            status: "NOT_STARTED",
+            completionPercent: 0,
+            dateExpectedStart: new Date("2026-09-16"),
+            dateExpectedEnd: new Date("2026-10-20"),
+          },
+          {
+            name: "Marcenaria Fina e Iluminação Cênica",
+            order: 6,
+            weight: 4,
+            status: "NOT_STARTED",
+            completionPercent: 0,
+            dateExpectedStart: new Date("2026-10-21"),
+            dateExpectedEnd: new Date("2026-11-20"),
+          },
+          {
+            name: "Limpeza Fina & Entrega das Chaves",
+            order: 7,
+            weight: 1,
+            status: "NOT_STARTED",
+            completionPercent: 0,
+            dateExpectedStart: new Date("2026-11-21"),
+            dateExpectedEnd: new Date("2026-11-30"),
+          },
+        ],
+      },
+    },
+  });
+
+  // 4. Criar Diário de Obras
+  await prisma.projectUpdate.createMany({
+    data: [
+      {
+        projectId: project1.id,
+        authorId: user.id,
+        title: "Passagem das tubulações de ar VRF e dreno concluídas",
+        description:
+          "Equipe de climatização finalizou hoje os testes de estanqueidade nas linhas de cobre da suíte máster e living.",
+        imagesJson: JSON.stringify([
+          "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=800&q=80",
+        ]),
+        visibleToClient: true,
+        createdAt: new Date("2026-08-14T14:30:00Z"),
+      },
+      {
+        projectId: project1.id,
+        authorId: user.id,
+        title: "Nota Interna: Ajuste no quadro de distribuição QDG",
+        description:
+          "Verificamos que será necessário solicitar mais 2 disjuntores bipolares junto à fornecedora Schneider.",
+        imagesJson: JSON.stringify([]),
+        visibleToClient: false,
+        createdAt: new Date("2026-08-12T10:00:00Z"),
+      },
+      {
+        projectId: project1.id,
+        authorId: user.id,
+        title: "Finalização da demolição e liberação do espaço",
+        description:
+          "Todas as paredes acordadas foram removidas sem nenhuma intercorrência na estrutura. Caçambas retiradas.",
+        imagesJson: JSON.stringify([
+          "https://images.unsplash.com/photo-1541888946425-d0fbb180c5f7?auto=format&fit=crop&w=800&q=80",
+        ]),
+        visibleToClient: true,
+        createdAt: new Date("2026-07-16T17:00:00Z"),
+      },
+    ],
+  });
+
+  // 5. Criar Documentos
+  await prisma.document.createMany({
+    data: [
+      {
+        projectId: project1.id,
+        name: "Planta Baixa Humanizada - Layout Final R03.pdf",
+        type: "BLUEPRINT",
+        fileUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        fileSize: 4500000,
+      },
+      {
+        projectId: project1.id,
+        name: "Memorial Descritivo de Acabamentos e Pedras.pdf",
+        type: "REPORT",
+        fileUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        fileSize: 1250000,
+      },
+      {
+        projectId: project1.id,
+        name: "Cronograma Físico-Financeiro Aprovado.pdf",
+        type: "CONTRACT",
+        fileUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        fileSize: 850000,
+      },
+    ],
+  });
+
+  console.log("✅ Seed concluído com sucesso!");
+}
+
+main()
+  .catch((e) => {
+    console.error("Erro no seed:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

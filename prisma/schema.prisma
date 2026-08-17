@@ -1,0 +1,153 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  plan        String    @default("FREE") // FREE, PRO, ENTERPRISE
+  brandColor  String?   @default("#0f172a")
+  logoUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  users       User[]
+  projects    Project[]
+  invites     Invite[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  tenantId     String?
+  name         String
+  email        String      @unique
+  passwordHash String?
+  role         String      @default("OWNER") // OWNER, STAFF, CLIENT
+  status       String      @default("ACTIVE") // ACTIVE, INVITED, INACTIVE
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  tenant       Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updates      ProjectUpdate[]
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Project {
+  id                String         @id @default(cuid())
+  tenantId          String
+  name              String
+  address           String?
+  clientName        String?
+  clientEmail       String?
+  clientPhone       String?
+  startDateExpected DateTime?
+  endDateExpected   DateTime?
+  startDateReal     DateTime?
+  endDateReal       DateTime?
+  status            String         @default("IN_PROGRESS") // PLANNING, IN_PROGRESS, COMPLETED, PAUSED
+  coverImageUrl     String?
+  magicToken        String         @unique @default(uuid())
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  tenant            Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  stages            Stage[]
+  updates           ProjectUpdate[]
+  documents         Document[]
+  invites           Invite[]
+
+  @@index([tenantId])
+  @@map("projects")
+}
+
+model Stage {
+  id                String        @id @default(cuid())
+  projectId         String
+  name              String
+  order             Int           @default(0)
+  weight            Int           @default(1) // Peso para média ponderada
+  status            String        @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETED, DELAYED
+  completionPercent Int           @default(0) // 0 a 100%
+  dateExpectedStart DateTime?
+  dateExpectedEnd   DateTime?
+  dateRealStart     DateTime?
+  dateRealEnd       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  project           Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  updates           ProjectUpdate[]
+
+  @@index([projectId])
+  @@map("stages")
+}
+
+model ProjectUpdate {
+  id              String    @id @default(cuid())
+  projectId       String
+  stageId         String?
+  authorId        String?
+  title           String
+  description     String
+  imagesJson      String    @default("[]") // Lista de URLs em JSON
+  visibleToClient Boolean   @default(true)
+  isSystemEvent   Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage           Stage?    @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  author          User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([stageId])
+  @@map("project_updates")
+}
+
+model Document {
+  id          String        @id @default(cuid())
+  projectId   String
+  name        String
+  type        String        @default("OTHER") // BLUEPRINT, CONTRACT, BUDGET, REPORT, OTHER
+  fileUrl     String
+  fileSize    Int?          // Em bytes
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("documents")
+}
+
+model Invite {
+  id          String        @id @default(cuid())
+  tenantId    String
+  projectId   String?
+  email       String
+  token       String        @unique @default(uuid())
+  status      String        @default("PENDING") // PENDING, ACCEPTED, EXPIRED
+  expiresAt   DateTime
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  project     Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([projectId])
+  @@map("invites")
+}

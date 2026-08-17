@@ -1,0 +1,182 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { getTenantContext } from "@/lib/auth";
+import { STAGE_STATUS } from "@/types";
+
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+// POST /api/projects/[id]/stages - Adiciona uma nova etapa customizada na obra
+export async function POST(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, tenantId: context.tenant.id },
+    include: { stages: true },
+  });
+
+  if (!project) {
+    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+  }
+
+  try {
+    const body = await req.json();
+    const { name, weight, dateExpectedEnd } = body;
+
+    if (!name || !name.trim()) {
+      return NextResponse.json({ error: "Nome da etapa é obrigatório." }, { status: 400 });
+    }
+
+    const nextOrder = project.stages.length + 1;
+
+    const stage = await prisma.stage.create({
+      data: {
+        projectId,
+        name: name.trim(),
+        weight: weight ? Number(weight) : 1,
+        order: nextOrder,
+        status: STAGE_STATUS.NOT_STARTED,
+        completionPercent: 0,
+        dateExpectedEnd: dateExpectedEnd ? new Date(dateExpectedEnd) : null,
+      },
+    });
+
+    return NextResponse.json({ success: true, stage });
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erro ao criar etapa.", details: error.message }, { status: 500 });
+  }
+}
+
+// PATCH /api/projects/[id]/stages - Atualiza o status/percentual/dados de uma etapa existente
+export async function PATCH(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, tenantId: context.tenant.id },
+  });
+
+  if (!project) {
+    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+  }
+
+  try {
+    const body = await req.json();
+    const { stageId, status, completionPercent, name, weight, dateExpectedEnd } = body;
+
+    if (!stageId) {
+      return NextResponse.json({ error: "ID da etapa é obrigatório." }, { status: 400 });
+    }
+
+    const existingStage = await prisma.stage.findFirst({
+      where: { id: stageId, projectId },
+    });
+
+    if (!existingStage) {
+      return NextResponse.json({ error: "Etapa não encontrada." }, { status: 404 });
+    }
+
+    const statusChanged = status && status !== existingStage.status;
+
+    let newCompletionPercent = completionPercent !== undefined ? completionPercent : existingStage.completionPercent;
+    if (status === STAGE_STATUS.COMPLETED) {
+      newCompletionPercent = 100;
+    } else if (status === STAGE_STATUS.NOT_STARTED) {
+      newCompletionPercent = 0;
+    }
+
+    const updatedStage = await prisma.stage.update({
+      where: { id: stageId },
+      data: {
+        ...(name && { name: name.trim() }),
+        ...(weight !== undefined && { weight: Math.max(1, Number(weight)) }),
+        ...(status && { status }),
+        completionPercent: newCompletionPercent,
+        ...(dateExpectedEnd !== undefined && {
+          dateExpectedEnd: dateExpectedEnd ? new Date(dateExpectedEnd) : null,
+        }),
+      },
+    });
+
+    // Gatilho do diário quando o status muda
+    if (statusChanged) {
+      let statusLabel = "";
+      let emoji = "📋";
+      if (status === STAGE_STATUS.COMPLETED) {
+        statusLabel = "concluída";
+        emoji = "✅";
+      } else if (status === STAGE_STATUS.IN_PROGRESS) {
+        statusLabel = "iniciada";
+        emoji = "🚀";
+      } else if (status === STAGE_STATUS.DELAYED) {
+        statusLabel = "marcada como atrasada";
+        emoji = "⚠️";
+      } else {
+        statusLabel = "redefinida";
+        emoji = "🔄";
+      }
+
+      await prisma.projectUpdate.create({
+        data: {
+          projectId,
+          stageId: updatedStage.id,
+          authorId: context.user.userId,
+          title: `${emoji} Etapa "${updatedStage.name}" ${statusLabel}`,
+          description: `A etapa "${updatedStage.name}" teve seu status alterado para ${statusLabel} (${newCompletionPercent}% concluído).`,
+          visibleToClient: true,
+          isSystemEvent: true,
+        },
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      stage: updatedStage,
+      statusChanged,
+    });
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erro ao atualizar etapa.", details: error.message }, { status: 500 });
+  }
+}
+
+// DELETE /api/projects/[id]/stages - Remove uma etapa específica da obra
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const stageId = searchParams.get("stageId");
+
+  if (!stageId) {
+    return NextResponse.json({ error: "ID da etapa é obrigatório." }, { status: 400 });
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, tenantId: context.tenant.id },
+  });
+
+  if (!project) {
+    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+  }
+
+  try {
+    await prisma.stage.delete({
+      where: { id: stageId },
+    });
+
+    return NextResponse.json({ success: true, message: "Etapa removida com sucesso." });
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erro ao excluir etapa.", details: error.message }, { status: 500 });
+  }
+}

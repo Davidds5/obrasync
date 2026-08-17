@@ -1,0 +1,79 @@
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { TokenPayload } from "@/types";
+import prisma from "@/lib/prisma";
+
+const JWT_SECRET = process.env.JWT_SECRET || "obra-sync-secret-fallback";
+const AUTH_COOKIE_NAME = "obrasync_session";
+
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 10);
+}
+
+export async function comparePassword(password: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}
+
+export function signToken(payload: TokenPayload): string {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
+}
+
+export function verifyToken(token: string): TokenPayload | null {
+  try {
+    return jwt.verify(token, JWT_SECRET) as TokenPayload;
+  } catch {
+    return null;
+  }
+}
+
+export async function setSessionCookie(token: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7, // 7 dias
+  });
+}
+
+export async function clearSessionCookie() {
+  const cookieStore = await cookies();
+  cookieStore.set(AUTH_COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+export async function getCurrentUser(): Promise<TokenPayload | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return null;
+  return verifyToken(token);
+}
+
+export async function getTenantContext() {
+  const user = await getCurrentUser();
+  if (!user || !user.tenantId) {
+    return null;
+  }
+
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: user.tenantId },
+    include: {
+      users: {
+        select: { id: true, name: true, email: true, role: true, status: true },
+      },
+    },
+  });
+
+  if (!tenant) {
+    return null;
+  }
+
+  return { user, tenant };
+}
