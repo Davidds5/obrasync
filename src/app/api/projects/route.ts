@@ -84,10 +84,30 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const start = startDateExpected ? new Date(startDateExpected) : new Date();
+    const end = endDateExpected
+      ? new Date(endDateExpected)
+      : new Date(start.getTime() + 90 * 24 * 60 * 60 * 1000); // 90 dias padrão
+
+    const totalDays = Math.max(7, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+    const daysPerStage = Math.floor(totalDays / 7);
+
     const stagesToCreate =
       customStages && Array.isArray(customStages) && customStages.length > 0
         ? customStages
-        : getDefaultStages();
+        : getDefaultStages().map((stage, idx) => {
+            const stageStart = new Date(start.getTime() + idx * daysPerStage * 24 * 60 * 60 * 1000);
+            const stageEnd =
+              idx === 6
+                ? end
+                : new Date(stageStart.getTime() + (daysPerStage - 1) * 24 * 60 * 60 * 1000);
+
+            return {
+              ...stage,
+              dateExpectedStart: stageStart,
+              dateExpectedEnd: stageEnd,
+            };
+          });
 
     const project = await prisma.project.create({
       data: {
@@ -97,8 +117,8 @@ export async function POST(req: NextRequest) {
         clientName,
         clientEmail,
         clientPhone,
-        startDateExpected: startDateExpected ? new Date(startDateExpected) : null,
-        endDateExpected: endDateExpected ? new Date(endDateExpected) : null,
+        startDateExpected: start,
+        endDateExpected: end,
         coverImageUrl:
           coverImageUrl ||
           "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",

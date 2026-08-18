@@ -26,7 +26,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
   try {
     const body = await req.json();
-    const { name, weight, dateExpectedEnd } = body;
+    const { name, weight, dateExpectedStart, dateExpectedEnd } = body;
 
     if (!name || !name.trim()) {
       return NextResponse.json({ error: "Nome da etapa é obrigatório." }, { status: 400 });
@@ -42,6 +42,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         order: nextOrder,
         status: STAGE_STATUS.NOT_STARTED,
         completionPercent: 0,
+        dateExpectedStart: dateExpectedStart ? new Date(dateExpectedStart) : null,
         dateExpectedEnd: dateExpectedEnd ? new Date(dateExpectedEnd) : null,
       },
     });

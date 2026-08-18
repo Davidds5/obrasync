@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable} antialiased`}>
-      <body className="min-h-screen bg-slate-950 text-slate-100 selection:bg-teal-500 selection:text-white font-sans">
+      <body className="min-h-screen bg-[#faf8f5] text-stone-800 selection:bg-amber-700 selection:text-white font-sans">
         {children}
       </body>
     </html>

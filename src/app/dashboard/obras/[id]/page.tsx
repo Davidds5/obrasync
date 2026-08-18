@@ -1,80 +1,78 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
+  Compass,
   ArrowLeft,
+  Calendar,
+  Share2,
+  Paperclip,
   CheckCircle2,
   Clock,
-  AlertTriangle,
+  Circle,
   Plus,
-  Image as ImageIcon,
-  FileText,
-  Eye,
-  EyeOff,
   Send,
-  Share2,
-  Sparkles,
-  ExternalLink,
+  Lock,
+  Eye,
+  AlertTriangle,
+  FileText,
   Trash2,
-  Paperclip,
-  Edit3,
+  Image as ImageIcon,
+  Check,
+  ChevronRight,
 } from "lucide-react";
 
-export default function ProjectDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = use(params);
-  const projectId = resolvedParams.id;
+export default function ProjectManagementPage() {
+  const params = useParams();
   const router = useRouter();
+  const projectId = params.id as string;
 
   const [project, setProject] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"stages" | "updates" | "documents">("stages");
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Modal / Form Adicionar Nova Etapa Customizada
-  const [isAddStageOpen, setIsAddStageOpen] = useState(false);
-  const [newStageName, setNewStageName] = useState("");
-  const [newStageWeight, setNewStageWeight] = useState("2");
-  const [newStageEndDate, setNewStageEndDate] = useState("");
-  const [submittingStage, setSubmittingStage] = useState(false);
-
-  // Modal / Form Diário de Obra
+  // Form states for adding update
   const [updateTitle, setUpdateTitle] = useState("");
-  const [updateDesc, setUpdateDesc] = useState("");
+  const [updateDescription, setUpdateDescription] = useState("");
   const [updateStageId, setUpdateStageId] = useState("");
-  const [updateImageUrl, setUpdateImageUrl] = useState("");
-  const [updateImages, setUpdateImages] = useState<string[]>([]);
-  const [updateVisibleToClient, setUpdateVisibleToClient] = useState(true);
+  const [visibleToClient, setVisibleToClient] = useState(true);
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [submittingUpdate, setSubmittingUpdate] = useState(false);
 
-  // Modal Documento
+  // Form states for documents
   const [docName, setDocName] = useState("");
-  const [docType, setDocType] = useState("BLUEPRINT");
+  const [docCategory, setDocCategory] = useState("PLANTA_BAIXA");
   const [docUrl, setDocUrl] = useState("");
   const [submittingDoc, setSubmittingDoc] = useState(false);
 
-  // Mensagens
-  const [toastMsg, setToastMsg] = useState("");
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(""), 4000);
-  };
+  // Form states for new stage modal
+  const [isStageModalOpen, setIsStageModalOpen] = useState(false);
+  const [newStageName, setNewStageName] = useState("");
+  const [newStageDescription, setNewStageDescription] = useState("");
+  const [newStageWeight, setNewStageWeight] = useState(2);
+  const [newStageStartDate, setNewStageStartDate] = useState("");
+  const [newStageEndDate, setNewStageEndDate] = useState("");
+  const [submittingStage, setSubmittingStage] = useState(false);
 
   useEffect(() => {
     fetchProject();
   }, [projectId]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   const fetchProject = async () => {
     try {
       setLoading(true);
       const res = await fetch(`/api/projects/${projectId}`);
       if (!res.ok) {
-        if (res.status === 401) {
-          router.push("/");
-          return;
-        }
-        throw new Error("Obra não encontrada");
+        router.push("/dashboard");
+        return;
       }
       const data = await res.json();
       setProject(data.project);
@@ -85,524 +83,473 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
     }
   };
 
-  // Criar nova etapa customizada
+  const handleUpdateStageStatus = async (stageId: string, newStatus: string) => {
+    try {
+      const res = await fetch(`/api/projects/${projectId}/stages`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stageId, status: newStatus }),
+      });
+      if (res.ok) {
+        showToast("Status da etapa atualizado!");
+        fetchProject();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteStage = async (stageId: string, stageName: string) => {
+    if (!confirm(`Deseja realmente excluir a etapa "${stageName}"?`)) return;
+    try {
+      const res = await fetch(`/api/projects/${projectId}/stages?stageId=${stageId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        showToast("Etapa excluída com sucesso!");
+        fetchProject();
+      } else {
+        alert("Não foi possível excluir a etapa.");
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleCreateStage = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingStage(true);
-
     try {
       const res = await fetch(`/api/projects/${projectId}/stages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: newStageName,
-          weight: Number(newStageWeight) || 1,
+          description: newStageDescription,
+          weight: Number(newStageWeight),
+          dateExpectedStart: newStageStartDate || null,
           dateExpectedEnd: newStageEndDate || null,
         }),
       });
-
-      if (!res.ok) throw new Error("Erro ao criar etapa customizada.");
-
-      setNewStageName("");
-      setNewStageEndDate("");
-      setIsAddStageOpen(false);
-      showToast("Nova etapa customizada adicionada à obra!");
-      fetchProject();
-    } catch (err: any) {
-      alert(err.message);
+      if (res.ok) {
+        showToast("Nova etapa adicionada à obra!");
+        setIsStageModalOpen(false);
+        setNewStageName("");
+        setNewStageDescription("");
+        setNewStageWeight(2);
+        setNewStageStartDate("");
+        setNewStageEndDate("");
+        fetchProject();
+      }
+    } catch (err) {
+      console.error(err);
     } finally {
       setSubmittingStage(false);
     }
   };
 
-  // Excluir etapa
-  const handleDeleteStage = async (stageId: string, stageName: string) => {
-    if (!confirm(`Deseja realmente excluir a etapa "${stageName}"?`)) return;
-
-    try {
-      const res = await fetch(`/api/projects/${projectId}/stages?stageId=${stageId}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) throw new Error("Erro ao excluir etapa.");
-
-      showToast(`Etapa "${stageName}" excluída com sucesso!`);
-      fetchProject();
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
-
-  // Alterar status/percentual de etapa
-  const handleUpdateStageStatus = async (stageId: string, newStatus: string, newPercent?: number) => {
-    try {
-      const res = await fetch(`/api/projects/${projectId}/stages`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          stageId,
-          status: newStatus,
-          completionPercent: newPercent,
-        }),
-      });
-
-      if (!res.ok) throw new Error("Erro ao atualizar etapa.");
-
-      showToast("Etapa atualizada e registrado no Diário de Obras!");
-      fetchProject();
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
-
-  // Upload direto de imagem do computador/celular
-  const [uploadingImage, setUploadingImage] = useState(false);
-
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    setUploadingImage(true);
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const formData = new FormData();
-        formData.append("file", file);
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const formData = new FormData();
+      formData.append("file", file);
 
+      try {
         const res = await fetch("/api/upload", {
           method: "POST",
           body: formData,
         });
-
-        if (!res.ok) throw new Error("Falha no upload da foto.");
-
+        if (!res.ok) throw new Error("Erro no upload");
         const data = await res.json();
-        setUpdateImages((prev) => [...prev, data.url]);
+        setSelectedPhotos((prev) => [...prev, data.url]);
+        showToast(`Foto ${file.name} carregada!`);
+      } catch (err) {
+        alert(`Falha ao fazer upload de ${file.name}`);
       }
-      showToast("Foto(s) carregada(s) com sucesso!");
-    } catch (err: any) {
-      alert(err.message);
-    } finally {
-      setUploadingImage(false);
-      e.target.value = "";
     }
   };
 
-  const handleRemoveImage = (indexToRemove: number) => {
-    setUpdateImages((prev) => prev.filter((_, i) => i !== indexToRemove));
+  const handleRemoveImage = (index: number) => {
+    setSelectedPhotos((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Salvar publicação no Diário
   const handleCreateUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingUpdate(true);
-
     try {
       const res = await fetch(`/api/projects/${projectId}/updates`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: updateTitle,
-          description: updateDesc,
+          description: updateDescription,
           stageId: updateStageId || null,
-          images: updateImages,
-          visibleToClient: updateVisibleToClient,
+          visibleToClient,
+          photos: selectedPhotos,
         }),
       });
-
-      if (!res.ok) throw new Error("Erro ao salvar atualização.");
-
-      setUpdateTitle("");
-      setUpdateDesc("");
-      setUpdateImages([]);
-      showToast("Atualização publicada com sucesso no Diário!");
-      fetchProject();
-    } catch (err: any) {
-      alert(err.message);
+      if (res.ok) {
+        showToast("Relato adicionado ao diário!");
+        setUpdateTitle("");
+        setUpdateDescription("");
+        setUpdateStageId("");
+        setSelectedPhotos([]);
+        fetchProject();
+      }
+    } catch (err) {
+      console.error(err);
     } finally {
       setSubmittingUpdate(false);
     }
   };
 
-  // Salvar Documento
   const handleCreateDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingDoc(true);
-
     try {
       const res = await fetch(`/api/projects/${projectId}/documents`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: docName,
-          type: docType,
-          fileUrl: docUrl || "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          category: docCategory,
+          fileUrl: docUrl,
         }),
       });
-
-      if (!res.ok) throw new Error("Erro ao anexar documento.");
-
-      setDocName("");
-      setDocUrl("");
-      showToast("Documento anexado com sucesso!");
-      fetchProject();
-    } catch (err: any) {
-      alert(err.message);
+      if (res.ok) {
+        showToast("Documento disponibilizado!");
+        setDocName("");
+        setDocUrl("");
+        fetchProject();
+      }
+    } catch (err) {
+      console.error(err);
     } finally {
       setSubmittingDoc(false);
     }
   };
 
-  if (loading) {
+  const copyClientLink = () => {
+    const url = `${window.location.origin}/acompanhar/${project.magicToken}`;
+    navigator.clipboard.writeText(url);
+    showToast("Link do cliente copiado!");
+  };
+
+  if (loading || !project) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060913] text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] text-stone-500">
         <div className="flex items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
-          <span>Carregando dados da obra...</span>
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-amber-800 border-t-transparent" />
+          <span>Carregando detalhes da obra...</span>
         </div>
       </div>
     );
   }
 
-  if (!project) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#060913] text-white">
-        <p>Obra não encontrada.</p>
-        <Link href="/dashboard" className="mt-4 text-teal-400 hover:underline">
-          Voltar ao painel
-        </Link>
-      </div>
-    );
-  }
-
-  const clientPortalUrl = `/acompanhar/${project.magicToken}`;
-
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 selection:bg-teal-500 selection:text-white">
+    <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased">
       {/* Toast Notification */}
-      {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-teal-500/40 bg-teal-950/95 px-4 py-3 text-xs font-semibold text-teal-200 shadow-2xl backdrop-blur-md">
-          <Sparkles className="h-4 w-4 text-teal-400" />
-          <span>{toastMsg}</span>
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-amber-900 px-5 py-3 text-xs font-bold text-white shadow-xl">
+          <CheckCircle2 className="h-4 w-4" />
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header Superior */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-md">
+      {/* Header */}
+      <header className="border-b border-stone-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Link
               href="/dashboard"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="font-heading text-base font-bold text-white leading-tight">{project.name}</h1>
-              <p className="text-xs text-slate-400">Cliente: {project.clientName || "Não informado"}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="font-heading text-base font-bold text-stone-900">{project.name}</h1>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
+                  {project.progress?.percentage || 0}% Concluído
+                </span>
+              </div>
+              <p className="text-xs text-stone-500">{project.address || "Sem endereço"}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={copyClientLink}
+              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-900"
+            >
+              <Share2 className="h-3.5 w-3.5 text-amber-800" />
+              <span className="hidden sm:inline">Copiar Link do Cliente</span>
+            </button>
             <Link
-              href={clientPortalUrl}
-              className="flex items-center gap-1.5 rounded-xl border border-teal-500/30 bg-teal-950/40 px-3.5 py-2 text-xs font-semibold text-teal-300 transition hover:bg-teal-900/50"
+              href={`/acompanhar/${project.magicToken}`}
+              className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800"
             >
               <Eye className="h-3.5 w-3.5" />
               <span>Ver como Cliente</span>
-              <ExternalLink className="h-3 w-3" />
             </Link>
-
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(window.location.origin + clientPortalUrl);
-                showToast("Link do cliente copiado para a área de transferência!");
-              }}
-              className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>Copiar Link do Cliente</span>
-            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-8">
-        {/* Banner com Capa e Progresso Geral */}
-        <div className="relative mb-8 overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-slate-900/90 to-[#0b1120] p-6 md:p-8">
+        {/* Banner do Projeto com Progresso Ponderado */}
+        <div className="mb-8 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-teal-950 px-3 py-0.5 text-xs font-semibold text-teal-400 border border-teal-800/40">
-                  {project.status === "IN_PROGRESS" ? "Em Andamento" : project.status}
-                </span>
-                <span className="text-xs text-slate-400">• {project.address || "Local não informado"}</span>
-              </div>
-              <h2 className="font-heading mt-3 text-3xl font-extrabold text-white">
-                {project.progress?.percentage || 0}% Concluído
-              </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                Progresso ponderado baseado nas {project.stages.length} etapas customizadas desta obra.
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                Resumo da Obra
+              </span>
+              <h2 className="font-heading text-xl font-bold text-stone-900">{project.name}</h2>
+              <p className="text-xs text-stone-600">
+                Cliente: <strong className="text-stone-800">{project.clientName || "Não informado"}</strong> • Início:{" "}
+                {project.startDateExpected
+                  ? new Date(project.startDateExpected).toLocaleDateString("pt-BR")
+                  : "A definir"}{" "}
+                • Término:{" "}
+                {project.endDateExpected
+                  ? new Date(project.endDateExpected).toLocaleDateString("pt-BR")
+                  : "A definir"}
               </p>
             </div>
 
-            {/* Barra de Progresso Grande */}
-            <div className="w-full md:max-w-md">
-              <div className="mb-2 flex justify-between text-xs font-semibold text-slate-300">
-                <span>Evolução da Obra</span>
-                <span className="font-bold text-teal-400">{project.progress?.percentage || 0}%</span>
+            <div className="w-full md:w-80">
+              <div className="flex justify-between text-xs mb-2 font-semibold text-stone-700">
+                <span>Progresso Ponderado Real</span>
+                <span className="text-amber-900 font-bold">{project.progress?.percentage || 0}%</span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-amber-700 to-amber-900 transition-all duration-500"
                   style={{ width: `${project.progress?.percentage || 0}%` }}
                 />
               </div>
+              <p className="mt-2 text-[11px] text-stone-500 text-right">
+                {project.progress?.completedStages || 0} de {project.progress?.totalStages || 0} fases concluídas
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Tabs de Navegação */}
-        <div className="mb-6 flex border-b border-slate-800">
+        {/* Abas de Navegação */}
+        <div className="mb-6 flex gap-2 border-b border-stone-200 pb-3">
           <button
             onClick={() => setActiveTab("stages")}
-            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs sm:text-sm font-bold transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
               activeTab === "stages"
-                ? "border-teal-400 text-teal-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
             }`}
           >
-            <Clock className="h-4 w-4" />
-            <span>Etapas Customizáveis ({project.stages.length})</span>
+            <Clock className="h-3.5 w-3.5" />
+            <span>Fases & Cronograma ({project.stages?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("updates")}
-            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs sm:text-sm font-bold transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
               activeTab === "updates"
-                ? "border-teal-400 text-teal-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
             }`}
           >
-            <ImageIcon className="h-4 w-4" />
-            <span>Diário de Obra ({project.updates.length})</span>
+            <Send className="h-3.5 w-3.5" />
+            <span>Diário de Obra ({project.updates?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("documents")}
-            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs sm:text-sm font-bold transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
               activeTab === "documents"
-                ? "border-teal-400 text-teal-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
             }`}
           >
-            <FileText className="h-4 w-4" />
-            <span>Documentos & Plantas ({project.documents.length})</span>
+            <Paperclip className="h-3.5 w-3.5" />
+            <span>Documentos & Plantas ({project.documents?.length || 0})</span>
           </button>
         </div>
 
-        {/* TAB 1: ETAPAS & CRONOGRAMA CUSTOMIZÁVEIS */}
+        {/* Conteúdo da Aba: Fases & Cronograma */}
         {activeTab === "stages" && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-              <div className="text-xs text-slate-300">
-                🛠️ <strong className="text-white">Etapas 100% Customizáveis:</strong> Você pode adicionar, renomear ou remover etapas para atender o escopo específico deste projeto (ex: Piscina, Fachada, Paisagismo, etc).
-              </div>
-
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-stone-500">
+                Altere o status das etapas para atualizar automaticamente o progresso do cliente.
+              </p>
               <button
-                onClick={() => setIsAddStageOpen(true)}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 transition shrink-0"
+                onClick={() => setIsStageModalOpen(true)}
+                className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-800"
               >
-                <Plus className="h-4 w-4" />
-                <span>Adicionar Nova Etapa</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>Adicionar Etapa</span>
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/40">
-              <div className="divide-y divide-slate-800/80">
-                {project.stages.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-slate-400">
-                    Nenhuma etapa cadastrada ainda nesta obra. Clique no botão acima para adicionar!
-                  </div>
-                ) : (
-                  project.stages.map((stage: any, index: number) => {
-                    const isCompleted = stage.status === "COMPLETED";
-                    const isInProgress = stage.status === "IN_PROGRESS";
+            <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
+                  <tr>
+                    <th className="py-3 px-4">Ordem / Nome da Etapa</th>
+                    <th className="py-3 px-4">Peso</th>
+                    <th className="py-3 px-4">Datas Previstas</th>
+                    <th className="py-3 px-4">Status Atual</th>
+                    <th className="py-3 px-4 text-right">Ação</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-stone-700">
+                  {project.stages?.map((stage: any, index: number) => {
                     const isDelayed =
+                      stage.status !== "COMPLETED" &&
                       stage.dateExpectedEnd &&
-                      new Date(stage.dateExpectedEnd) < new Date() &&
-                      !isCompleted;
+                      new Date(stage.dateExpectedEnd) < new Date();
 
                     return (
-                      <div
-                        key={stage.id}
-                        className="flex flex-col justify-between gap-4 p-4 sm:p-5 transition hover:bg-slate-850/30 md:flex-row md:items-center"
-                      >
-                        <div className="flex items-start gap-3.5">
-                          <div
-                            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                              isCompleted
-                                ? "bg-emerald-500 text-slate-950"
-                                : isInProgress
-                                ? "bg-teal-500/20 text-teal-400 border border-teal-500/40"
-                                : "bg-slate-800 text-slate-400"
-                            }`}
-                          >
-                            {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
-                          </div>
-
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-heading text-sm sm:text-base font-bold text-white">{stage.name}</h4>
-                              <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-                                Peso: {stage.weight}
-                              </span>
-                              {isDelayed && (
-                                <span className="flex items-center gap-1 rounded bg-rose-950/80 px-2 py-0.5 text-[10px] font-semibold text-rose-300 border border-rose-800/50">
-                                  <AlertTriangle className="h-3 w-3" />
-                                  Atrasada
-                                </span>
+                      <tr key={stage.id} className="hover:bg-stone-50/70 transition">
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[11px] font-bold text-stone-600">
+                              {index + 1}
+                            </span>
+                            <div>
+                              <p className="font-bold text-stone-900">{stage.name}</p>
+                              {stage.description && (
+                                <p className="text-[11px] text-stone-500">{stage.description}</p>
                               )}
                             </div>
-                            <p className="mt-1 text-xs text-slate-400">
-                              {stage.dateExpectedEnd
-                                ? `Previsão de término: ${new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")}`
-                                : "Sem data limite cadastrada"}
-                            </p>
                           </div>
-                        </div>
-
-                        {/* Ações de Status e Exclusão */}
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            onClick={() => handleUpdateStageStatus(stage.id, "NOT_STARTED", 0)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                              stage.status === "NOT_STARTED"
-                                ? "bg-slate-800 text-white border border-slate-700"
-                                : "text-slate-400 hover:bg-slate-800"
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-stone-600">
+                          Peso {stage.weight}
+                        </td>
+                        <td className="py-3.5 px-4 text-stone-500">
+                          {stage.dateExpectedStart
+                            ? new Date(stage.dateExpectedStart).toLocaleDateString("pt-BR")
+                            : "—"}{" "}
+                          até{" "}
+                          {stage.dateExpectedEnd
+                            ? new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")
+                            : "—"}
+                          {isDelayed && (
+                            <span className="ml-2 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
+                              <AlertTriangle className="h-3 w-3" /> Atrasada
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <select
+                            value={stage.status}
+                            onChange={(e) => handleUpdateStageStatus(stage.id, e.target.value)}
+                            className={`rounded-xl px-2.5 py-1 text-xs font-bold border focus:outline-none ${
+                              stage.status === "COMPLETED"
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                : stage.status === "IN_PROGRESS"
+                                ? "bg-amber-50 text-amber-900 border-amber-300"
+                                : "bg-stone-50 text-stone-600 border-stone-300"
                             }`}
                           >
-                            Não Iniciada
-                          </button>
-
-                          <button
-                            onClick={() => handleUpdateStageStatus(stage.id, "IN_PROGRESS", 50)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                              stage.status === "IN_PROGRESS"
-                                ? "bg-teal-950 text-teal-300 border border-teal-800 font-semibold"
-                                : "text-slate-400 hover:bg-slate-800"
-                            }`}
-                          >
-                            Em Andamento (50%)
-                          </button>
-
-                          <button
-                            onClick={() => handleUpdateStageStatus(stage.id, "COMPLETED", 100)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                              isCompleted
-                                ? "bg-emerald-600 text-white font-semibold"
-                                : "text-slate-400 hover:bg-slate-800"
-                            }`}
-                          >
-                            Concluir (100%)
-                          </button>
-
+                            <option value="NOT_STARTED">Não Iniciada</option>
+                            <option value="IN_PROGRESS">Em Andamento</option>
+                            <option value="COMPLETED">Concluída</option>
+                          </select>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
                           <button
                             onClick={() => handleDeleteStage(stage.id, stage.name)}
                             title="Excluir Etapa"
-                            className="rounded-lg p-2 text-slate-500 hover:bg-rose-950/60 hover:text-rose-400 transition"
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
-                        </div>
-                      </div>
+                        </td>
+                      </tr>
                     );
-                  })
-                )}
-              </div>
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
 
-        {/* TAB 2: DIÁRIO DE OBRA */}
+        {/* Conteúdo da Aba: Diário de Obra */}
         {activeTab === "updates" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {/* Formulário de Nova Publicação */}
-            <div className="rounded-2xl border border-slate-850 bg-slate-900/60 p-6">
-              <h3 className="font-heading text-base font-bold text-white">Nova Atualização no Diário</h3>
-              <p className="text-xs text-slate-400">Registre fotos e o andamento para o cliente.</p>
-
-              <form onSubmit={handleCreateUpdate} className="mt-4 space-y-3.5">
+            {/* Formulário Novo Relato */}
+            <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 className="font-heading text-base font-bold text-stone-900 mb-4">Novo Relato no Diário</h3>
+              <form onSubmit={handleCreateUpdate} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Título do Relato *</label>
+                  <label className="block text-xs font-medium text-stone-700">Título do Relato *</label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Assentamento do piso concluído"
+                    placeholder="Ex: Concretagem da laje e alvenaria iniciada"
                     value={updateTitle}
                     onChange={(e) => setUpdateTitle(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Vincular a uma Etapa</label>
+                  <label className="block text-xs font-medium text-stone-700">Descrição Detalhada</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Conte o que foi realizado na obra hoje..."
+                    value={updateDescription}
+                    onChange={(e) => setUpdateDescription(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Vincular a uma Etapa</label>
                   <select
                     value={updateStageId}
                     onChange={(e) => setUpdateStageId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-teal-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
                   >
-                    <option value="">Geral / Nenhuma etapa específica</option>
-                    {project.stages.map((st: any) => (
-                      <option key={st.id} value={st.id}>
-                        {st.name}
+                    <option value="">Geral / Sem etapa específica</option>
+                    {project.stages?.map((stage: any) => (
+                      <option key={stage.id} value={stage.id}>
+                        {stage.name}
                       </option>
                     ))}
                   </select>
                 </div>
 
+                {/* Upload de Fotos */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Descrição Detalhada *</label>
-                  <textarea
-                    rows={3}
-                    required
-                    placeholder="Explique o que foi feito hoje no canteiro de obras..."
-                    value={updateDesc}
-                    onChange={(e) => setUpdateDesc(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
-                  />
-                </div>
+                  <label className="block text-xs font-medium text-stone-700">Fotos da Obra</label>
+                  <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-3 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                    <ImageIcon className="h-4 w-4" />
+                    <span>📸 Escolher fotos do computador / celular</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                  </label>
 
-                {/* Upload Direto de Fotos da Galeria/Câmera */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-300">Fotos da Obra</label>
-                  
-                  <div className="mt-1.5 flex flex-col gap-2">
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-teal-500/50 bg-teal-950/20 px-4 py-3 text-xs font-semibold text-teal-300 transition hover:bg-teal-950/40 hover:border-teal-400">
-                      <ImageIcon className="h-4 w-4 text-teal-400" />
-                      <span>{uploadingImage ? "Enviando foto..." : "📸 Escolher fotos do computador / celular"}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        disabled={uploadingImage}
-                        onChange={handleFileUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-
-                  {updateImages.length > 0 && (
+                  {/* Previews de Fotos */}
+                  {selectedPhotos.length > 0 && (
                     <div className="mt-3 grid grid-cols-3 gap-2">
-                      {updateImages.map((img, idx) => (
-                        <div key={idx} className="group relative h-20 overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
-                          <img src={img} alt="Preview" className="h-full w-full object-cover" />
+                      {selectedPhotos.map((photoUrl, idx) => (
+                        <div key={idx} className="group relative h-16 w-full rounded-xl overflow-hidden border border-stone-300">
+                          <img src={photoUrl} alt="Preview" className="h-full w-full object-cover" />
                           <button
                             type="button"
                             onClick={() => handleRemoveImage(idx)}
-                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white text-[10px] opacity-90 transition hover:scale-110 hover:opacity-100"
-                            title="Remover foto"
+                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-stone-900/80 text-white text-[10px] transition hover:bg-rose-600"
                           >
                             ✕
                           </button>
@@ -612,147 +559,136 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                   )}
                 </div>
 
-                {/* Toggle Visível para Cliente */}
-                <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3">
-                  <div className="flex items-center gap-2">
-                    {updateVisibleToClient ? (
-                      <Eye className="h-4 w-4 text-emerald-400" />
-                    ) : (
-                      <EyeOff className="h-4 w-4 text-amber-400" />
-                    )}
-                    <div>
-                      <p className="text-xs font-semibold text-white">
-                        {updateVisibleToClient ? "Visível para o Cliente" : "Nota Interna (Privado)"}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        {updateVisibleToClient ? "Aparecerá no link do cliente" : "Apenas o escritório enxerga"}
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={updateVisibleToClient}
-                    onChange={(e) => setUpdateVisibleToClient(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-700 text-teal-500 focus:ring-teal-400"
+                    id="clientVisible"
+                    checked={visibleToClient}
+                    onChange={(e) => setVisibleToClient(e.target.checked)}
+                    className="h-4 w-4 rounded border-stone-300 text-amber-900 focus:ring-amber-800"
                   />
+                  <label htmlFor="clientVisible" className="text-xs text-stone-700">
+                    Visível no portal do cliente
+                  </label>
                 </div>
 
                 <button
                   type="submit"
                   disabled={submittingUpdate}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-400 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-900 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 disabled:opacity-50"
                 >
-                  <Send className="h-4 w-4" />
-                  <span>{submittingUpdate ? "Publicando..." : "Publicar no Diário"}</span>
+                  <Send className="h-3.5 w-3.5" />
+                  <span>{submittingUpdate ? "Publicando..." : "Publicar Relato"}</span>
                 </button>
               </form>
             </div>
 
-            {/* Feed de Atualizações */}
-            <div className="space-y-4 lg:col-span-2">
-              <h3 className="font-heading text-base font-bold text-white">Histórico do Diário</h3>
+            {/* Timeline do Diário */}
+            <div className="lg:col-span-2 space-y-4">
+              <h3 className="font-heading text-base font-bold text-stone-900">Histórico de Publicações</h3>
 
-              {project.updates.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-400">
-                  Nenhuma publicação no diário de obra ainda.
+              {project.updates?.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-8 text-center text-xs text-stone-500 shadow-sm">
+                  Nenhum relato publicado no diário ainda. Adicione o primeiro no formulário ao lado!
                 </div>
               ) : (
-                project.updates.map((update: any) => {
-                  let images: string[] = [];
-                  try {
-                    images = typeof update.imagesJson === "string" ? JSON.parse(update.imagesJson) : update.imagesJson || [];
-                  } catch {
-                    images = [];
-                  }
-
-                  return (
-                    <div
-                      key={update.id}
-                      className="rounded-2xl border border-slate-850 bg-slate-900/50 p-5 transition hover:border-slate-800"
-                    >
+                <div className="space-y-4">
+                  {project.updates?.map((up: any) => (
+                    <div key={up.id} className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="font-heading text-base font-bold text-white">{update.title}</h4>
-                            {!update.visibleToClient && (
-                              <span className="rounded bg-amber-950/80 px-2 py-0.5 text-[10px] font-semibold text-amber-300 border border-amber-800/40">
-                                🔒 Apenas Interno
+                            <h4 className="font-heading text-sm font-bold text-stone-900">{up.title}</h4>
+                            {up.visibleToClient ? (
+                              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                                <Eye className="h-3 w-3" /> Visível pro cliente
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-300">
+                                <Lock className="h-3 w-3" /> Privado do escritório
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-xs text-slate-400">
-                            {new Date(update.createdAt).toLocaleString("pt-BR")}
-                            {update.stage?.name && ` • Etapa: ${update.stage.name}`}
+                          <p className="mt-1 text-xs text-stone-500">
+                            {new Date(up.createdAt).toLocaleDateString("pt-BR")} às{" "}
+                            {new Date(up.createdAt).toLocaleTimeString("pt-BR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}{" "}
+                            • Publicado por {up.author?.name || "Arquiteta"}
                           </p>
                         </div>
                       </div>
 
-                      <p className="mt-3 text-sm text-slate-300 leading-relaxed">{update.description}</p>
+                      {up.description && (
+                        <p className="mt-3 text-xs text-stone-700 leading-relaxed">{up.description}</p>
+                      )}
 
-                      {images.length > 0 && (
-                        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                          {images.map((img, i) => (
-                            <div key={i} className="group relative h-36 overflow-hidden rounded-xl bg-slate-950">
+                      {/* Fotos do Relato */}
+                      {((up.photos && up.photos.length > 0) || (up.images && up.images.length > 0)) && (
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {(up.photos || up.images || []).map((photo: any, pIdx: number) => {
+                            const url = typeof photo === "string" ? photo : photo.photoUrl;
+                            return (
                               <img
-                                src={img}
-                                alt="Foto do diário"
-                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                key={photo.id || pIdx}
+                                src={url}
+                                alt="Foto da obra"
+                                className="h-24 w-full rounded-xl object-cover border border-stone-200"
                               />
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </div>
-                  );
-                })
+                  ))}
+                </div>
               )}
             </div>
           </div>
         )}
 
-        {/* TAB 3: DOCUMENTOS */}
+        {/* Conteúdo da Aba: Documentos */}
         {activeTab === "documents" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {/* Formulário de Documento */}
-            <div className="rounded-2xl border border-slate-850 bg-slate-900/60 p-6">
-              <h3 className="font-heading text-base font-bold text-white">Anexar Documento</h3>
-              <p className="text-xs text-slate-400">Plantas, memoriais, orçamentos e contratos.</p>
-
-              <form onSubmit={handleCreateDocument} className="mt-4 space-y-3.5">
+            <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <h3 className="font-heading text-base font-bold text-stone-900 mb-4">Disponibilizar Documento / Planta</h3>
+              <form onSubmit={handleCreateDocument} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Nome do Arquivo *</label>
+                  <label className="block text-xs font-medium text-stone-700">Nome do Arquivo / Prancha *</label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Planta Baixa Humanizada R04.pdf"
+                    placeholder="Ex: Planta Baixa Executiva - Revisão 03"
                     value={docName}
                     onChange={(e) => setDocName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Tipo de Documento</label>
+                  <label className="block text-xs font-medium text-stone-700">Categoria</label>
                   <select
-                    value={docType}
-                    onChange={(e) => setDocType(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-teal-500 focus:outline-none"
+                    value={docCategory}
+                    onChange={(e) => setDocCategory(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
                   >
-                    <option value="BLUEPRINT">Planta / Projeto Arquitetônico</option>
-                    <option value="CONTRACT">Contrato / Acordo</option>
-                    <option value="BUDGET">Orçamento / Tabela de Preços</option>
-                    <option value="REPORT">Memorial Descritivo / Laudo</option>
-                    <option value="OTHER">Outros</option>
+                    <option value="PLANTA_BAIXA">Planta Baixa / Arquitetônico</option>
+                    <option value="PROJETO_EXECUTIVO">Projeto Executivo</option>
+                    <option value="ELETRICA_HIDRAULICA">Elétrica & Hidráulica</option>
+                    <option value="MEMORIAL_DESCRITIVO">Memorial Descritivo</option>
+                    <option value="CONTRATO">Contrato / Orçamento</option>
+                    <option value="OUTRO">Outros</option>
                   </select>
                 </div>
 
                 {/* Upload Direto de PDF/Documento */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Arquivo do Computador / Celular</label>
+                  <label className="block text-xs font-medium text-stone-700">Arquivo do Computador / Celular</label>
                   
                   <div className="mt-1 flex flex-col gap-2">
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-teal-500/50 bg-teal-950/20 px-4 py-3 text-xs font-semibold text-teal-300 transition hover:bg-teal-950/40 hover:border-teal-400">
-                      <Paperclip className="h-4 w-4 text-teal-400" />
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-3 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                      <Paperclip className="h-4 w-4" />
                       <span>{docUrl ? "✓ Arquivo carregado com sucesso" : "📄 Escolher PDF / Arquivo"}</span>
                       <input
                         type="file"
@@ -785,7 +721,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                 <button
                   type="submit"
                   disabled={submittingDoc || !docUrl}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-400 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-900 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 disabled:opacity-50"
                 >
                   <Paperclip className="h-4 w-4" />
                   <span>{submittingDoc ? "Anexando..." : "Disponibilizar Documento"}</span>
@@ -793,109 +729,130 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
               </form>
             </div>
 
-            {/* Lista de Documentos */}
-            <div className="space-y-3 lg:col-span-2">
-              <h3 className="font-heading text-base font-bold text-white">Documentos Disponibilizados</h3>
+            <div className="lg:col-span-2 space-y-4">
+              <h3 className="font-heading text-base font-bold text-stone-900">Documentos Disponíveis para o Cliente</h3>
 
-              {project.documents.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-400">
-                  Nenhum documento anexado ainda.
+              {project.documents?.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-8 text-center text-xs text-stone-500 shadow-sm">
+                  Nenhum documento ou planta anexado ainda.
                 </div>
               ) : (
-                project.documents.map((doc: any) => (
-                  <div
-                    key={doc.id}
-                    className="flex items-center justify-between rounded-2xl border border-slate-850 bg-slate-900/50 p-4 transition hover:bg-slate-850/40"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-950 text-teal-400 border border-teal-800/40">
-                        <FileText className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-white">{doc.name}</h4>
-                        <span className="text-xs text-slate-400">
-                          {doc.type} • {new Date(doc.createdAt).toLocaleDateString("pt-BR")}
-                        </span>
-                      </div>
-                    </div>
-
-                    <a
-                      href={doc.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-lg bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-500 hover:text-slate-950"
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {project.documents?.map((doc: any) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
                     >
-                      Visualizar / Download
-                    </a>
-                  </div>
-                ))
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
+                          <FileText className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-heading text-xs font-bold text-stone-900 line-clamp-1">{doc.name}</h4>
+                          <p className="text-[10px] text-stone-500 uppercase">{doc.category.replace("_", " ")}</p>
+                        </div>
+                      </div>
+
+                      <a
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-800 hover:bg-amber-900 hover:text-white transition"
+                      >
+                        Abrir
+                      </a>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
         )}
       </main>
 
-      {/* Modal Adicionar Nova Etapa Customizada */}
-      {isAddStageOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1322] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <h3 className="font-heading text-base font-bold text-white">Adicionar Etapa Customizada</h3>
-              <button onClick={() => setIsAddStageOpen(false)} className="text-slate-400 hover:text-white">
+      {/* Modal Adicionar Etapa Customizada */}
+      {isStageModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
+              <h3 className="font-heading text-base font-bold text-stone-900">Nova Etapa na Obra</h3>
+              <button onClick={() => setIsStageModalOpen(false)} className="text-stone-400 hover:text-stone-700">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleCreateStage} className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-slate-300">Nome da Etapa *</label>
+                <label className="block text-xs font-medium text-stone-700">Nome da Etapa *</label>
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Instalação de Piscina / Fachada Externa"
+                  placeholder="Ex: Piscina & Área Gourmet"
                   value={newStageName}
                   onChange={(e) => setNewStageName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Descrição (Opcional)</label>
+                <input
+                  type="text"
+                  placeholder="Ex: Escavação, impermeabilização e instalação de pastilhas"
+                  value={newStageDescription}
+                  onChange={(e) => setNewStageDescription(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-700">
+                  Peso no Cálculo Ponderado (1 a 5) *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  required
+                  value={newStageWeight}
+                  onChange={(e) => setNewStageWeight(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Peso no Progresso (1 a 10)</label>
+                  <label className="block text-xs font-medium text-stone-700">Início Previsto</label>
                   <input
-                    type="number"
-                    min={1}
-                    max={10}
-                    required
-                    value={newStageWeight}
-                    onChange={(e) => setNewStageWeight(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-teal-500 focus:outline-none"
+                    type="date"
+                    value={newStageStartDate}
+                    onChange={(e) => setNewStageStartDate(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Previsão de Término</label>
+                  <label className="block text-xs font-medium text-stone-700">Término Previsto</label>
                   <input
                     type="date"
                     value={newStageEndDate}
                     onChange={(e) => setNewStageEndDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-teal-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3">
+              <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddStageOpen(false)}
-                  className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                  onClick={() => setIsStageModalOpen(false)}
+                  className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submittingStage}
-                  className="rounded-xl bg-teal-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
+                  className="rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50"
                 >
                   {submittingStage ? "Adicionando..." : "Salvar Etapa"}
                 </button>

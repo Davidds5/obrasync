@@ -1,46 +1,46 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   Compass,
   CheckCircle2,
   Clock,
-  AlertTriangle,
-  Calendar,
-  Layers,
+  Circle,
   FileText,
   Sparkles,
-  MapPin,
-  Building2,
   ChevronRight,
-  ExternalLink,
-  ArrowLeft,
+  ArrowUpRight,
   ShieldCheck,
+  Calendar,
+  Lock,
+  ArrowLeft,
 } from "lucide-react";
 
-export default function ClientPortalPage({ params }: { params: Promise<{ token: string }> }) {
-  const resolvedParams = use(params);
-  const token = resolvedParams.token;
+export default function ClientPortalPage() {
+  const params = useParams();
+  const token = params.token as string;
 
-  const [project, setProject] = useState<any>(null);
+  const [portalData, setPortalData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"diary" | "stages" | "docs">("diary");
-  const [isArchitectViewing, setIsArchitectViewing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"feed" | "stages" | "documents">("feed");
+  const [isArchitectLogged, setIsArchitectLogged] = useState(false);
 
   useEffect(() => {
     fetchClientPortal();
-    checkIfArchitectLoggedIn();
+    checkIfArchitectIsLogged();
   }, [token]);
 
-  const checkIfArchitectLoggedIn = async () => {
+  const checkIfArchitectIsLogged = async () => {
     try {
       const res = await fetch("/api/auth/me");
       if (res.ok) {
-        setIsArchitectViewing(true);
+        setIsArchitectLogged(true);
       }
     } catch {
-      setIsArchitectViewing(false);
+      setIsArchitectLogged(false);
     }
   };
 
@@ -49,12 +49,12 @@ export default function ClientPortalPage({ params }: { params: Promise<{ token: 
       setLoading(true);
       const res = await fetch(`/api/client/portal/${token}`);
       if (!res.ok) {
-        throw new Error("Obra não encontrada");
+        throw new Error("Portal não encontrado ou link expirado.");
       }
       const data = await res.json();
-      setProject(data.project);
-    } catch (err) {
-      console.error(err);
+      setPortalData(data);
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -62,249 +62,209 @@ export default function ClientPortalPage({ params }: { params: Promise<{ token: 
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060913] text-slate-300">
+      <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] text-stone-500">
         <div className="flex items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
-          <span>Carregando seu espaço da obra...</span>
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-amber-800 border-t-transparent" />
+          <span>Abrindo o portal da sua obra...</span>
         </div>
       </div>
     );
   }
 
-  if (!project) {
+  if (error || !portalData) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#060913] px-4 text-center text-white">
-        <Compass className="h-12 w-12 text-slate-600 mb-3" />
-        <h2 className="font-heading text-xl font-bold">Link de Acompanhamento Inválido</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Não conseguimos encontrar esta obra. Verifique o link enviado pela sua arquiteta ou escritório.
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf8f5] p-6 text-center text-stone-800">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+          <ShieldCheck className="h-6 w-6" />
+        </div>
+        <h2 className="font-heading mt-4 text-xl font-bold text-stone-900">Acesso não encontrado</h2>
+        <p className="mt-2 text-xs text-stone-500 max-w-sm">
+          O link que você acessou pode estar incorreto ou o escritório desativou temporariamente o portal.
         </p>
+        <Link
+          href="/"
+          className="mt-6 rounded-xl bg-amber-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-amber-800"
+        >
+          Voltar ao Início
+        </Link>
       </div>
     );
   }
 
-  const { tenant, progress } = project;
+  const { project, progress, tenant } = portalData;
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 selection:bg-teal-500 selection:text-white antialiased">
-      {/* Banner de Modo de Pré-visualização da Arquiteta (Só aparece se a arquiteta estiver logada) */}
-      {isArchitectViewing && (
-        <div className="sticky top-0 z-50 flex items-center justify-between border-b border-teal-500/30 bg-teal-950/90 px-6 py-2.5 text-xs text-teal-200 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
-            <span>
-              <strong>Modo de Pré-visualização:</strong> Você está vendo exatamente o que seu cliente enxerga.
-            </span>
-          </div>
-
-          <button
-            onClick={() => {
-              if (window.history.length > 1) {
-                window.history.back();
-              } else {
-                window.location.href = "/dashboard";
-              }
-            }}
-            className="flex items-center gap-1.5 rounded-lg bg-teal-500 px-3 py-1 text-xs font-bold text-slate-950 shadow transition hover:bg-teal-400"
+    <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased pb-20 selection:bg-amber-800 selection:text-white">
+      {/* Barra de Acesso da Arquiteta */}
+      {isArchitectLogged && (
+        <div className="bg-amber-900 text-white px-6 py-2 text-xs flex items-center justify-between border-b border-amber-950">
+          <span className="font-medium flex items-center gap-1.5">
+            👁️ Você está visualizando este portal exatamente como seu cliente vê.
+          </span>
+          <Link
+            href={`/dashboard/obras/${project.id}`}
+            className="flex items-center gap-1 font-bold underline hover:text-amber-200 transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar ao Painel da Arquiteta</span>
-          </button>
+          </Link>
         </div>
       )}
 
-      {/* Branding Header do Escritório */}
-      <header className="border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-md">
+      {/* Header do Portal do Cliente */}
+      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-lg shadow-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            {tenant?.logoUrl ? (
-              <img src={tenant.logoUrl} alt={tenant.name} className="h-10 w-10 rounded-xl object-cover" />
-            ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white font-bold">
-                {tenant?.name?.charAt(0) || "A"}
-              </div>
-            )}
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-900 text-white shadow-sm">
+              <Compass className="h-5 w-5" />
+            </div>
             <div>
-              <h1 className="font-heading text-base font-bold text-white leading-tight">{tenant?.name}</h1>
-              <p className="text-[11px] text-teal-400 font-medium">Portal Exclusivo do Cliente</p>
+              <span className="font-heading text-sm font-bold tracking-tight text-stone-900">
+                {tenant.name}
+              </span>
+              <span className="block text-[10px] text-stone-500">Portal do Cliente</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-800">
-              Acompanhamento 24/7
-            </div>
+            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-300">
+              {progress.percentage}% Concluído
+            </span>
           </div>
         </div>
       </header>
 
-      {/* Hero da Obra */}
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/60 shadow-2xl">
-          {/* Capa */}
-          <div className="relative h-48 w-full bg-slate-900 sm:h-64">
+      {/* Main Container */}
+      <main className="mx-auto max-w-4xl px-6 pt-6">
+        {/* Card de Capa da Obra */}
+        <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+          <div className="relative h-48 sm:h-64 w-full bg-stone-100">
             <img
               src={project.coverImageUrl}
               alt={project.name}
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
-            <div className="absolute bottom-4 left-6 right-6">
-              <div className="flex items-center gap-2 text-xs font-medium text-teal-300">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{project.address || "Local da Obra"}</span>
-              </div>
-              <h2 className="font-heading mt-1 text-2xl font-black text-white sm:text-3xl">
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/30 to-transparent" />
+            
+            <div className="absolute bottom-6 left-6 right-6 text-white">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Acompanhamento em Tempo Real
+              </span>
+              <h1 className="font-heading text-xl sm:text-2xl font-bold mt-1 text-white">
                 {project.name}
-              </h2>
+              </h1>
+              <p className="text-xs text-stone-200 mt-1">{project.address || "São Paulo - SP"}</p>
             </div>
           </div>
 
-          {/* Card de Progresso Geral */}
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
-                  Evolução da Obra
-                </span>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-heading text-4xl font-black text-teal-400">
-                    {progress?.percentage || 0}%
-                  </span>
-                  <span className="text-sm font-medium text-slate-400">concluído</span>
-                </div>
-              </div>
-
-              <div className="text-left sm:text-right">
-                <span className="text-xs text-slate-400">Previsão de Entrega:</span>
-                <p className="font-heading text-sm font-bold text-white">
-                  {project.endDateExpected
-                    ? new Date(project.endDateExpected).toLocaleDateString("pt-BR", {
-                        month: "long",
-                        year: "numeric",
-                      })
-                    : "Em definição"}
-                </p>
-              </div>
+          {/* Barra de Progresso Real Ponderado */}
+          <div className="p-6">
+            <div className="flex items-center justify-between text-xs font-semibold mb-2 text-stone-700">
+              <span>Evolução Geral da Reforma</span>
+              <span className="font-bold text-amber-900">{progress.percentage}% Concluído</span>
             </div>
-
-            {/* Barra de Progresso Suave */}
-            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-1000"
-                style={{ width: `${progress?.percentage || 0}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-amber-700 to-amber-900 transition-all duration-700"
+                style={{ width: `${progress.percentage}%` }}
               />
             </div>
+            <div className="mt-3 flex items-center justify-between text-[11px] text-stone-500">
+              <span>{progress.completedStages} de {progress.totalStages} etapas concluídas</span>
+              <span>Cálculo ponderado por complexidade</span>
+            </div>
           </div>
         </div>
 
-        {/* Trilho de Etapas Resumido (Visual Timeline) */}
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
-          <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-slate-300">
-            Fases do Projeto
-          </h3>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {project.stages.map((stage: any, idx: number) => {
-              const isCompleted = stage.status === "COMPLETED";
-              const isInProgress = stage.status === "IN_PROGRESS";
-
-              return (
-                <div
-                  key={stage.id}
-                  className={`rounded-xl border p-3.5 transition ${
-                    isCompleted
-                      ? "border-emerald-500/30 bg-emerald-950/20 text-emerald-300"
-                      : isInProgress
-                      ? "border-teal-500/40 bg-teal-950/30 text-teal-200 shadow-lg shadow-teal-950"
-                      : "border-slate-800 bg-slate-950/60 text-slate-400"
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span>Etapa {idx + 1}</span>
-                    {isCompleted ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                    ) : isInProgress ? (
-                      <span className="h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
-                    ) : null}
-                  </div>
-                  <p className="mt-2 text-xs font-bold text-white line-clamp-2">{stage.name}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Tabs de Conteúdo */}
-        <div className="mt-8 flex border-b border-slate-800">
+        {/* Abas Estilo Feed Mobile-Friendly */}
+        <div className="mt-6 flex rounded-2xl border border-stone-200 bg-white p-1 shadow-sm">
           <button
-            onClick={() => setActiveTab("diary")}
-            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs sm:text-sm font-bold transition ${
-              activeTab === "diary"
-                ? "border-teal-400 text-teal-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+            onClick={() => setActiveTab("feed")}
+            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+              activeTab === "feed"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <span>📸 Diário de Obra</span>
+            📸 Diário de Fotos ({project.updates?.length || 0})
           </button>
-
           <button
-            onClick={() => setActiveTab("docs")}
-            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs sm:text-sm font-bold transition ${
-              activeTab === "docs"
-                ? "border-teal-400 text-teal-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+            onClick={() => setActiveTab("stages")}
+            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+              activeTab === "stages"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <span>📁 Documentos ({project.documents.length})</span>
+            📋 Cronograma ({project.stages?.length || 0})
+          </button>
+          <button
+            onClick={() => setActiveTab("documents")}
+            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+              activeTab === "documents"
+                ? "bg-amber-900 text-white shadow-sm"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+          >
+            📁 Plantas & PDFs ({project.documents?.length || 0})
           </button>
         </div>
 
-        {/* FEED DO DIÁRIO DE OBRA */}
-        {activeTab === "diary" && (
+        {/* Aba 1: Feed de Fotos e Diário */}
+        {activeTab === "feed" && (
           <div className="mt-6 space-y-6">
-            {project.updates.length === 0 ? (
-              <div className="rounded-2xl border border-slate-800 p-8 text-center text-sm text-slate-400">
-                Nenhuma atualização recente postada no diário ainda.
+            {project.updates?.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center text-xs text-stone-500 shadow-sm">
+                Nenhum relato publicado pela arquiteta ainda. Em breve novas atualizações aparecerão aqui!
               </div>
             ) : (
               project.updates.map((update: any) => (
                 <div
                   key={update.id}
-                  className="rounded-3xl border border-slate-850 bg-slate-900/60 p-6 shadow-xl"
+                  className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                  <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                     <div>
-                      <h4 className="font-heading text-lg font-bold text-white">{update.title}</h4>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <h3 className="font-heading text-base font-bold text-stone-900">{update.title}</h3>
+                      <p className="text-xs text-stone-500 mt-0.5">
                         {new Date(update.createdAt).toLocaleDateString("pt-BR", {
-                          day: "2-digit",
+                          day: "numeric",
                           month: "long",
                           year: "numeric",
-                        })}
-                        {update.stage && ` • ${update.stage}`}
+                        })}{" "}
+                        • {new Date(update.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
+
+                    {update.stage && (
+                      <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 border border-amber-200">
+                        {update.stage.name}
+                      </span>
+                    )}
                   </div>
 
-                  <p className="mt-4 text-sm text-slate-300 leading-relaxed sm:text-base">
-                    {update.description}
-                  </p>
+                  {update.description && (
+                    <p className="mt-4 text-xs text-stone-700 leading-relaxed">{update.description}</p>
+                  )}
 
-                  {update.images && update.images.length > 0 && (
-                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {update.images.map((img: string, i: number) => (
-                        <div
-                          key={i}
-                          className="group relative h-64 overflow-hidden rounded-2xl bg-slate-950 shadow-md"
-                        >
-                          <img
-                            src={img}
-                            alt="Foto do Diário"
-                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                          />
-                        </div>
-                      ))}
+                  {/* Fotos em Grade Agradável */}
+                  {((update.photos && update.photos.length > 0) || (update.images && update.images.length > 0)) && (
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {(update.photos || update.images || []).map((photo: any, pIdx: number) => {
+                        const url = typeof photo === "string" ? photo : photo.photoUrl;
+                        return (
+                          <div
+                            key={photo.id || pIdx}
+                            className="group relative overflow-hidden rounded-2xl bg-stone-100 border border-stone-200"
+                          >
+                            <img
+                              src={url}
+                              alt="Foto da obra"
+                              className="h-56 w-full object-cover transition duration-300 group-hover:scale-105"
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -313,51 +273,120 @@ export default function ClientPortalPage({ params }: { params: Promise<{ token: 
           </div>
         )}
 
-        {/* DOCUMENTOS */}
-        {activeTab === "docs" && (
-          <div className="mt-6 space-y-3">
-            {project.documents.length === 0 ? (
-              <div className="rounded-2xl border border-slate-800 p-8 text-center text-sm text-slate-400">
-                Nenhum documento anexado ainda.
-              </div>
-            ) : (
-              project.documents.map((doc: any) => (
-                <div
-                  key={doc.id}
-                  className="flex items-center justify-between rounded-2xl border border-slate-850 bg-slate-900/60 p-5 transition hover:border-slate-700"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-950 text-teal-400 border border-teal-800/40">
-                      <FileText className="h-5 w-5" />
+        {/* Aba 2: Cronograma */}
+        {activeTab === "stages" && (
+          <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h3 className="font-heading text-base font-bold text-stone-900 mb-6">Etapas da Reforma</h3>
+
+            <div className="relative border-l-2 border-amber-200 ml-4 space-y-8 pl-6">
+              {project.stages?.map((stage: any, idx: number) => {
+                const isCompleted = stage.status === "COMPLETED";
+                const isInProgress = stage.status === "IN_PROGRESS";
+
+                return (
+                  <div key={stage.id} className="relative">
+                    {/* Marcador do Ponto */}
+                    <div
+                      className={`absolute -left-[35px] flex h-7 w-7 items-center justify-center rounded-full border-2 ${
+                        isCompleted
+                          ? "border-emerald-600 bg-emerald-500 text-white"
+                          : isInProgress
+                          ? "border-amber-700 bg-amber-800 text-white animate-pulse"
+                          : "border-stone-300 bg-white text-stone-400"
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-4 w-4" />
+                      ) : (
+                        <span className="text-[10px] font-bold">{idx + 1}</span>
+                      )}
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">{doc.name}</h4>
-                      <p className="text-xs text-slate-400">
-                        Disponibilizado em {new Date(doc.createdAt).toLocaleDateString("pt-BR")}
-                      </p>
+
+                    <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-heading text-sm font-bold text-stone-900">{stage.name}</h4>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                            isCompleted
+                              ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                              : isInProgress
+                              ? "bg-amber-50 text-amber-900 border-amber-300"
+                              : "bg-stone-100 text-stone-600 border-stone-300"
+                          }`}
+                        >
+                          {isCompleted
+                            ? "✓ Concluída"
+                            : isInProgress
+                            ? "Em Execução"
+                            : "Aguardando Início"}
+                        </span>
+                      </div>
+
+                      {stage.description && (
+                        <p className="mt-1 text-xs text-stone-600">{stage.description}</p>
+                      )}
+
+                      <div className="mt-3 flex items-center justify-between text-[11px] text-stone-500 border-t border-stone-200/60 pt-2">
+                        <span>Peso de Impacto: {stage.weight}</span>
+                        <span>
+                          {stage.dateExpectedStart
+                            ? `${new Date(stage.dateExpectedStart).toLocaleDateString("pt-BR")} até ${
+                                stage.dateExpectedEnd
+                                  ? new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")
+                                  : "—"
+                              }`
+                            : "Cronograma flexível"}
+                        </span>
+                      </div>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
-                  <a
-                    href={doc.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400"
+        {/* Aba 3: Documentos */}
+        {activeTab === "documents" && (
+          <div className="mt-6 space-y-4">
+            <h3 className="font-heading text-base font-bold text-stone-900">Plantas & Documentos Aprovados</h3>
+
+            {project.documents?.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center text-xs text-stone-500 shadow-sm">
+                Nenhum arquivo ou planta disponibilizado no momento.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {project.documents?.map((doc: any) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
                   >
-                    <span>Abrir PDF</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              ))
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h4 className="font-heading text-xs font-bold text-stone-900 line-clamp-1">{doc.name}</h4>
+                        <p className="text-[10px] text-stone-500 uppercase">{doc.category.replace("_", " ")}</p>
+                      </div>
+                    </div>
+
+                    <a
+                      href={doc.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl bg-stone-100 px-3.5 py-1.5 text-xs font-bold text-stone-800 hover:bg-amber-900 hover:text-white transition"
+                    >
+                      Abrir PDF
+                    </a>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
       </main>
-
-      {/* Footer Minimalista */}
-      <footer className="mt-16 border-t border-slate-900 py-8 text-center text-xs text-slate-500">
-        Plataforma {tenant?.name} • Desenvolvido com ObraSync
-      </footer>
     </div>
   );
 }

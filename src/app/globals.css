@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #020617;
-  --foreground: #f8fafc;
+  --background: #faf8f5;
+  --foreground: #292524;
 }
 
 body {
@@ -22,21 +22,21 @@ h6 {
   font-family: var(--font-heading), sans-serif;
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar Arquitetura */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #f5f0eb;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #d6cbbf;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #b5a494;
 }
