@@ -91,7 +91,9 @@ export default function ClientPortalPage() {
     );
   }
 
-  const { project, progress, tenant } = portalData;
+  const project = portalData.project || portalData;
+  const tenant = project.tenant || { name: "Escritório de Arquitetura" };
+  const progress = project.progress || { percentage: 0, completedCount: 0, totalCount: 0 };
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased pb-20 selection:bg-amber-800 selection:text-white">
@@ -102,7 +104,7 @@ export default function ClientPortalPage() {
             👁️ Você está visualizando este portal exatamente como seu cliente vê.
           </span>
           <Link
-            href={`/dashboard/obras/${project.id}`}
+            href="/dashboard"
             className="flex items-center gap-1 font-bold underline hover:text-amber-200 transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
