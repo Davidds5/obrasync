@@ -11,6 +11,16 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), sans-serif;
+  background-image: radial-gradient(rgba(120, 80, 50, 0.035) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-sans-heading {
+  font-family: var(--font-sans-heading), sans-serif;
 }
 
 h1,
@@ -19,7 +29,8 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading), sans-serif;
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
 /* Custom Scrollbar Arquitetura */

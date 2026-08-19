@@ -132,98 +132,159 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative mx-auto max-w-5xl px-6 pt-16 pb-20 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-800/20 bg-amber-50 px-4 py-1.5 text-xs font-semibold text-amber-900 shadow-sm">
-          <Sparkles className="h-3.5 w-3.5 text-amber-700" />
-          <span>Experiência premium e afetiva para clientes de arquitetura</span>
-        </div>
-
-        <h1 className="font-heading mt-6 text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl md:text-6xl leading-[1.15]">
-          Acompanhamento de obras com a{" "}
-          <span className="bg-gradient-to-r from-amber-800 via-amber-900 to-stone-800 bg-clip-text text-transparent">
-            elegância do seu escritório
-          </span>
-        </h1>
-
-        <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-stone-600 leading-relaxed">
-          Substitua mensagens perdidas no WhatsApp por um portal exclusivo, limpo e acolhedor.
-          Fotos diárias, cronograma com progresso ponderado e documentos centralizados.
+      {/* Hero Section Editorial */}
+      <section className="relative mx-auto max-w-5xl px-6 pt-20 pb-24 text-center">
+        {/* Citação Editorial Curta de Arquitetura */}
+        <p className="text-xs uppercase tracking-[0.25em] text-stone-500 font-sans-heading font-medium">
+          "A clareza no processo construtivo é o ápice da elegância."
         </p>
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {/* Título Serifado Puro e Refinado — Sem destaque colorido no meio */}
+        <h1 className="font-serif-editorial mt-8 text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-stone-900 leading-[1.12]">
+          Acompanhamento de obras com a serenidade e o rigor que seu projeto exige.
+        </h1>
+
+        {/* Subtítulo sóbrio */}
+        <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-base text-stone-600 font-sans leading-relaxed">
+          Substitua a desordem do WhatsApp por um portal editorial exclusivo. Diário de fotos reais, 
+          cronograma ponderado e documentos essenciais acessíveis sem senhas.
+        </p>
+
+        {/* Único CTA Forte e Elegante */}
+        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <button
             onClick={() => setIsRegisterModalOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-amber-900 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-amber-950/20 transition hover:bg-amber-800 hover:scale-[1.02]"
+            className="group flex items-center gap-3 rounded-full bg-stone-900 px-8 py-4 text-sm font-bold text-[#faf8f5] shadow-xl shadow-stone-900/10 transition duration-300 hover:bg-amber-900 hover:scale-[1.01]"
           >
-            Cadastrar meu escritório
-            <ArrowRight className="h-4 w-4" />
+            <span>Iniciar no ObraSync</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
-          <Link
-            href="/acompanhar/jardins-340-token-demo"
-            className="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-800 shadow-sm transition hover:border-stone-400 hover:bg-stone-50"
-          >
-            Explorar demonstração ao vivo
-          </Link>
         </div>
 
-        {/* Mockup / Dashboard Preview */}
-        <div className="mt-14 overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xl shadow-stone-200/60 text-left">
-          {/* Top Mockup Bar */}
-          <div className="flex items-center justify-between border-b border-stone-200 bg-stone-50/80 px-6 py-3.5">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-stone-300" />
-              <span className="h-3 w-3 rounded-full bg-amber-400" />
-              <span className="h-3 w-3 rounded-full bg-stone-400" />
-              <span className="ml-3 font-mono text-xs text-stone-500">
-                obrasync.com/acompanhar/jardins-340
-              </span>
-            </div>
-            <span className="rounded-full bg-amber-100 border border-amber-300/80 px-3 py-1 text-xs font-bold text-amber-900">
-              58% Concluído
-            </span>
-          </div>
+        {/* Mockup Editorial / Prancha & Relatório de Obra */}
+        <div className="mt-16 relative">
+          {/* Elemento de fundo sutil simulando planta/prancheta física */}
+          <div className="absolute -top-6 -left-6 -right-6 -bottom-6 rounded-[2.5rem] bg-stone-200/40 border border-stone-300/60 -rotate-1 pointer-events-none hidden md:block" />
 
-          <div className="p-6 md:p-8 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-6">
-              <div>
-                <span className="text-xs uppercase tracking-wider font-bold text-amber-800">Obra em Destaque</span>
-                <h3 className="font-heading text-xl font-bold text-stone-900 mt-1">Reforma Completa - Apto Jardins 340m²</h3>
-                <p className="text-xs text-stone-500">Al. Lorena, 1420 - Jardins, São Paulo • Cliente: Carolina & Lucas Ferraz</p>
+          <div className="relative overflow-hidden rounded-3xl border border-stone-300/80 bg-white/95 backdrop-blur-sm shadow-2xl shadow-stone-900/5 text-left">
+            {/* Cabeçalho Editorial Estilo Ficha de Projeto */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-200/80 bg-[#fbf9f6] px-6 sm:px-8 py-5 gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-stone-900 text-[#faf8f5] text-xs font-bold font-serif-editorial">
+                  OS
+                </div>
+                <div>
+                  <span className="font-serif-editorial text-sm font-bold text-stone-900">
+                    Ficha Técnica de Execução
+                  </span>
+                  <span className="block text-[10px] uppercase tracking-wider text-stone-600 font-sans-heading">
+                    Relatório em Tempo Real
+                  </span>
+                </div>
               </div>
-              <div className="w-full md:w-64">
-                <div className="flex justify-between text-xs font-semibold text-stone-700 mb-1.5">
-                  <span>Progresso Ponderado</span>
-                  <span className="text-amber-900 font-bold">58%</span>
-                </div>
-                <div className="h-2.5 w-full bg-stone-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-amber-700 to-amber-900 rounded-full w-[58%]" />
-                </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-stone-500 font-sans">Evolução Geral:</span>
+                <span className="rounded-full bg-amber-950/5 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-900/15">
+                  58% Concluído
+                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase text-stone-500">Fase Atual</span>
-                  <span className="rounded-full bg-amber-100 text-amber-900 text-[10px] px-2 py-0.5 border border-amber-300 font-semibold">Em Andamento</span>
+            {/* Corpo do Relatório */}
+            <div className="p-6 sm:p-8 space-y-8">
+              {/* Informações da Obra com Foto Real do Projeto Integrada */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center border-b border-stone-200/80 pb-8">
+                <div className="md:col-span-8 space-y-2">
+                  <span className="text-[11px] uppercase tracking-widest font-bold text-stone-600 font-sans-heading">
+                    Projeto Residencial
+                  </span>
+                  <h3 className="font-serif-editorial text-2xl sm:text-3xl font-normal text-stone-900">
+                    Reforma Completa — Apto Jardins 340m²
+                  </h3>
+                  <p className="text-xs text-stone-500 font-sans">
+                    Al. Lorena, 1420 • Jardins, São Paulo • Clientes: Carolina & Lucas Ferraz
+                  </p>
+
+                  <div className="pt-2">
+                    <div className="flex justify-between text-xs font-medium text-stone-600 mb-1.5 font-sans">
+                      <span>Progresso Físico Ponderado</span>
+                      <span className="font-bold text-stone-900">58% de 100%</span>
+                    </div>
+                    <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                      <div className="h-full bg-stone-900 rounded-full w-[58%]" />
+                    </div>
+                  </div>
                 </div>
-                <p className="font-heading font-bold text-stone-900 text-sm mt-2">Instalações Elétricas & Ar-Condicionado</p>
-                <p className="text-xs text-stone-500 mt-1">Peso da Fase: 4 • Previsão: 30/08</p>
+
+                {/* Elemento Humano e Fotografia de Obra Real */}
+                <div className="md:col-span-4 relative group">
+                  <div className="overflow-hidden rounded-2xl border border-stone-300/80 bg-stone-100 shadow-sm aspect-[4/3]">
+                    <img
+                      src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80"
+                      alt="Fotografia de arquitetura da obra"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="absolute bottom-2 right-2 rounded-md bg-stone-900/80 backdrop-blur-sm px-2 py-0.5 text-[9px] font-medium text-stone-200">
+                    Foto de Campo • Ontem
+                  </span>
+                </div>
               </div>
 
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <span className="text-[11px] font-bold uppercase text-stone-500">Último Relato no Diário</span>
-                <p className="font-heading font-bold text-stone-800 text-sm mt-2 line-clamp-1">"Passagem das tubulações VRF concluída"</p>
-                <p className="text-xs text-amber-900 mt-1 flex items-center gap-1 font-semibold">
-                  <ImageIcon className="h-3 w-3" /> 2 fotos anexadas • Visível pro cliente
-                </p>
-              </div>
+              {/* Cards Internos com Layouts Variados (Quebrando o padrão repetitivo) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {/* Card 1: Foco em Linha do Tempo e Status */}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#faf8f5] p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider font-bold text-stone-600 font-sans-heading">
+                        Etapa Atual
+                      </span>
+                      <span className="h-2 w-2 rounded-full bg-amber-800 animate-ping" />
+                    </div>
+                    <h4 className="font-serif-editorial text-base font-bold text-stone-900 mt-3 leading-snug">
+                      Instalações Elétricas & Climatização
+                    </h4>
+                    <p className="text-xs text-stone-500 mt-1 font-sans">
+                      Impacto de peso 4 • Previsão para 30/08
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center gap-1.5 text-[11px] font-semibold text-amber-950">
+                    <span>Fase 3 de 7 no cronograma</span>
+                  </div>
+                </div>
 
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <span className="text-[11px] font-bold uppercase text-stone-500">Acesso do Cliente</span>
-                <p className="font-mono text-xs text-amber-900 mt-2 truncate font-medium">/acompanhar/jardins-340-token-demo</p>
-                <p className="text-xs text-stone-500 mt-1">Zero senhas, direto pelo celular</p>
+                {/* Card 2: Foco em Diário Visual e Citação de Obra */}
+                <div className="rounded-2xl border border-stone-200/90 bg-stone-900 text-[#faf8f5] p-5 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-amber-400 font-sans-heading">
+                      Último Relato do Arquiteto
+                    </span>
+                    <blockquote className="font-serif-editorial italic text-sm text-stone-200 mt-3 leading-relaxed">
+                      "Passagem dos dutos de climatização VRF concluída sem interferência na alvenaria histórica."
+                    </blockquote>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between text-[10px] text-stone-400 font-sans">
+                    <span>2 fotografias anexadas</span>
+                    <span className="text-emerald-400 font-semibold">✓ Aprovado para o cliente</span>
+                  </div>
+                </div>
+
+                {/* Card 3: Foco em Compartilhamento e Zero Fricção */}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#faf8f5] p-5 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-stone-600 font-sans-heading">
+                      Acesso do Cliente
+                    </span>
+                    <div className="mt-3 rounded-xl bg-white border border-stone-300/80 p-2.5 font-mono text-[11px] text-stone-800 break-all select-all shadow-inner">
+                      /acompanhar/jardins-340
+                    </div>
+                  </div>
+                  <p className="mt-3 text-[11px] text-stone-500 leading-relaxed font-sans">
+                    Sem login ou senha. O cliente acessa em formato de revista digital diretamente do celular.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
