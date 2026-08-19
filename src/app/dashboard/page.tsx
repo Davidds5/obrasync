@@ -15,6 +15,9 @@ import {
   AlertTriangle,
   FileText,
   Clock,
+  HardHat,
+  CheckCircle2,
+  TrendingUp,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -158,39 +161,125 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-8">
-        {/* Stats Cards */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Obras em Andamento
-            </span>
-            <p className="font-heading mt-2 text-3xl font-extrabold text-stone-900">
-              {projects.filter((p) => p.status === "IN_PROGRESS").length}
-            </p>
+        {/* Stats Cards - Layout Assimétrico Editorial */}
+        <div className="mb-10 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+          {/* Card Destaque Grande (7 Colunas) - Média Geral com Barra de Progresso e Gráfico */}
+          <div className="md:col-span-7 relative overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-7 sm:p-8 shadow-sm flex flex-col justify-between">
+            {/* Elemento Gráfico Translúcido de Fundo */}
+            <div className="absolute -right-6 -bottom-6 text-stone-900/[0.03] pointer-events-none select-none">
+              <Building2 className="h-44 w-44 stroke-[1]" />
+            </div>
+
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5 text-amber-900">
+                  <TrendingUp className="h-5 w-5 stroke-[1.5]" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider font-sans-heading">
+                    Evolução Média dos Projetos
+                  </span>
+                </div>
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-200">
+                  Ritmo do Escritório
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-baseline gap-3">
+                <span className="font-serif-editorial text-5xl sm:text-6xl font-normal text-stone-900">
+                  {projects.length > 0
+                    ? Math.round(
+                        projects.reduce((acc, curr) => acc + (curr.progress?.percentage || 0), 0) /
+                          projects.length
+                      )
+                    : 0}
+                  %
+                </span>
+                <span className="text-xs text-stone-500 font-sans">
+                  conclusão ponderada geral
+                </span>
+              </div>
+
+              <p className="mt-2 text-xs text-stone-600 max-w-md font-sans leading-relaxed">
+                Média calculada com base na complexidade e pesos individuais das etapas de todas as suas obras ativas.
+              </p>
+            </div>
+
+            {/* Barra de Progresso do Card Principal */}
+            <div className="relative z-10 mt-6 pt-5 border-t border-stone-100">
+              <div className="h-2.5 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200/60">
+                <div
+                  className="h-full bg-stone-900 rounded-full transition-all duration-700"
+                  style={{
+                    width: `${
+                      projects.length > 0
+                        ? Math.round(
+                            projects.reduce(
+                              (acc, curr) => acc + (curr.progress?.percentage || 0),
+                              0
+                            ) / projects.length
+                          )
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Média de Conclusão Geral
-            </span>
-            <p className="font-heading mt-2 text-3xl font-extrabold text-amber-900">
-              {projects.length > 0
-                ? Math.round(
-                    projects.reduce((acc, curr) => acc + (curr.progress?.percentage || 0), 0) /
-                      projects.length
-                  )
-                : 0}
-              %
-            </p>
-          </div>
+          {/* Coluna com 2 Cards Menores (5 Colunas) */}
+          <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-5">
+            {/* Card Menor 1: Obras em Execução */}
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-6 shadow-sm flex flex-col justify-between">
+              <div className="absolute right-4 top-4 text-amber-900/10 pointer-events-none select-none">
+                <HardHat className="h-20 w-20 stroke-[1.2]" />
+              </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Total de Obras Cadastradas
-            </span>
-            <p className="font-heading mt-2 text-3xl font-extrabold text-stone-800">
-              {projects.length}
-            </p>
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 text-amber-900">
+                  <HardHat className="h-4 w-4 stroke-[1.5]" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider font-sans-heading">
+                    Em Canteiro
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline justify-between">
+                  <p className="font-serif-editorial text-3xl sm:text-4xl font-normal text-stone-900">
+                    {projects.filter((p) => p.status === "IN_PROGRESS").length}
+                  </p>
+                  <span className="text-[11px] font-medium text-stone-500">obras ativas</span>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-3 pt-2.5 border-t border-stone-200/60 flex items-center justify-between text-[11px] text-stone-500">
+                <span>Com diários abertos</span>
+                <span className="h-2 w-2 rounded-full bg-amber-800 animate-pulse" />
+              </div>
+            </div>
+
+            {/* Card Menor 2: Total de Projetos no Portfólio */}
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+              <div className="absolute right-4 top-4 text-stone-900/5 pointer-events-none select-none">
+                <Layers className="h-20 w-20 stroke-[1.2]" />
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 text-stone-700">
+                  <Layers className="h-4 w-4 stroke-[1.5]" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider font-sans-heading">
+                    Acervo do Escritório
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline justify-between">
+                  <p className="font-serif-editorial text-3xl sm:text-4xl font-normal text-stone-900">
+                    {projects.length}
+                  </p>
+                  <span className="text-[11px] font-medium text-stone-500">projetos totais</span>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                <span>Histórico completo</span>
+                <span className="font-mono text-[10px] text-stone-400">UUID Seguro</span>
+              </div>
+            </div>
           </div>
         </div>
 
