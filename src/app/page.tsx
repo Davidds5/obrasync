@@ -291,117 +291,212 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Tutorial: Como Funciona em 3 Passos Simples */}
-      <section className="border-t border-stone-200 bg-white py-20">
+      {/* Tutorial: Fluxo Editorial em 3 Passos */}
+      <section className="border-t border-stone-200 bg-white py-24">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-800/20 bg-amber-50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-900">
-              <span>Tutorial Rápido</span>
-            </div>
-            <h2 className="font-heading mt-4 text-2xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-              Como usar o ObraSync em 3 passos simples
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-sans-heading font-medium">
+              Simplicidade de Uso
+            </span>
+            <h2 className="font-serif-editorial mt-3 text-3xl sm:text-4xl font-normal tracking-tight text-stone-900">
+              O fluxo de trabalho que você sempre quis.
             </h2>
-            <p className="mx-auto mt-2.5 max-w-xl text-xs sm:text-sm text-stone-500">
-              Veja como é rápido e intuitivo criar sua conta, cadastrar uma obra e encantar seu cliente final.
+            <p className="mt-3 text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
+              Sem planilhas confusas ou treinamentos. Três etapas naturais para organizar seu escritório.
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {/* Passo 1 */}
-            <div className="relative rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-7 shadow-md">
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-900 text-sm font-bold text-white shadow-sm">
-                  1
+          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+            {/* Passo 1 - Com Número Gigante Discreto de Fundo */}
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-8 transition duration-300 hover:border-stone-400/80 shadow-sm flex flex-col justify-between min-h-[260px]">
+              {/* Número Gigante Translúcido */}
+              <span className="absolute -top-4 -right-2 font-serif-editorial text-8xl font-bold text-stone-900/[0.04] select-none pointer-events-none">
+                01
+              </span>
+
+              <div className="relative z-10">
+                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-900 font-sans-heading">
+                  Passo Um
                 </span>
-                <span className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700">
-                  Cadastro Rápido
-                </span>
+                <h3 className="font-serif-editorial mt-3 text-xl font-bold text-stone-900">
+                  Cadastre sua Obra
+                </h3>
+                <p className="mt-3 text-xs text-stone-600 font-sans leading-relaxed">
+                  Informe o endereço e o período previsto. O ObraSync estrutura automaticamente as 7 etapas essenciais da arquitetura com pesos equilibrados.
+                </p>
               </div>
-              <h3 className="font-heading mt-6 text-lg font-bold text-stone-900">Cadastre sua Obra</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Clique em <strong>"Nova Obra"</strong> no painel. O sistema já cria automaticamente as 7 etapas padrão
-                da arquitetura com pesos equilibrados, que você pode personalizar como quiser.
-              </p>
+
+              <div className="relative z-10 pt-4 mt-4 border-t border-stone-200/60 flex items-center justify-between text-[11px] text-stone-400 font-sans">
+                <span>Configuração em 60s</span>
+                <span className="text-stone-900 font-medium">1 / 3 →</span>
+              </div>
             </div>
 
-            {/* Passo 2 */}
-            <div className="relative rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-7 shadow-md">
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-800 text-sm font-bold text-white shadow-sm">
-                  2
+            {/* Passo 2 - Com Número Gigante Discreto de Fundo */}
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-8 transition duration-300 hover:border-stone-400/80 shadow-sm flex flex-col justify-between min-h-[260px]">
+              {/* Número Gigante Translúcido */}
+              <span className="absolute -top-4 -right-2 font-serif-editorial text-8xl font-bold text-stone-900/[0.04] select-none pointer-events-none">
+                02
+              </span>
+
+              <div className="relative z-10">
+                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-900 font-sans-heading">
+                  Passo Dois
                 </span>
-                <span className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700">
-                  Dia a Dia
-                </span>
+                <h3 className="font-serif-editorial mt-3 text-xl font-bold text-stone-900">
+                  Alimente o Diário
+                </h3>
+                <p className="mt-3 text-xs text-stone-600 font-sans leading-relaxed">
+                  Tire fotos de visitas com o celular, anote decisões técnicas e publique atualizações aprovadas. O percentual geral é recalculado sozinho.
+                </p>
               </div>
-              <h3 className="font-heading mt-6 text-lg font-bold text-stone-900">Atualize o Diário e Status</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Marque etapas como <em>"Em Andamento"</em> ou <em>"Concluída"</em> para recalcular o progresso, tire fotos
-                pelo celular e anexe plantas em PDF no painel.
-              </p>
+
+              <div className="relative z-10 pt-4 mt-4 border-t border-stone-200/60 flex items-center justify-between text-[11px] text-stone-400 font-sans">
+                <span>Pelo celular na obra</span>
+                <span className="text-stone-900 font-medium">2 / 3 →</span>
+              </div>
             </div>
 
-            {/* Passo 3 */}
-            <div className="relative rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-7 shadow-md">
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-stone-800 text-sm font-bold text-white shadow-sm">
-                  3
+            {/* Passo 3 - Com Número Gigante Discreto de Fundo */}
+            <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-[#faf8f5] p-8 transition duration-300 hover:border-stone-400/80 shadow-sm flex flex-col justify-between min-h-[260px]">
+              {/* Número Gigante Translúcido */}
+              <span className="absolute -top-4 -right-2 font-serif-editorial text-8xl font-bold text-stone-900/[0.04] select-none pointer-events-none">
+                03
+              </span>
+
+              <div className="relative z-10">
+                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-900 font-sans-heading">
+                  Passo Três
                 </span>
-                <span className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700">
-                  Zero Fricção
-                </span>
+                <h3 className="font-serif-editorial mt-3 text-xl font-bold text-stone-900">
+                  Envie o Link do Cliente
+                </h3>
+                <p className="mt-3 text-xs text-stone-600 font-sans leading-relaxed">
+                  Copie o link seguro e envie no WhatsApp do cliente. Ele acompanha fotos, prazos e plantas com formato de revista, sem senha nem cadastro.
+                </p>
               </div>
-              <h3 className="font-heading mt-6 text-lg font-bold text-stone-900">Envie o Link pro Cliente</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Copie o <strong>Link do Cliente</strong> e envie pelo WhatsApp. O cliente acessa na hora direto pelo
-                celular, sem precisar criar conta ou memorizar senhas!
-              </p>
+
+              <div className="relative z-10 pt-4 mt-4 border-t border-stone-200/60 flex items-center justify-between text-[11px] text-stone-400 font-sans">
+                <span>Zero atrito</span>
+                <span className="text-stone-900 font-medium">3 / 3 ✓</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Pillars Section */}
-      <section className="border-t border-stone-200 bg-[#f5f0eb] py-16">
+      {/* Pillars Section - Grid Assimétrico Dinâmico com Ícones Lineares Soltos */}
+      <section className="border-t border-stone-200 bg-[#f5f0eb] py-24">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              Projetado sob medida para o fluxo da arquitetura
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-sans-heading font-medium">
+              Pilares de Engenharia & Design
+            </span>
+            <h2 className="font-serif-editorial mt-3 text-3xl sm:text-4xl font-normal tracking-tight text-stone-900">
+              Projetado sob medida para o fluxo da arquitetura.
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-stone-600">Tudo o que você precisa sem burocracia nem softwares pesados.</p>
+            <p className="mt-3 text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
+              Uma ferramenta refinada que valoriza o trabalho técnico e constrói confiança com o cliente.
+            </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition hover:shadow-md">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
-                <Layers className="h-5 w-5" />
+          {/* Grid Assimétrico: Card Destaque 8 colunas + Card 4 colunas + Card Inferior */}
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+            {/* Card Destaque 1 (8 colunas) - Com Mini-Gráfico Ponderado Integrado */}
+            <div className="md:col-span-8 rounded-3xl border border-stone-200/90 bg-white p-8 sm:p-10 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-3 text-amber-900">
+                  <Layers className="h-6 w-6 stroke-[1.5]" />
+                  <span className="text-[11px] uppercase tracking-widest font-bold font-sans-heading">
+                    Algoritmo de Obra
+                  </span>
+                </div>
+
+                <h3 className="font-serif-editorial mt-4 text-2xl sm:text-3xl font-normal text-stone-900">
+                  Progresso Ponderado Real, sem médias falsas.
+                </h3>
+                <p className="mt-3 text-xs sm:text-sm text-stone-600 font-sans leading-relaxed max-w-xl">
+                  Na construção civil, trocar uma tomada não equivale a erguer a alvenaria. Cada etapa possui um peso customizável que reflete a real complexidade e o tempo da reforma.
+                </p>
               </div>
-              <h3 className="font-heading mt-4 text-base font-bold text-stone-900">Progresso Ponderado Real</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Cada fase tem um peso customizado (Demolição, Alvenaria, Acabamento). O cliente vê a porcentagem real
-                sem ilusões.
-              </p>
+
+              {/* Mini-Gráfico Visual de Ponderação Integrado */}
+              <div className="mt-8 rounded-2xl border border-stone-200/80 bg-[#faf8f5] p-5 space-y-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-stone-800">
+                  <span>Estrutura & Alvenaria (Peso 4)</span>
+                  <span className="font-mono text-amber-900">100% Concluído</span>
+                </div>
+                <div className="h-2 w-full bg-stone-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-stone-900 rounded-full w-full" />
+                </div>
+
+                <div className="flex items-center justify-between text-xs font-semibold text-stone-800 pt-1">
+                  <span>Marcenaria & Louças (Peso 3)</span>
+                  <span className="font-mono text-amber-900">30% Concluído</span>
+                </div>
+                <div className="h-2 w-full bg-stone-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-800 rounded-full w-[30%]" />
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition hover:shadow-md">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
-                <Smartphone className="h-5 w-5" />
+            {/* Card 2 (4 colunas) - Com Mini-Foto/Screenshot de Feed no Celular */}
+            <div className="md:col-span-4 rounded-3xl border border-stone-200/90 bg-stone-900 text-[#faf8f5] p-8 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-3 text-amber-400">
+                  <Smartphone className="h-6 w-6 stroke-[1.5]" />
+                  <span className="text-[11px] uppercase tracking-widest font-bold font-sans-heading">
+                    Experiência do Cliente
+                  </span>
+                </div>
+
+                <h3 className="font-serif-editorial mt-4 text-2xl font-normal text-white">
+                  Zero barreiras no celular.
+                </h3>
+                <p className="mt-3 text-xs text-stone-300 font-sans leading-relaxed">
+                  O cliente recebe o link seguro e visualiza a evolução como se fosse um feed de revista. Sem aplicativos pesados para baixar.
+                </p>
               </div>
-              <h3 className="font-heading mt-4 text-base font-bold text-stone-900">Zero Fricção pro Cliente</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Seus clientes não precisam criar contas nem lembrar senhas. Um link seguro dá acesso direto pelo
-                celular em formato feed.
-              </p>
+
+              {/* Mini-Visual Representando o Portal */}
+              <div className="mt-6 rounded-2xl border border-stone-800 bg-stone-950/60 p-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-[10px] text-stone-400 font-mono">Link mágico verificado</span>
+                </div>
+                <p className="font-serif-editorial italic text-xs text-stone-200">
+                  "Ver a bancada de mármore instalada hoje fez meu dia!"
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition hover:shadow-md">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
-                <ShieldCheck className="h-5 w-5" />
+            {/* Card 3 (12 colunas - Base Larga) - Foco em Rigor & Privacidade Técnica */}
+            <div className="md:col-span-12 rounded-3xl border border-stone-200/90 bg-white p-8 sm:p-10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-3 text-amber-900">
+                  <ShieldCheck className="h-6 w-6 stroke-[1.5]" />
+                  <span className="text-[11px] uppercase tracking-widest font-bold font-sans-heading">
+                    Segurança do Escritório
+                  </span>
+                </div>
+                <h3 className="font-serif-editorial mt-4 text-2xl sm:text-3xl font-normal text-stone-900">
+                  Controle estrito sobre o que o cliente vê.
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
+                  Anotações confidenciais com fornecedores, notas de orçamento e fotos técnicas de ajustes permanecem estritamente no painel do escritório. Só vai para o cliente aquilo que você aprovar para publicação.
+                </p>
               </div>
-              <h3 className="font-heading mt-4 text-base font-bold text-stone-900">Privacidade & Controle Total</h3>
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Anotações internas e fotos de bastidores ficam 100% privadas. O cliente só vê aquilo que você aprovar para publicar.
-              </p>
+
+              <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto shrink-0">
+                <div className="rounded-2xl border border-stone-200 bg-[#faf8f5] px-6 py-4 text-center w-full sm:w-auto">
+                  <span className="text-xs uppercase tracking-wider font-bold text-stone-500 font-sans-heading">Acesso Interno</span>
+                  <p className="font-serif-editorial text-lg font-bold text-stone-900 mt-1">100% Protegido</p>
+                </div>
+                <div className="rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-4 text-center w-full sm:w-auto">
+                  <span className="text-xs uppercase tracking-wider font-bold text-amber-900 font-sans-heading">Feed do Cliente</span>
+                  <p className="font-serif-editorial text-lg font-bold text-amber-950 mt-1">Somente Aprovados</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
