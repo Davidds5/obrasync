@@ -215,6 +215,7 @@ export default function ProjectManagementPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: docName,
+          type: docCategory,
           category: docCategory,
           fileUrl: docUrl,
         }),
@@ -749,7 +750,7 @@ export default function ProjectManagementPage() {
                         </div>
                         <div>
                           <h4 className="font-heading text-xs font-bold text-stone-900 line-clamp-1">{doc.name}</h4>
-                          <p className="text-[10px] text-stone-500 uppercase">{doc.category.replace("_", " ")}</p>
+                          <p className="text-[10px] text-stone-500 uppercase">{String(doc.type || doc.category || "DOCUMENTO").replace("_", " ")}</p>
                         </div>
                       </div>
 
