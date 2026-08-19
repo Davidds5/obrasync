@@ -179,36 +179,39 @@ export default function ClientPortalPage() {
         </div>
 
         {/* Abas Estilo Feed Mobile-Friendly */}
-        <div className="mt-6 flex rounded-2xl border border-stone-200 bg-white p-1 shadow-sm">
+        <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
           <button
             onClick={() => setActiveTab("feed")}
-            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "feed"
                 ? "bg-amber-900 text-white shadow-sm"
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            📸 Diário de Fotos ({project.updates?.length || 0})
+            <span>📸 Diário</span>
+            <span className="opacity-80">({project.updates?.length || 0})</span>
           </button>
           <button
             onClick={() => setActiveTab("stages")}
-            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "stages"
                 ? "bg-amber-900 text-white shadow-sm"
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            📋 Cronograma ({project.stages?.length || 0})
+            <span>📋 Etapas</span>
+            <span className="opacity-80">({project.stages?.length || 0})</span>
           </button>
           <button
             onClick={() => setActiveTab("documents")}
-            className={`flex-1 rounded-xl py-2.5 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "documents"
                 ? "bg-amber-900 text-white shadow-sm"
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            📁 Plantas & PDFs ({project.documents?.length || 0})
+            <span>📁 Plantas</span>
+            <span className="opacity-80">({project.documents?.length || 0})</span>
           </button>
         </div>
 
@@ -223,9 +226,9 @@ export default function ClientPortalPage() {
               project.updates.map((update: any) => (
                 <div
                   key={update.id}
-                  className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+                  className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm"
                 >
-                  <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
                     <div>
                       <h3 className="font-heading text-base font-bold text-stone-900">{update.title}</h3>
                       <p className="text-xs text-stone-500 mt-0.5">
@@ -239,7 +242,7 @@ export default function ClientPortalPage() {
                     </div>
 
                     {update.stage && (
-                      <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 border border-amber-200">
+                      <span className="self-start sm:self-auto rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 border border-amber-200">
                         {update.stage.name}
                       </span>
                     )}
@@ -277,10 +280,10 @@ export default function ClientPortalPage() {
 
         {/* Aba 2: Cronograma */}
         {activeTab === "stages" && (
-          <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
             <h3 className="font-heading text-base font-bold text-stone-900 mb-6">Etapas da Reforma</h3>
 
-            <div className="relative border-l-2 border-amber-200 ml-4 space-y-8 pl-6">
+            <div className="relative border-l-2 border-amber-200 ml-3 sm:ml-4 space-y-6 sm:space-y-8 pl-5 sm:pl-6">
               {project.stages?.map((stage: any, idx: number) => {
                 const isCompleted = stage.status === "COMPLETED";
                 const isInProgress = stage.status === "IN_PROGRESS";
@@ -289,7 +292,7 @@ export default function ClientPortalPage() {
                   <div key={stage.id} className="relative">
                     {/* Marcador do Ponto */}
                     <div
-                      className={`absolute -left-[35px] flex h-7 w-7 items-center justify-center rounded-full border-2 ${
+                      className={`absolute -left-[31px] sm:-left-[35px] flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border-2 ${
                         isCompleted
                           ? "border-emerald-600 bg-emerald-500 text-white"
                           : isInProgress
@@ -298,17 +301,17 @@ export default function ClientPortalPage() {
                       }`}
                     >
                       {isCompleted ? (
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       ) : (
                         <span className="text-[10px] font-bold">{idx + 1}</span>
                       )}
                     </div>
 
                     <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-heading text-sm font-bold text-stone-900">{stage.name}</h4>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h4 className="font-heading text-sm font-bold text-stone-900 leading-snug">{stage.name}</h4>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                          className={`self-start sm:self-auto shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
                             isCompleted
                               ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                               : isInProgress
@@ -325,10 +328,10 @@ export default function ClientPortalPage() {
                       </div>
 
                       {stage.description && (
-                        <p className="mt-1 text-xs text-stone-600">{stage.description}</p>
+                        <p className="mt-1.5 text-xs text-stone-600">{stage.description}</p>
                       )}
 
-                      <div className="mt-3 flex items-center justify-between text-[11px] text-stone-500 border-t border-stone-200/60 pt-2">
+                      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-stone-500 border-t border-stone-200/60 pt-2">
                         <span>Peso de Impacto: {stage.weight}</span>
                         <span>
                           {stage.dateExpectedStart

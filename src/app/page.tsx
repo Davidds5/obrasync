@@ -334,12 +334,12 @@ export default function LandingPage() {
             </div>
 
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition hover:shadow-md">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-stone-800 border border-stone-200">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h3 className="font-heading mt-4 text-base font-bold text-stone-900">Isolamento Multi-tenant</h3>
+              <h3 className="font-heading mt-4 text-base font-bold text-stone-900">Privacidade & Controle Total</h3>
               <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                Dados e notas internas 100% isolados. Só publique para o cliente o que for aprovado com 1 clique.
+                Anotações internas e fotos de bastidores ficam 100% privadas. O cliente só vê aquilo que você aprovar para publicar.
               </p>
             </div>
           </div>
