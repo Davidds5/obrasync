@@ -370,7 +370,9 @@ export default function ClientPortalPage() {
                       </div>
                       <div>
                         <h4 className="font-heading text-xs font-bold text-stone-900 line-clamp-1">{doc.name}</h4>
-                        <p className="text-[10px] text-stone-500 uppercase">{doc.category.replace("_", " ")}</p>
+                        <p className="text-[10px] text-stone-500 uppercase">
+                          {String(doc.type || doc.category || "DOCUMENTO").replace("_", " ")}
+                        </p>
                       </div>
                     </div>
 
