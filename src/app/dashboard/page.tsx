@@ -125,36 +125,36 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased">
       {/* Header do Dashboard */}
       <header className="border-b border-stone-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-900 shadow-md shadow-amber-950/15">
-              <Compass className="h-5 w-5 text-white" />
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-amber-900 shadow-md shadow-amber-950/15">
+              <Compass className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-heading text-base font-bold text-stone-900">{tenant?.name}</h1>
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 border border-amber-300">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h1 className="font-heading text-xs sm:text-base font-bold text-stone-900 truncate">{tenant?.name}</h1>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-900 border border-amber-300 shrink-0">
                   {tenant?.plan || "FREE"}
                 </span>
               </div>
-              <p className="text-xs text-stone-500">Olá, {user?.name}</p>
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">Olá, {user?.name}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800"
+              className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
               <span>Nova Obra</span>
             </button>
             <button
               onClick={handleLogout}
               title="Sair"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </div>
         </div>

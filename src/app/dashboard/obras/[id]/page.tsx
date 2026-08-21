@@ -283,44 +283,46 @@ export default function ProjectManagementPage() {
 
       {/* Header */}
       <header className="border-b border-stone-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-heading text-base font-bold text-stone-900">{project.name}</h1>
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-heading text-sm sm:text-base font-bold text-stone-900 truncate max-w-[200px] sm:max-w-md">
+                  {project.name}
+                </h1>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300 shrink-0">
                   {project.progress?.percentage || 0}% Concluído
                 </span>
               </div>
-              <p className="text-xs text-stone-500">{project.address || "Sem endereço"}</p>
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">{project.address || "Sem endereço"}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center justify-end gap-2 overflow-x-auto pb-1 sm:pb-0">
             <button
               onClick={openWhatsApp}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 shrink-0"
               title="Compartilhar no WhatsApp"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">WhatsApp</span>
+              <span>WhatsApp</span>
             </button>
             <button
               onClick={copyClientLink}
-              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-900"
+              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-900 shrink-0"
             >
               <Share2 className="h-3.5 w-3.5 text-amber-800" />
-              <span className="hidden sm:inline">Copiar Link</span>
+              <span>Copiar Link</span>
             </button>
             <Link
               href={`/acompanhar/${project.magicToken}?preview=true`}
-              className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800"
+              className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 shrink-0"
             >
               <Eye className="h-3.5 w-3.5" />
               <span>Ver como Cliente</span>
@@ -370,54 +372,54 @@ export default function ProjectManagementPage() {
         </div>
 
         {/* Abas de Navegação */}
-        <div className="mb-6 flex gap-2 border-b border-stone-200 pb-3">
+        <div className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
           <button
             onClick={() => setActiveTab("stages")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "stages"
                 ? "bg-amber-900 text-white shadow-sm"
-                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
+                : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <Clock className="h-3.5 w-3.5" />
-            <span>Fases & Cronograma ({project.stages?.length || 0})</span>
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Etapas ({project.stages?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("updates")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "updates"
                 ? "bg-amber-900 text-white shadow-sm"
-                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
+                : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <Send className="h-3.5 w-3.5" />
-            <span>Diário de Obra ({project.updates?.length || 0})</span>
+            <Send className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Diário ({project.updates?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("documents")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "documents"
                 ? "bg-amber-900 text-white shadow-sm"
-                : "bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200"
+                : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            <Paperclip className="h-3.5 w-3.5" />
-            <span>Documentos & Plantas ({project.documents?.length || 0})</span>
+            <Paperclip className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Plantas ({project.documents?.length || 0})</span>
           </button>
         </div>
 
         {/* Conteúdo da Aba: Fases & Cronograma */}
         {activeTab === "stages" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs text-stone-500">
                 Altere o status das etapas para atualizar automaticamente o progresso do cliente.
               </p>
               <button
                 onClick={() => setIsStageModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-800"
+                className="self-start sm:self-auto flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-800 shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Adicionar Etapa</span>
@@ -425,86 +427,88 @@ export default function ProjectManagementPage() {
             </div>
 
             <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
-                  <tr>
-                    <th className="py-3 px-4">Ordem / Nome da Etapa</th>
-                    <th className="py-3 px-4">Peso</th>
-                    <th className="py-3 px-4">Datas Previstas</th>
-                    <th className="py-3 px-4">Status Atual</th>
-                    <th className="py-3 px-4 text-right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100 text-stone-700">
-                  {project.stages?.map((stage: any, index: number) => {
-                    const isDelayed =
-                      stage.status !== "COMPLETED" &&
-                      stage.dateExpectedEnd &&
-                      new Date(stage.dateExpectedEnd) < new Date();
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[620px] text-left text-xs">
+                  <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
+                    <tr>
+                      <th className="py-3 px-4">Ordem / Nome da Etapa</th>
+                      <th className="py-3 px-4">Peso</th>
+                      <th className="py-3 px-4">Datas Previstas</th>
+                      <th className="py-3 px-4">Status Atual</th>
+                      <th className="py-3 px-4 text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100 text-stone-700">
+                    {project.stages?.map((stage: any, index: number) => {
+                      const isDelayed =
+                        stage.status !== "COMPLETED" &&
+                        stage.dateExpectedEnd &&
+                        new Date(stage.dateExpectedEnd) < new Date();
 
-                    return (
-                      <tr key={stage.id} className="hover:bg-stone-50/70 transition">
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[11px] font-bold text-stone-600">
-                              {index + 1}
-                            </span>
-                            <div>
-                              <p className="font-bold text-stone-900">{stage.name}</p>
-                              {stage.description && (
-                                <p className="text-[11px] text-stone-500">{stage.description}</p>
-                              )}
+                      return (
+                        <tr key={stage.id} className="hover:bg-stone-50/70 transition">
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-3">
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[11px] font-bold text-stone-600 shrink-0">
+                                {index + 1}
+                              </span>
+                              <div>
+                                <p className="font-bold text-stone-900">{stage.name}</p>
+                                {stage.description && (
+                                  <p className="text-[11px] text-stone-500">{stage.description}</p>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 font-semibold text-stone-600">
-                          Peso {stage.weight}
-                        </td>
-                        <td className="py-3.5 px-4 text-stone-500">
-                          {stage.dateExpectedStart
-                            ? new Date(stage.dateExpectedStart).toLocaleDateString("pt-BR")
-                            : "—"}{" "}
-                          até{" "}
-                          {stage.dateExpectedEnd
-                            ? new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")
-                            : "—"}
-                          {isDelayed && (
-                            <span className="ml-2 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
-                              <AlertTriangle className="h-3 w-3" /> Atrasada
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <select
-                            value={stage.status}
-                            onChange={(e) => handleUpdateStageStatus(stage.id, e.target.value)}
-                            className={`rounded-xl px-2.5 py-1 text-xs font-bold border focus:outline-none ${
-                              stage.status === "COMPLETED"
-                                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                                : stage.status === "IN_PROGRESS"
-                                ? "bg-amber-50 text-amber-900 border-amber-300"
-                                : "bg-stone-50 text-stone-600 border-stone-300"
-                            }`}
-                          >
-                            <option value="NOT_STARTED">Não Iniciada</option>
-                            <option value="IN_PROGRESS">Em Andamento</option>
-                            <option value="COMPLETED">Concluída</option>
-                          </select>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <button
-                            onClick={() => setStageToDelete({ id: stage.id, name: stage.name })}
-                            title="Excluir Etapa"
-                            className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          </td>
+                          <td className="py-3.5 px-4 font-semibold text-stone-600 whitespace-nowrap">
+                            Peso {stage.weight}
+                          </td>
+                          <td className="py-3.5 px-4 text-stone-500 whitespace-nowrap">
+                            {stage.dateExpectedStart
+                              ? new Date(stage.dateExpectedStart).toLocaleDateString("pt-BR")
+                              : "—"}{" "}
+                            até{" "}
+                            {stage.dateExpectedEnd
+                              ? new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")
+                              : "—"}
+                            {isDelayed && (
+                              <span className="ml-2 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
+                                <AlertTriangle className="h-3 w-3" /> Atrasada
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <select
+                              value={stage.status}
+                              onChange={(e) => handleUpdateStageStatus(stage.id, e.target.value)}
+                              className={`rounded-xl px-2.5 py-1 text-xs font-bold border focus:outline-none ${
+                                stage.status === "COMPLETED"
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                  : stage.status === "IN_PROGRESS"
+                                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                                  : "bg-stone-50 text-stone-600 border-stone-300"
+                              }`}
+                            >
+                              <option value="NOT_STARTED">Não Iniciada</option>
+                              <option value="IN_PROGRESS">Em Andamento</option>
+                              <option value="COMPLETED">Concluída</option>
+                            </select>
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button
+                              onClick={() => setStageToDelete({ id: stage.id, name: stage.name })}
+                              title="Excluir Etapa"
+                              className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
