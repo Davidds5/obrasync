@@ -114,22 +114,6 @@ export default function ClientPortalPage() {
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased pb-20 selection:bg-amber-800 selection:text-white">
-      {/* Barra de Acesso da Arquiteta */}
-      {isArchitectLogged && (
-        <div className="bg-amber-900 text-white px-6 py-2 text-xs flex items-center justify-between border-b border-amber-950">
-          <span className="font-medium flex items-center gap-1.5">
-            👁️ Você está visualizando este portal exatamente como seu cliente vê.
-          </span>
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-1 font-bold underline hover:text-amber-200 transition"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Voltar ao Painel da Arquiteta</span>
-          </Link>
-        </div>
-      )}
-
       {/* Header do Portal do Cliente */}
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-lg shadow-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
