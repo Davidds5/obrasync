@@ -34,6 +34,8 @@ export default function ClientPortalPage() {
   const [isArchitectLogged, setIsArchitectLogged] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [selectedPhotoModal, setSelectedPhotoModal] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetchClientPortal();
@@ -68,16 +70,43 @@ export default function ClientPortalPage() {
   const fetchClientPortal = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/client/portal/${token}`);
+      const res = await fetch(`/api/client/portal/${token}?page=1&limit=6`);
       if (!res.ok) {
         throw new Error("Portal não encontrado ou link expirado.");
       }
       const data = await res.json();
       setPortalData(data);
+      setCurrentPage(1);
     } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMoreUpdates = async () => {
+    if (loadingMore) return;
+    try {
+      setLoadingMore(true);
+      const nextPage = currentPage + 1;
+      const res = await fetch(`/api/client/portal/${token}?page=${nextPage}&limit=6`);
+      if (res.ok) {
+        const data = await res.json();
+        const newUpdates = data.project?.updates || [];
+        setPortalData((prev: any) => ({
+          ...prev,
+          project: {
+            ...prev.project,
+            updates: [...(prev.project?.updates || []), ...newUpdates],
+            pagination: data.project?.pagination,
+          },
+        }));
+        setCurrentPage(nextPage);
+      }
+    } catch (err) {
+      console.error("Erro ao carregar mais relatos:", err);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -321,6 +350,26 @@ export default function ClientPortalPage() {
                   )}
                 </div>
               ))
+            )}
+
+            {/* Botão de Paginação Incremental (Carregar Mais) */}
+            {project.pagination?.hasMore && (
+              <div className="pt-2 text-center">
+                <button
+                  onClick={loadMoreUpdates}
+                  disabled={loadingMore}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-stone-300 bg-white px-6 py-3 text-xs font-bold text-stone-800 shadow-sm transition hover:bg-stone-50 hover:border-amber-800 hover:text-amber-900 disabled:opacity-60"
+                >
+                  {loadingMore ? (
+                    <>
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-amber-900 border-t-transparent" />
+                      <span>Buscando relatos anteriores...</span>
+                    </>
+                  ) : (
+                    <span>Carregar relatos anteriores ({project.pagination.total - project.updates.length} restantes)</span>
+                  )}
+                </button>
+              </div>
             )}
           </div>
         )}

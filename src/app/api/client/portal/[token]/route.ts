@@ -24,6 +24,11 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Token não fornecido." }, { status: 400 });
   }
 
+  const { searchParams } = new URL(req.url);
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "10", 10)));
+  const skip = (page - 1) * limit;
+
   // Buscar obra correspondente pelo magicToken
   const project = await prisma.project.findUnique({
     where: { magicToken: token },
@@ -39,14 +44,6 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       stages: {
         orderBy: { order: "asc" },
       },
-      updates: {
-        // REGRA DE NEGÓCIO: Cliente SÓ enxerga atualizações com visibleToClient = true
-        where: { visibleToClient: true },
-        orderBy: { createdAt: "desc" },
-        include: {
-          stage: { select: { name: true } },
-        },
-      },
       documents: {
         orderBy: { createdAt: "desc" },
       },
@@ -57,11 +54,33 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
   }
 
+  // Buscar relatos paginados
+  const [totalUpdates, updates] = await Promise.all([
+    prisma.projectUpdate.count({
+      where: {
+        projectId: project.id,
+        visibleToClient: true,
+      },
+    }),
+    prisma.projectUpdate.findMany({
+      where: {
+        projectId: project.id,
+        visibleToClient: true,
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        stage: { select: { name: true } },
+      },
+      skip,
+      take: limit,
+    }),
+  ]);
+
   // Calcular progresso ponderado
   const progress = calculateWeightedProgress(project.stages);
 
   // Formatar atualizações com JSON parse das imagens
-  const updatesFormatted = project.updates.map((up) => {
+  const updatesFormatted = updates.map((up) => {
     let images: string[] = [];
     try {
       images = JSON.parse(up.imagesJson);
@@ -99,6 +118,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         weight: st.weight,
         status: st.status,
         completionPercent: st.completionPercent,
+        dateExpectedStart: st.dateExpectedStart,
         dateExpectedEnd: st.dateExpectedEnd,
         isDelayed:
           st.dateExpectedEnd &&
@@ -107,6 +127,13 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       })),
       updates: updatesFormatted,
       documents: project.documents,
+      pagination: {
+        total: totalUpdates,
+        page,
+        limit,
+        totalPages: Math.ceil(totalUpdates / limit),
+        hasMore: skip + updates.length < totalUpdates,
+      },
     },
   });
 }
