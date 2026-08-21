@@ -16,6 +16,9 @@ import {
   Calendar,
   Lock,
   ArrowLeft,
+  Maximize2,
+  Minimize2,
+  Download,
 } from "lucide-react";
 
 export default function ClientPortalPage() {
@@ -27,11 +30,25 @@ export default function ClientPortalPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"feed" | "stages" | "documents">("feed");
   const [isArchitectLogged, setIsArchitectLogged] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [selectedPhotoModal, setSelectedPhotoModal] = useState<string | null>(null);
 
   useEffect(() => {
     fetchClientPortal();
     checkIfArchitectIsLogged();
   }, [token]);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setIsFullscreen(false);
+    }
+  };
 
   const checkIfArchitectIsLogged = async () => {
     try {
@@ -127,8 +144,14 @@ export default function ClientPortalPage() {
               <span className="block text-[10px] text-stone-500">Portal do Cliente</span>
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
+            <button
+              onClick={toggleFullscreen}
+              title={isFullscreen ? "Sair da Apresentação" : "Modo Apresentação (Tela Cheia)"}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 shadow-sm"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
             <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-300">
               {progress.percentage}% Concluído
             </span>
@@ -146,34 +169,39 @@ export default function ClientPortalPage() {
               alt={project.name}
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/30 to-transparent" />
-            
-            <div className="absolute bottom-6 left-6 right-6 text-white">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                Acompanhamento em Tempo Real
-              </span>
-              <h1 className="font-heading text-xl sm:text-2xl font-bold mt-1 text-white">
-                {project.name}
-              </h1>
-              <p className="text-xs text-stone-200 mt-1">{project.address || "São Paulo - SP"}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-black/20 to-transparent" />
+
+            <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
+              <div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 backdrop-blur-md px-3 py-0.5 text-[11px] font-bold text-amber-200 border border-amber-400/30">
+                  <Sparkles className="h-3 w-3" />
+                  {tenant.name}
+                </span>
+                <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                  {project.name}
+                </h2>
+                <p className="text-xs text-stone-300 mt-0.5">{project.address || "São Paulo, SP"}</p>
+              </div>
+
+              <div className="shrink-0 text-left sm:text-right">
+                <span className="text-[10px] text-stone-300 uppercase tracking-wider font-semibold">
+                  Cliente
+                </span>
+                <p className="text-sm font-bold text-white">{project.clientName || "Cliente Especial"}</p>
+              </div>
             </div>
           </div>
 
-          {/* Barra de Progresso Real Ponderado */}
           <div className="p-6">
-            <div className="flex items-center justify-between text-xs font-semibold mb-2 text-stone-700">
-              <span>Evolução Geral da Reforma</span>
-              <span className="font-bold text-amber-900">{progress.percentage}% Concluído</span>
+            <div className="flex justify-between text-xs font-semibold text-stone-700 mb-2">
+              <span>Evolução da Obra</span>
+              <span className="text-amber-900 font-bold">{progress.percentage}%</span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100">
+            <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-700 to-amber-900 transition-all duration-700"
+                className="h-full bg-gradient-to-r from-amber-700 to-amber-900 rounded-full transition-all duration-700"
                 style={{ width: `${progress.percentage}%` }}
               />
-            </div>
-            <div className="mt-3 flex items-center justify-between text-[11px] text-stone-500">
-              <span>{progress.completedStages} de {progress.totalStages} etapas concluídas</span>
-              <span>Cálculo ponderado por complexidade</span>
             </div>
           </div>
         </div>
@@ -252,7 +280,7 @@ export default function ClientPortalPage() {
                     <p className="mt-4 text-xs text-stone-700 leading-relaxed">{update.description}</p>
                   )}
 
-                  {/* Fotos em Grade Agradável */}
+                  {/* Fotos em Grade Agradável com Zoom e Download */}
                   {((update.photos && update.photos.length > 0) || (update.images && update.images.length > 0)) && (
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {(update.photos || update.images || []).map((photo: any, pIdx: number) => {
@@ -260,13 +288,28 @@ export default function ClientPortalPage() {
                         return (
                           <div
                             key={photo.id || pIdx}
-                            className="group relative overflow-hidden rounded-2xl bg-stone-100 border border-stone-200"
+                            onClick={() => setSelectedPhotoModal(url)}
+                            className="group relative overflow-hidden rounded-2xl bg-stone-100 border border-stone-200 cursor-pointer"
                           >
                             <img
                               src={url}
                               alt="Foto da obra"
                               className="h-56 w-full object-cover transition duration-300 group-hover:scale-105"
                             />
+                            <div className="absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/20 flex items-center justify-center">
+                              <span className="opacity-0 group-hover:opacity-100 transition duration-200 rounded-full bg-stone-900/80 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-white shadow-lg flex items-center gap-1.5">
+                                <Maximize2 className="h-3.5 w-3.5" />
+                                <span>Ver em Alta Resolução</span>
+                              </span>
+                            </div>
+                            <a 
+                              href={url} 
+                              download 
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/90 backdrop-blur-md text-stone-900 hover:bg-amber-900 hover:text-white transition opacity-0 group-hover:opacity-100"
+                            >
+                              <Download className="h-4 w-4" />
+                            </a>
                           </div>
                         );
                       })}
@@ -394,6 +437,38 @@ export default function ClientPortalPage() {
           </div>
         )}
       </main>
+
+      {/* Modal de Foto em Alta Resolução (Zoom & Download) */}
+      {selectedPhotoModal && (
+        <div 
+          onClick={() => setSelectedPhotoModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in duration-200"
+        >
+          <div className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl bg-stone-950 p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+              <a
+                href={selectedPhotoModal}
+                download
+                className="flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-stone-900 transition shadow-lg"
+              >
+                <Download className="h-4 w-4" />
+                <span>Baixar Foto</span>
+              </a>
+              <button
+                onClick={() => setSelectedPhotoModal(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-stone-900 transition shadow-lg"
+              >
+                ✕
+              </button>
+            </div>
+            <img
+              src={selectedPhotoModal}
+              alt="Foto em alta resolução da obra"
+              className="max-h-[80vh] w-full rounded-2xl object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

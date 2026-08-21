@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Check,
   ChevronRight,
+  MessageCircle,
 } from "lucide-react";
 
 export default function ProjectManagementPage() {
@@ -251,6 +252,14 @@ export default function ProjectManagementPage() {
     showToast("Link do cliente copiado!");
   };
 
+  const openWhatsApp = () => {
+    const url = `${window.location.origin}/acompanhar/${project.magicToken}`;
+    const clientGreeting = project.clientName ? `Olá, ${project.clientName}!` : "Olá!";
+    const message = `${clientGreeting} Aqui está o link exclusivo do seu Diário de Obra para acompanhar o progresso em tempo real:\n\n${url}`;
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://api.whatsapp.com/send?text=${encodedMessage}`, "_blank");
+  };
+
   if (loading || !project) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] text-stone-500">
@@ -295,11 +304,19 @@ export default function ProjectManagementPage() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
+              onClick={openWhatsApp}
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+              title="Compartilhar no WhatsApp"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </button>
+            <button
               onClick={copyClientLink}
               className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-900"
             >
               <Share2 className="h-3.5 w-3.5 text-amber-800" />
-              <span className="hidden sm:inline">Copiar Link do Cliente</span>
+              <span className="hidden sm:inline">Copiar Link</span>
             </button>
             <Link
               href={`/acompanhar/${project.magicToken}`}

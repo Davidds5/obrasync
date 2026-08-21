@@ -18,6 +18,7 @@ import {
   HardHat,
   CheckCircle2,
   TrendingUp,
+  MessageCircle,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -370,13 +371,29 @@ export default function DashboardPage() {
                   {/* Rodapé do Card */}
                   <div className="border-t border-stone-100 bg-stone-50/70 p-4">
                     <div className="flex items-center justify-between">
-                      <Link
-                        href={`/acompanhar/${project.magicToken}`}
-                        className="text-xs text-amber-900 font-semibold hover:underline flex items-center gap-1"
-                      >
-                        <span>Link do Cliente</span>
-                        <ArrowUpRight className="h-3 w-3" />
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => {
+                            const url = `${window.location.origin}/acompanhar/${project.magicToken}`;
+                            const clientGreeting = project.clientName ? `Olá, ${project.clientName}!` : "Olá!";
+                            const message = `${clientGreeting} Aqui está o link exclusivo do seu Diário de Obra para acompanhar o progresso em tempo real:\n\n${url}`;
+                            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, "_blank");
+                          }}
+                          className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition"
+                          title="Enviar pelo WhatsApp"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          <span>WhatsApp</span>
+                        </button>
+                        <span className="text-stone-300">•</span>
+                        <Link
+                          href={`/acompanhar/${project.magicToken}`}
+                          className="text-xs text-stone-600 hover:text-stone-900 transition flex items-center gap-1 font-medium"
+                        >
+                          <span>Ver Portal</span>
+                          <ArrowUpRight className="h-3 w-3" />
+                        </Link>
+                      </div>
 
                       <Link
                         href={`/dashboard/obras/${project.id}`}
