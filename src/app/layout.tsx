@@ -22,6 +22,32 @@ export const metadata: Metadata = {
   title: "Diário de Obra | Acompanhamento de Obras para Arquitetura",
   description:
     "A plataforma elegante e transparente para arquitetos e escritórios compartilharem o progresso de suas obras com os clientes.",
+  icons: {
+    icon: "/og-image.jpg",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Diário de Obra | Acompanhamento em Tempo Real",
+    description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
+    url: "https://obrasync-bf1t.onrender.com",
+    siteName: "Diário de Obra",
+    images: [
+      {
+        url: "https://obrasync-bf1t.onrender.com/og-image.jpg",
+        width: 1024,
+        height: 1024,
+        alt: "Diário de Obra - Arquitetura de Alto Padrão",
+      },
+    ],
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Diário de Obra | Acompanhamento em Tempo Real",
+    description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
+    images: ["https://obrasync-bf1t.onrender.com/og-image.jpg"],
+  },
 };
 
 export default function RootLayout({
