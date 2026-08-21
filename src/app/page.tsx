@@ -94,10 +94,10 @@ export default function LandingPage() {
               <Compass className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-heading text-lg font-bold tracking-tight text-stone-900">
-                Obra<span className="text-amber-800">Sync</span>
+              <span className="font-serif-editorial text-lg font-bold tracking-tight text-stone-900">
+                Diário de <span className="text-amber-800">Obra</span>
               </span>
-              <span className="block text-[10px] uppercase tracking-widest text-stone-600 font-semibold">
+              <span className="block text-[10px] uppercase tracking-widest text-stone-600 font-semibold font-sans-heading">
                 SaaS de Arquitetura
               </span>
             </div>
@@ -156,7 +156,7 @@ export default function LandingPage() {
             onClick={() => setIsRegisterModalOpen(true)}
             className="group flex items-center gap-3 rounded-full bg-stone-900 px-8 py-4 text-sm font-bold text-[#faf8f5] shadow-xl shadow-stone-900/10 transition duration-300 hover:bg-amber-900 hover:scale-[1.01]"
           >
-            <span>Iniciar no ObraSync</span>
+            <span>Iniciar no Diário de Obra</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
@@ -322,7 +322,7 @@ export default function LandingPage() {
                   Cadastre sua Obra
                 </h3>
                 <p className="mt-3 text-xs text-stone-600 font-sans leading-relaxed">
-                  Informe o endereço e o período previsto. O ObraSync estrutura automaticamente as 7 etapas essenciais da arquitetura com pesos equilibrados.
+                  Informe o endereço e o período previsto. O Diário de Obra estrutura automaticamente as 7 etapas essenciais da arquitetura com pesos equilibrados.
                 </p>
               </div>
 

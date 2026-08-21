@@ -19,7 +19,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "ObraSync | Acompanhamento de Obras para Arquitetura",
+  title: "Diário de Obra | Acompanhamento de Obras para Arquitetura",
   description:
     "A plataforma elegante e transparente para arquitetos e escritórios compartilharem o progresso de suas obras com os clientes.",
 };
