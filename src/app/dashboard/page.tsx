@@ -387,7 +387,7 @@ export default function DashboardPage() {
                         </button>
                         <span className="text-stone-300">•</span>
                         <Link
-                          href={`/acompanhar/${project.magicToken}`}
+                          href={`/acompanhar/${project.magicToken}?preview=true`}
                           className="text-xs text-stone-600 hover:text-stone-900 transition flex items-center gap-1 font-medium"
                         >
                           <span>Ver Portal</span>

@@ -319,7 +319,7 @@ export default function ProjectManagementPage() {
               <span className="hidden sm:inline">Copiar Link</span>
             </button>
             <Link
-              href={`/acompanhar/${project.magicToken}`}
+              href={`/acompanhar/${project.magicToken}?preview=true`}
               className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800"
             >
               <Eye className="h-3.5 w-3.5" />

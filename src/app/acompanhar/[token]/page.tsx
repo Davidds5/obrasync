@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   Compass,
   CheckCircle2,
@@ -23,7 +23,9 @@ import {
 
 export default function ClientPortalPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const token = params.token as string;
+  const isPreviewMode = searchParams.get("preview") === "true";
 
   const [portalData, setPortalData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -35,8 +37,10 @@ export default function ClientPortalPage() {
 
   useEffect(() => {
     fetchClientPortal();
-    checkIfArchitectIsLogged();
-  }, [token]);
+    if (isPreviewMode) {
+      checkIfArchitectIsLogged();
+    }
+  }, [token, isPreviewMode]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -114,6 +118,22 @@ export default function ClientPortalPage() {
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased pb-20 selection:bg-amber-800 selection:text-white">
+      {/* Barra de Retorno Exclusiva da Arquiteta (Apenas em modo Preview do Painel) */}
+      {isPreviewMode && isArchitectLogged && (
+        <div className="bg-stone-900 text-stone-200 px-6 py-2 text-xs flex items-center justify-between border-b border-stone-800 animate-in fade-in duration-200">
+          <span className="font-medium flex items-center gap-1.5 text-stone-300">
+            👁️ Modo Pré-visualização: você está conferindo como o seu cliente enxerga este portal.
+          </span>
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-1 font-bold text-amber-400 hover:text-amber-300 transition"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Voltar ao Painel</span>
+          </Link>
+        </div>
+      )}
+
       {/* Header do Portal do Cliente */}
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-lg shadow-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
