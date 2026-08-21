@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { calculateWeightedProgress } from "@/lib/progress";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 interface RouteParams {
   params: Promise<{ token: string }>;
@@ -8,6 +9,15 @@ interface RouteParams {
 
 // GET /api/client/portal/[token] - Acesso sem atrito do cliente final via Magic Link / Token
 export async function GET(req: NextRequest, { params }: RouteParams) {
+  // Limite de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
+  const rate = checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Limite de requisições excedido. Por favor, aguarde alguns instantes." },
+      { status: 429 }
+    );
+  }
+
   const { token } = await params;
 
   if (!token) {

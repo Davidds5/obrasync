@@ -2,8 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { comparePassword, hashPassword, setSessionCookie, signToken } from "@/lib/auth";
 import { USER_ROLES } from "@/types";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  // Limite estrito de 15 tentativas por minuto para login/cadastro (previne força bruta)
+  const rate = checkRateLimit(req, { limit: 15, windowMs: 60 * 1000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas tentativas em pouco tempo. Por favor, aguarde 1 minuto antes de tentar novamente." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await req.json();
     const { action } = body;
