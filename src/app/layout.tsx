@@ -19,12 +19,13 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://obrasync-bf1t.onrender.com"),
   title: "Diário de Obra | Acompanhamento de Obras para Arquitetura",
   description:
     "A plataforma elegante e transparente para arquitetos e escritórios compartilharem o progresso de suas obras com os clientes.",
   icons: {
-    icon: "/og-image.jpg",
-    apple: "/apple-touch-icon.png",
+    icon: "/icon.jpg",
+    apple: "/apple-icon.jpg",
   },
   openGraph: {
     title: "Diário de Obra | Acompanhamento em Tempo Real",
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     siteName: "Diário de Obra",
     images: [
       {
-        url: "https://obrasync-bf1t.onrender.com/og-image.jpg",
+        url: "/opengraph-image.jpg",
         width: 1024,
         height: 1024,
         alt: "Diário de Obra - Arquitetura de Alto Padrão",
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Diário de Obra | Acompanhamento em Tempo Real",
     description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
-    images: ["https://obrasync-bf1t.onrender.com/og-image.jpg"],
+    images: ["/opengraph-image.jpg"],
   },
 };
 
