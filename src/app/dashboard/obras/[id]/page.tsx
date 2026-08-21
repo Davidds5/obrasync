@@ -57,6 +57,10 @@ export default function ProjectManagementPage() {
   const [newStageEndDate, setNewStageEndDate] = useState("");
   const [submittingStage, setSubmittingStage] = useState(false);
 
+  // Form states for delete stage modal
+  const [stageToDelete, setStageToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [deletingStage, setDeletingStage] = useState(false);
+
   useEffect(() => {
     fetchProject();
   }, [projectId]);
@@ -71,6 +75,10 @@ export default function ProjectManagementPage() {
       setLoading(true);
       const res = await fetch(`/api/projects/${projectId}`);
       if (!res.ok) {
+        if (res.status === 401) {
+          router.push("/");
+          return;
+        }
         router.push("/dashboard");
         return;
       }
@@ -99,20 +107,24 @@ export default function ProjectManagementPage() {
     }
   };
 
-  const handleDeleteStage = async (stageId: string, stageName: string) => {
-    if (!confirm(`Deseja realmente excluir a etapa "${stageName}"?`)) return;
+  const confirmDeleteStage = async () => {
+    if (!stageToDelete) return;
+    setDeletingStage(true);
     try {
-      const res = await fetch(`/api/projects/${projectId}/stages?stageId=${stageId}`, {
+      const res = await fetch(`/api/projects/${projectId}/stages?stageId=${stageToDelete.id}`, {
         method: "DELETE",
       });
       if (res.ok) {
         showToast("Etapa excluída com sucesso!");
+        setStageToDelete(null);
         fetchProject();
       } else {
-        alert("Não foi possível excluir a etapa.");
+        showToast("Não foi possível excluir a etapa.");
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setDeletingStage(false);
     }
   };
 
@@ -464,9 +476,9 @@ export default function ProjectManagementPage() {
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <button
-                            onClick={() => handleDeleteStage(stage.id, stage.name)}
+                            onClick={() => setStageToDelete({ id: stage.id, name: stage.name })}
                             title="Excluir Etapa"
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -859,6 +871,59 @@ export default function ProjectManagementPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Customizado e Elegante de Exclusão de Etapa */}
+      {stageToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100">
+                <Trash2 className="h-6 w-6 stroke-[1.5]" />
+              </div>
+              <div className="flex-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 font-sans-heading">
+                  Confirmar Exclusão
+                </span>
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-1">
+                  Excluir Etapa da Obra?
+                </h3>
+                <p className="mt-2 text-xs text-stone-600 font-sans leading-relaxed">
+                  Você está prestes a remover a etapa <strong className="text-stone-900 font-bold">"{stageToDelete.name}"</strong> do cronograma. O progresso ponderado geral será recalculado automaticamente.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-stone-100 pt-4">
+              <button
+                type="button"
+                onClick={() => setStageToDelete(null)}
+                disabled={deletingStage}
+                className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteStage}
+                disabled={deletingStage}
+                className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-600/20 transition hover:bg-rose-700 disabled:opacity-50"
+              >
+                {deletingStage ? (
+                  <>
+                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span>Excluindo...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Sim, Excluir Etapa</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
