@@ -388,8 +388,24 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
 
-                    {/* Informações: Badges e Obras */}
+                    {/* Informações: Badges, Status Online e Obras */}
                     <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {/* Status de Conexão em Tempo Real */}
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
+                          t.isOnline
+                            ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                            : "bg-stone-50 text-stone-600 border-stone-200"
+                        }`}
+                      >
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            t.isOnline ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                          }`}
+                        />
+                        {t.lastSeenText}
+                      </span>
+
                       <span
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
                           isBlocked
@@ -469,10 +485,11 @@ export default function AdminDashboardPage() {
 
           {/* VISUALIZAÇÃO DESKTOP (Tabela tradicional espaçosa) */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-xs">
+            <table className="w-full min-w-[860px] text-left text-xs">
               <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Escritório & Arquiteta</th>
+                  <th className="py-3.5 px-4">Conexão / Atividade</th>
                   <th className="py-3.5 px-4">Plano / Status</th>
                   <th className="py-3.5 px-4">Período de Testes</th>
                   <th className="py-3.5 px-4">Obras</th>
@@ -482,7 +499,7 @@ export default function AdminDashboardPage() {
               <tbody className="divide-y divide-stone-100 text-stone-700">
                 {tenants.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-stone-400">
+                    <td colSpan={6} className="py-8 text-center text-stone-400">
                       Nenhum escritório cadastrado com os filtros selecionados.
                     </td>
                   </tr>
@@ -508,6 +525,24 @@ export default function AdminDashboardPage() {
                               </p>
                             </div>
                           </div>
+                        </td>
+
+                        {/* Status de Conexão / Atividade */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
+                              t.isOnline
+                                ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                                : "bg-stone-50 text-stone-600 border-stone-200"
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                t.isOnline ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                              }`}
+                            />
+                            {t.lastSeenText}
+                          </span>
                         </td>
 
                         <td className="py-4 px-4 whitespace-nowrap">

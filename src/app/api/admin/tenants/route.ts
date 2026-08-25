@@ -65,36 +65,72 @@ export async function GET(req: NextRequest) {
 
     const now = new Date();
 
-    const tenants = rawTenants.map((t) => {
-      const owner = t.users[0] || null;
+    // 🕒 Busca o último acesso de cada tenant em paralelo
+    const tenantsWithActivity = await Promise.all(
+      rawTenants.map(async (t) => {
+        const owner = t.users[0] || null;
 
-      // Calcular dias restantes de trial se estiver em TRIAL
-      let daysRemainingTrial: number | null = null;
-      if (t.trialEndsAt) {
-        const diffMs = new Date(t.trialEndsAt).getTime() - now.getTime();
-        daysRemainingTrial = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-      }
+        // Último log de acesso deste escritório
+        const lastAccess = await prismaAdmin.accessLog.findFirst({
+          where: { tenantId: t.id },
+          orderBy: { createdAt: "desc" },
+          select: { createdAt: true },
+        });
 
-      return {
-        id: t.id,
-        name: t.name,
-        slug: t.slug,
-        plan: t.plan,
-        status: t.status,
-        trialStartedAt: t.trialStartedAt,
-        trialEndsAt: t.trialEndsAt,
-        daysRemainingTrial,
-        brandColor: t.brandColor,
-        createdAt: t.createdAt,
-        owner: owner ? { name: owner.name, email: owner.email } : null,
-        totalProjects: t._count.projects,
-        totalUsers: t._count.users,
-      };
-    });
+        // Calcular dias restantes de trial se estiver em TRIAL
+        let daysRemainingTrial: number | null = null;
+        if (t.trialEndsAt) {
+          const diffMs = new Date(t.trialEndsAt).getTime() - now.getTime();
+          daysRemainingTrial = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        }
+
+        // Calcula se está Online agora (acesso nos últimos 15 min) ou tempo inativo
+        let isOnline = false;
+        let lastSeenText = "Nunca acessou";
+        let lastSeenAt: string | null = null;
+
+        if (lastAccess?.createdAt) {
+          lastSeenAt = lastAccess.createdAt.toISOString();
+          const diffMinutes = Math.floor((now.getTime() - new Date(lastAccess.createdAt).getTime()) / (1000 * 60));
+
+          if (diffMinutes < 15) {
+            isOnline = true;
+            lastSeenText = "Online agora";
+          } else if (diffMinutes < 60) {
+            lastSeenText = `Visto há ${diffMinutes} min`;
+          } else if (diffMinutes < 1440) {
+            const hours = Math.floor(diffMinutes / 60);
+            lastSeenText = `Visto há ${hours}h`;
+          } else {
+            const days = Math.floor(diffMinutes / 1440);
+            lastSeenText = `Inativo há ${days} dia(s)`;
+          }
+        }
+
+        return {
+          id: t.id,
+          name: t.name,
+          slug: t.slug,
+          plan: t.plan,
+          status: t.status,
+          trialStartedAt: t.trialStartedAt,
+          trialEndsAt: t.trialEndsAt,
+          daysRemainingTrial,
+          brandColor: t.brandColor,
+          createdAt: t.createdAt,
+          owner: owner ? { name: owner.name, email: owner.email } : null,
+          totalProjects: t._count.projects,
+          totalUsers: t._count.users,
+          isOnline,
+          lastSeenText,
+          lastSeenAt,
+        };
+      })
+    );
 
     return NextResponse.json({
       success: true,
-      tenants,
+      tenants: tenantsWithActivity,
       pagination: {
         page,
         limit,
