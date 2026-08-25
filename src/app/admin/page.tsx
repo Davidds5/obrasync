@@ -12,7 +12,21 @@ import {
   Megaphone,
   RefreshCw,
   Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  X,
 } from "lucide-react";
+
+interface ConfirmModalState {
+  isOpen: boolean;
+  type: "EXTEND_TRIAL" | "UPGRADE_PRO" | "BLOCK" | "UNBLOCK" | "DELETE_BANNER" | null;
+  tenantId?: string;
+  tenantName?: string;
+  title: string;
+  description: string;
+  confirmButtonText: string;
+  confirmButtonColor: "amber" | "emerald" | "rose";
+}
 
 export default function AdminDashboardPage() {
   const [metrics, setMetrics] = useState<any>(null);
@@ -25,6 +39,16 @@ export default function AdminDashboardPage() {
   const [bannerType, setBannerType] = useState("INFO");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+
+  // 🛡️ Estado do Modal de Confirmação Seguro
+  const [modalState, setModalState] = useState<ConfirmModalState>({
+    isOpen: false,
+    type: null,
+    title: "",
+    description: "",
+    confirmButtonText: "",
+    confirmButtonColor: "amber",
+  });
 
   useEffect(() => {
     loadDashboardData();
@@ -62,74 +86,149 @@ export default function AdminDashboardPage() {
     }
   }
 
-  // 1. Estender Trial
-  async function handleExtendTrial(tenantId: string, tenantName: string) {
-    if (!confirm(`Deseja adicionar +30 dias de teste grátis para "${tenantName}"?`)) return;
-    setActionLoading(`extend-${tenantId}`);
-    try {
-      const res = await fetch(`/api/admin/tenants/${tenantId}/extend-trial`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days: 30 }),
+  // Abre Modal de Confirmação
+  function openConfirmModal(
+    type: "EXTEND_TRIAL" | "UPGRADE_PRO" | "BLOCK" | "UNBLOCK" | "DELETE_BANNER",
+    tenantId?: string,
+    tenantName?: string
+  ) {
+    if (type === "EXTEND_TRIAL") {
+      setModalState({
+        isOpen: true,
+        type: "EXTEND_TRIAL",
+        tenantId,
+        tenantName,
+        title: "Estender Período de Testes?",
+        description: `Deseja estender o período de testes do escritório "${tenantName}" por mais 30 dias? Um e-mail de notificação será enviado automaticamente para a arquiteta.`,
+        confirmButtonText: "Sim, Adicionar +30 Dias",
+        confirmButtonColor: "amber",
       });
-      const data = await res.json();
-      if (res.ok) {
-        setFeedback({ type: "success", msg: data.message });
-        loadDashboardData();
-      } else {
-        setFeedback({ type: "error", msg: data.error });
-      }
-    } catch (err: any) {
-      setFeedback({ type: "error", msg: err.message });
-    } finally {
-      setActionLoading(null);
+    } else if (type === "UPGRADE_PRO") {
+      setModalState({
+        isOpen: true,
+        type: "UPGRADE_PRO",
+        tenantId,
+        tenantName,
+        title: "Confirmar Upgrade para Plano PRO?",
+        description: `Confirmar a promoção de "${tenantName}" para o plano PRO ATIVO? Certifique-se de que o pagamento da assinatura foi devidamente validado. Um e-mail de boas-vindas será enviado.`,
+        confirmButtonText: "Confirmar Assinatura PRO",
+        confirmButtonColor: "emerald",
+      });
+    } else if (type === "BLOCK") {
+      setModalState({
+        isOpen: true,
+        type: "BLOCK",
+        tenantId,
+        tenantName,
+        title: "Bloquear Acesso do Escritório?",
+        description: `ATENÇÃO: Tem certeza de que deseja bloquear o acesso de "${tenantName}"? A arquiteta e todos os clientes vinculados perderão acesso à plataforma imediatamente até o desbloqueio.`,
+        confirmButtonText: "Bloquear Acesso Imediatamente",
+        confirmButtonColor: "rose",
+      });
+    } else if (type === "UNBLOCK") {
+      setModalState({
+        isOpen: true,
+        type: "UNBLOCK",
+        tenantId,
+        tenantName,
+        title: "Desbloquear Acesso do Escritório?",
+        description: `Deseja restaurar o acesso à plataforma para "${tenantName}" e seus clientes?`,
+        confirmButtonText: "Sim, Desbloquear Conta",
+        confirmButtonColor: "emerald",
+      });
+    } else if (type === "DELETE_BANNER") {
+      setModalState({
+        isOpen: true,
+        type: "DELETE_BANNER",
+        title: "Remover Aviso Global?",
+        description: "Deseja remover o banner de aviso ativo do topo de todas as páginas da plataforma?",
+        confirmButtonText: "Remover Aviso",
+        confirmButtonColor: "rose",
+      });
     }
   }
 
-  // 2. Tornar PRO
-  async function handleUpgradePro(tenantId: string, tenantName: string) {
-    if (!confirm(`Confirmar upgrade de "${tenantName}" para o plano PRO ATIVO?`)) return;
-    setActionLoading(`pro-${tenantId}`);
-    try {
-      const res = await fetch(`/api/admin/tenants/${tenantId}/upgrade-to-pro`, {
-        method: "PATCH",
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setFeedback({ type: "success", msg: data.message });
-        loadDashboardData();
-      } else {
-        setFeedback({ type: "error", msg: data.error });
-      }
-    } catch (err: any) {
-      setFeedback({ type: "error", msg: err.message });
-    } finally {
-      setActionLoading(null);
-    }
-  }
+  // Executa a Ação Confirmada no Modal
+  async function handleExecuteConfirmedAction() {
+    const { type, tenantId } = modalState;
+    setModalState((prev) => ({ ...prev, isOpen: false }));
 
-  // 3. Bloquear / Desbloquear
-  async function handleToggleBlock(tenantId: string, tenantName: string, isBlocked: boolean) {
-    const actionText = isBlocked ? "DESBLOQUEAR" : "BLOQUEAR";
-    if (!confirm(`ATENÇÃO: Deseja realmente ${actionText} o escritório "${tenantName}"?`)) return;
-    setActionLoading(`block-${tenantId}`);
-    try {
-      const res = await fetch(`/api/admin/tenants/${tenantId}/block`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ block: !isBlocked }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setFeedback({ type: "success", msg: data.message });
-        loadDashboardData();
-      } else {
-        setFeedback({ type: "error", msg: data.error });
+    if (!type) return;
+
+    if (type === "EXTEND_TRIAL" && tenantId) {
+      setActionLoading(`extend-${tenantId}`);
+      try {
+        const res = await fetch(`/api/admin/tenants/${tenantId}/extend-trial`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ days: 30 }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setFeedback({ type: "success", msg: data.message });
+          loadDashboardData();
+        } else {
+          setFeedback({ type: "error", msg: data.error });
+        }
+      } catch (err: any) {
+        setFeedback({ type: "error", msg: err.message });
+      } finally {
+        setActionLoading(null);
       }
-    } catch (err: any) {
-      setFeedback({ type: "error", msg: err.message });
-    } finally {
-      setActionLoading(null);
+    } else if (type === "UPGRADE_PRO" && tenantId) {
+      setActionLoading(`pro-${tenantId}`);
+      try {
+        const res = await fetch(`/api/admin/tenants/${tenantId}/upgrade-to-pro`, {
+          method: "PATCH",
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setFeedback({ type: "success", msg: data.message });
+          loadDashboardData();
+        } else {
+          setFeedback({ type: "error", msg: data.error });
+        }
+      } catch (err: any) {
+        setFeedback({ type: "error", msg: err.message });
+      } finally {
+        setActionLoading(null);
+      }
+    } else if ((type === "BLOCK" || type === "UNBLOCK") && tenantId) {
+      const isBlocking = type === "BLOCK";
+      setActionLoading(`block-${tenantId}`);
+      try {
+        const res = await fetch(`/api/admin/tenants/${tenantId}/block`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ block: isBlocking }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setFeedback({ type: "success", msg: data.message });
+          loadDashboardData();
+        } else {
+          setFeedback({ type: "error", msg: data.error });
+        }
+      } catch (err: any) {
+        setFeedback({ type: "error", msg: err.message });
+      } finally {
+        setActionLoading(null);
+      }
+    } else if (type === "DELETE_BANNER") {
+      setActionLoading("delete-banner");
+      try {
+        const res = await fetch("/api/admin/banner", { method: "DELETE" });
+        const data = await res.json();
+        if (res.ok) {
+          setFeedback({ type: "success", msg: data.message });
+          setBannerMessage("");
+          loadDashboardData();
+        }
+      } catch (err: any) {
+        setFeedback({ type: "error", msg: err.message });
+      } finally {
+        setActionLoading(null);
+      }
     }
   }
 
@@ -445,7 +544,7 @@ export default function AdminDashboardPage() {
                     {/* Botões de Ação Mobile */}
                     <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
                       <button
-                        onClick={() => handleExtendTrial(t.id, t.name)}
+                        onClick={() => openConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                         disabled={actionLoading === `extend-${t.id}`}
                         className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white py-2 text-xs font-bold text-amber-900 hover:bg-stone-50 shadow-sm"
                       >
@@ -455,7 +554,7 @@ export default function AdminDashboardPage() {
 
                       {!isPro && (
                         <button
-                          onClick={() => handleUpgradePro(t.id, t.name)}
+                          onClick={() => openConfirmModal("UPGRADE_PRO", t.id, t.name)}
                           disabled={actionLoading === `pro-${t.id}`}
                           className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white hover:bg-emerald-800 shadow-sm"
                         >
@@ -465,7 +564,7 @@ export default function AdminDashboardPage() {
                       )}
 
                       <button
-                        onClick={() => handleToggleBlock(t.id, t.name, isBlocked)}
+                        onClick={() => openConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                         disabled={actionLoading === `block-${t.id}`}
                         className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold shadow-sm ${
                           isBlocked
@@ -590,7 +689,7 @@ export default function AdminDashboardPage() {
                           <div className="flex items-center justify-end gap-2">
                             {/* Botão +30 dias */}
                             <button
-                              onClick={() => handleExtendTrial(t.id, t.name)}
+                              onClick={() => openConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                               disabled={actionLoading === `extend-${t.id}`}
                               className="flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-amber-900 hover:bg-stone-50 shadow-sm transition"
                               title="Adicionar +30 dias de teste grátis"
@@ -602,7 +701,7 @@ export default function AdminDashboardPage() {
                             {/* Botão Tornar PRO */}
                             {!isPro && (
                               <button
-                                onClick={() => handleUpgradePro(t.id, t.name)}
+                                onClick={() => openConfirmModal("UPGRADE_PRO", t.id, t.name)}
                                 disabled={actionLoading === `pro-${t.id}`}
                                 className="flex items-center gap-1 rounded-xl bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800 shadow-sm transition"
                                 title="Promover para PRO Ativo"
@@ -614,7 +713,7 @@ export default function AdminDashboardPage() {
 
                             {/* Botão Bloquear / Desbloquear */}
                             <button
-                              onClick={() => handleToggleBlock(t.id, t.name, isBlocked)}
+                              onClick={() => openConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                               disabled={actionLoading === `block-${t.id}`}
                               className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition shadow-sm ${
                                 isBlocked
@@ -651,7 +750,7 @@ export default function AdminDashboardPage() {
 
           {activeBanner && (
             <button
-              onClick={handleDeleteBanner}
+              onClick={() => openConfirmModal("DELETE_BANNER")}
               disabled={actionLoading === "delete-banner"}
               className="flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 shadow-sm transition"
             >
@@ -703,6 +802,75 @@ export default function AdminDashboardPage() {
           </button>
         </form>
       </section>
+
+      {/* 🛡️ MODAL DE CONFIRMAÇÃO SEGURO (ZERO AÇÕES ACIDENTAIS) */}
+      {modalState.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-stone-200 space-y-4">
+            {/* Botão Fechar */}
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, isOpen: false }))}
+              className="absolute top-5 right-5 text-stone-400 hover:text-stone-700"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {/* Ícone e Título */}
+            <div className="flex items-center gap-3">
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                  modalState.confirmButtonColor === "rose"
+                    ? "bg-rose-100 text-rose-700"
+                    : modalState.confirmButtonColor === "emerald"
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-amber-100 text-amber-900"
+                }`}
+              >
+                {modalState.confirmButtonColor === "rose" ? (
+                  <AlertTriangle className="h-6 w-6" />
+                ) : (
+                  <CheckCircle2 className="h-6 w-6" />
+                )}
+              </div>
+              <div>
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 leading-tight">
+                  {modalState.title}
+                </h3>
+              </div>
+            </div>
+
+            {/* Descrição com Informações Claras */}
+            <p className="text-xs text-stone-600 leading-relaxed">
+              {modalState.description}
+            </p>
+
+            {/* Botões de Ação */}
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, isOpen: false }))}
+                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition shadow-sm"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExecuteConfirmedAction}
+                className={`rounded-xl px-4 py-2 text-xs font-bold text-white shadow-md transition ${
+                  modalState.confirmButtonColor === "rose"
+                    ? "bg-rose-700 hover:bg-rose-800 shadow-rose-900/20"
+                    : modalState.confirmButtonColor === "emerald"
+                    ? "bg-emerald-700 hover:bg-emerald-800 shadow-emerald-900/20"
+                    : "bg-amber-900 hover:bg-amber-800 shadow-amber-950/20"
+                }`}
+              >
+                {modalState.confirmButtonText}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
