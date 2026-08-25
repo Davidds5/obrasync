@@ -20,8 +20,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-md shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-900 shadow-md shadow-amber-950/15">
-              <ShieldCheck className="h-5 w-5 text-amber-50" />
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl border-2 border-amber-800/40 shadow-md shadow-amber-950/15">
+              <img
+                src="/clovin-avatar.png"
+                alt="Clovin - Dono da Plataforma"
+                className="h-full w-full object-cover object-top"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -32,7 +36,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                   Super Admin
                 </span>
               </div>
-              <p className="text-xs text-stone-500">Painel do Dono da Plataforma ({admin.name})</p>
+              <p className="text-xs text-stone-500 font-medium">Painel do Dono da Plataforma (Clovin)</p>
             </div>
           </div>
 
