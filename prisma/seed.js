@@ -25,7 +25,7 @@ async function main() {
     },
   });
 
-  // 2. Criar Usuário Dono (Owner)
+  // 2. Criar Usuário Dono Demo (Owner)
   const passwordHash = await bcrypt.hash("senha123", 10);
   const user = await prisma.user.create({
     data: {
@@ -34,6 +34,19 @@ async function main() {
       email: "mariana@studiorios.com.br",
       passwordHash,
       role: "OWNER",
+      status: "ACTIVE",
+    },
+  });
+
+  // 👑 2.1 Criar Super Admin Oficial (David Silva)
+  const adminPasswordHash = await bcrypt.hash("admin123", 10);
+  await prisma.user.create({
+    data: {
+      name: "David Silva (Dono)",
+      email: "david@diariodeobra.com",
+      passwordHash: adminPasswordHash,
+      role: "SUPER_ADMIN",
+      tenantId: null,
       status: "ACTIVE",
     },
   });
