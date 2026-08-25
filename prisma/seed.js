@@ -4,19 +4,13 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Populando banco com dados de demonstração...");
+  console.log("🌱 Verificando e populando banco de dados com segurança...");
 
-  await prisma.projectUpdate.deleteMany();
-  await prisma.document.deleteMany();
-  await prisma.stage.deleteMany();
-  await prisma.invite.deleteMany();
-  await prisma.project.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.tenant.deleteMany();
-
-  // 1. Criar Tenant
-  const tenant = await prisma.tenant.create({
-    data: {
+  // 1. Criar ou Atualizar Tenant Demo (Sem apagar outros tenants!)
+  const tenant = await prisma.tenant.upsert({
+    where: { slug: "mariana-rios" },
+    update: {},
+    create: {
       name: "Studio Mariana Rios Arquitetura",
       slug: "mariana-rios",
       plan: "PRO",
@@ -25,10 +19,16 @@ async function main() {
     },
   });
 
-  // 2. Criar Usuário Dono Demo (Owner)
+  // 2. Criar ou Atualizar Usuário Demo Mariana (Sem apagar outros usuários!)
   const passwordHash = await bcrypt.hash("senha123", 10);
-  const user = await prisma.user.create({
-    data: {
+  const user = await prisma.user.upsert({
+    where: { email: "mariana@studiorios.com.br" },
+    update: {
+      passwordHash,
+      role: "OWNER",
+      status: "ACTIVE",
+    },
+    create: {
       tenantId: tenant.id,
       name: "Mariana Rios",
       email: "mariana@studiorios.com.br",
@@ -38,10 +38,17 @@ async function main() {
     },
   });
 
-  // 👑 2.1 Criar Super Admin Oficial (David Silva)
+  // 👑 2.1 Criar ou Atualizar Super Admin Oficial (David Silva)
   const adminPasswordHash = await bcrypt.hash("admin123", 10);
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: "david@diariodeobra.com" },
+    update: {
+      passwordHash: adminPasswordHash,
+      role: "SUPER_ADMIN",
+      tenantId: null,
+      status: "ACTIVE",
+    },
+    create: {
       name: "David Silva (Dono)",
       email: "david@diariodeobra.com",
       passwordHash: adminPasswordHash,
@@ -50,6 +57,13 @@ async function main() {
       status: "ACTIVE",
     },
   });
+
+  // 3. Obra de Demonstração (Cria apenas se não existir)
+  const existingProject = await prisma.project.findFirst({
+    where: { magicToken: "jardins-340-token-demo" },
+  });
+
+  if (!existingProject) {
 
   // 3. Criar Obra Principal
   const project1 = await prisma.project.create({
@@ -207,8 +221,9 @@ async function main() {
       },
     ],
   });
+  }
 
-  console.log("✅ Seed concluído com sucesso!");
+  console.log("✅ Seed seguro concluído! Todos os escritórios reais foram preservados.");
 }
 
 main()
