@@ -40,6 +40,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
           slug: true,
           brandColor: true,
           logoUrl: true,
+          status: true,
+          trialEndsAt: true,
         },
       },
       stages: {
@@ -53,6 +55,29 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 
   if (!project) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
+  }
+
+  // 🛡️ Validação de Status do Tenant no Portal do Cliente
+  if (project.tenant) {
+    if (project.tenant.status === "BLOCKED") {
+      return NextResponse.json(
+        { error: "O portal deste projeto está temporariamente suspenso pela administração." },
+        { status: 403 }
+      );
+    }
+
+    const isExpired =
+      project.tenant.status === "EXPIRED" ||
+      (project.tenant.status === "TRIAL" &&
+        project.tenant.trialEndsAt &&
+        new Date(project.tenant.trialEndsAt) < new Date());
+
+    if (isExpired) {
+      return NextResponse.json(
+        { error: "O período de testes desta plataforma encerrou. O acesso do cliente está temporariamente pausado." },
+        { status: 403 }
+      );
+    }
   }
 
   // 📊 Registra log de acesso do cliente final
