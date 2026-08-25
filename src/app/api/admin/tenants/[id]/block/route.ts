@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
+import { sendTenantStatusEmail } from "@/lib/email";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -27,6 +28,12 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     const tenant = await prismaAdmin.tenant.findUnique({
       where: { id },
+      include: {
+        users: {
+          where: { role: "OWNER" },
+          select: { name: true, email: true },
+        },
+      },
     });
 
     if (!tenant) {
@@ -41,6 +48,19 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         status: newStatus,
       },
     });
+
+    // 📧 Disparo assíncrono de e-mail caso a conta tenha sido suspensa/bloqueada
+    if (block) {
+      const owner = tenant.users[0];
+      if (owner?.email) {
+        sendTenantStatusEmail({
+          tenantName: updated.name,
+          recipientEmail: owner.email,
+          recipientName: owner.name,
+          event: "BLOCKED",
+        }).catch((err: any) => console.error("[BlockTenant] Falha ao enviar e-mail:", err));
+      }
+    }
 
     return NextResponse.json({
       success: true,

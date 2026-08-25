@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
+import { sendTenantStatusEmail } from "@/lib/email";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -28,6 +29,12 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   try {
     const tenant = await prismaAdmin.tenant.findUnique({
       where: { id },
+      include: {
+        users: {
+          where: { role: "OWNER" },
+          select: { name: true, email: true },
+        },
+      },
     });
 
     if (!tenant) {
@@ -41,6 +48,17 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         status: "ACTIVE",
       },
     });
+
+    // 📧 Disparo assíncrono de e-mail de boas-vindas ao plano PRO (não bloqueia a API)
+    const owner = tenant.users[0];
+    if (owner?.email) {
+      sendTenantStatusEmail({
+        tenantName: updated.name,
+        recipientEmail: owner.email,
+        recipientName: owner.name,
+        event: "UPGRADED_TO_PRO",
+      }).catch((err: any) => console.error("[UpgradePro] Falha ao enviar e-mail:", err));
+    }
 
     return NextResponse.json({
       success: true,
