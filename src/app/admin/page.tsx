@@ -1,0 +1,516 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Building2,
+  HardHat,
+  Users,
+  Activity,
+  PlusCircle,
+  CheckCircle2,
+  AlertTriangle,
+  Ban,
+  Clock,
+  Megaphone,
+  Sparkles,
+  Search,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
+
+export default function AdminDashboardPage() {
+  const [metrics, setMetrics] = useState<any>(null);
+  const [tenants, setTenants] = useState<any[]>([]);
+  const [activeBanner, setActiveBanner] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [bannerMessage, setBannerMessage] = useState("");
+  const [bannerType, setBannerType] = useState("INFO");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [statusFilter]);
+
+  async function loadDashboardData() {
+    setLoading(true);
+    try {
+      const [metricsRes, tenantsRes, bannerRes] = await Promise.all([
+        fetch("/api/admin/metrics"),
+        fetch(`/api/admin/tenants?status=${statusFilter}&search=${search}`),
+        fetch("/api/admin/banner"),
+      ]);
+
+      if (metricsRes.ok) {
+        const d = await metricsRes.json();
+        setMetrics(d.metrics);
+      }
+      if (tenantsRes.ok) {
+        const d = await tenantsRes.json();
+        setTenants(d.tenants);
+      }
+      if (bannerRes.ok) {
+        const d = await bannerRes.json();
+        setActiveBanner(d.banner);
+        if (d.banner) {
+          setBannerMessage(d.banner.message);
+          setBannerType(d.banner.type);
+        }
+      }
+    } catch (err) {
+      console.error("Erro ao carregar dados do admin:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // 1. Estender Trial
+  async function handleExtendTrial(tenantId: string, tenantName: string) {
+    if (!confirm(`Deseja adicionar +30 dias de teste grátis para "${tenantName}"?`)) return;
+    setActionLoading(`extend-${tenantId}`);
+    try {
+      const res = await fetch(`/api/admin/tenants/${tenantId}/extend-trial`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days: 30 }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ type: "success", msg: data.message });
+        loadDashboardData();
+      } else {
+        setFeedback({ type: "error", msg: data.error });
+      }
+    } catch (err: any) {
+      setFeedback({ type: "error", msg: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  // 2. Tornar PRO
+  async function handleUpgradePro(tenantId: string, tenantName: string) {
+    if (!confirm(`Confirmar upgrade de "${tenantName}" para o plano PRO ATIVO?`)) return;
+    setActionLoading(`pro-${tenantId}`);
+    try {
+      const res = await fetch(`/api/admin/tenants/${tenantId}/upgrade-to-pro`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ type: "success", msg: data.message });
+        loadDashboardData();
+      } else {
+        setFeedback({ type: "error", msg: data.error });
+      }
+    } catch (err: any) {
+      setFeedback({ type: "error", msg: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  // 3. Bloquear / Desbloquear
+  async function handleToggleBlock(tenantId: string, tenantName: string, isBlocked: boolean) {
+    const actionText = isBlocked ? "DESBLOQUEAR" : "BLOQUEAR";
+    if (!confirm(`ATENÇÃO: Deseja realmente ${actionText} o escritório "${tenantName}"?`)) return;
+    setActionLoading(`block-${tenantId}`);
+    try {
+      const res = await fetch(`/api/admin/tenants/${tenantId}/block`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ block: !isBlocked }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ type: "success", msg: data.message });
+        loadDashboardData();
+      } else {
+        setFeedback({ type: "error", msg: data.error });
+      }
+    } catch (err: any) {
+      setFeedback({ type: "error", msg: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  // 4. Salvar Banner
+  async function handleSaveBanner(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bannerMessage.trim()) return;
+    setActionLoading("banner");
+    try {
+      const res = await fetch("/api/admin/banner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: bannerMessage, type: bannerType }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ type: "success", msg: data.message });
+        loadDashboardData();
+      } else {
+        setFeedback({ type: "error", msg: data.error });
+      }
+    } catch (err: any) {
+      setFeedback({ type: "error", msg: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  // 5. Desativar Banner
+  async function handleDeleteBanner() {
+    if (!confirm("Deseja remover o aviso global do topo do site?")) return;
+    setActionLoading("delete-banner");
+    try {
+      const res = await fetch("/api/admin/banner", { method: "DELETE" });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ type: "success", msg: data.message });
+        setBannerMessage("");
+        loadDashboardData();
+      }
+    } catch (err: any) {
+      setFeedback({ type: "error", msg: err.message });
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Toast Feedback */}
+      {feedback && (
+        <div
+          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold ${
+            feedback.type === "success"
+              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
+              : "bg-rose-950/80 border border-rose-500/40 text-rose-300"
+          }`}
+        >
+          <span>{feedback.msg}</span>
+          <button onClick={() => setFeedback(null)} className="underline ml-4">
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {/* 1. MÉTTRICAS GLOBAIS DA PLATAFORMA */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Activity className="h-5 w-5 text-amber-400" />
+              <span>Visão Geral da Plataforma</span>
+            </h2>
+            <p className="text-xs text-slate-400">Métricas consolidadas em tempo real de todos os escritórios</p>
+          </div>
+          <button
+            onClick={loadDashboardData}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:text-white transition"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Atualizar</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Card 1: Escritórios */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider">Escritórios Totais</span>
+              <Building2 className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl font-black text-white">{metrics?.tenants.total || 0}</span>
+              <span className="text-xs text-emerald-400 font-bold">{metrics?.tenants.active || 0} PROs</span>
+            </div>
+            <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
+              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-amber-400 font-semibold">
+                {metrics?.tenants.trial || 0} em Teste
+              </span>
+              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-rose-400 font-semibold">
+                {metrics?.tenants.blocked || 0} Bloqueados
+              </span>
+            </div>
+          </div>
+
+          {/* Card 2: Obras */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider">Obras Cadastradas</span>
+              <HardHat className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl font-black text-white">{metrics?.projects.total || 0}</span>
+              <span className="text-xs text-amber-300 font-semibold">{metrics?.projects.active || 0} em andamento</span>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">Em todos os escritórios ativos</p>
+          </div>
+
+          {/* Card 3: Clientes */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider">Clientes Finais</span>
+              <Users className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl font-black text-white">{metrics?.clients.totalInvites || 0}</span>
+              <span className="text-xs text-slate-400">links gerados</span>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">Acompanham obras via WhatsApp</p>
+          </div>
+
+          {/* Card 4: Tráfego */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider">Acessos (30 dias)</span>
+              <Activity className="h-4 w-4 text-emerald-400" />
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl font-black text-emerald-400">
+                {metrics?.totalAccessLast30Days || 0}
+              </span>
+              <span className="text-xs text-slate-400">visualizações</span>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">Telemetria de engajamento ativa</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. GESTÃO DE ESCRITÓRIOS (TENANTS) */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-amber-400" />
+              <span>Escritórios & Clientes Cadastrados</span>
+            </h2>
+            <p className="text-xs text-slate-400">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Filtro Status */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none"
+            >
+              <option value="">Todos os Status</option>
+              <option value="TRIAL">Em Teste (Trial)</option>
+              <option value="ACTIVE">Ativos (PRO)</option>
+              <option value="EXPIRED">Trial Expirado</option>
+              <option value="BLOCKED">Bloqueados</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Tabela de Escritórios */}
+        <div className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/60 shadow-xl backdrop-blur-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider font-semibold">
+                <tr>
+                  <th className="py-3.5 px-4">Escritório & Arquiteta</th>
+                  <th className="py-3.5 px-4">Plano / Status</th>
+                  <th className="py-3.5 px-4">Período de Testes</th>
+                  <th className="py-3.5 px-4">Obras</th>
+                  <th className="py-3.5 px-4 text-right">Ações Rápidas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800 text-slate-300">
+                {tenants.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-500">
+                      Nenhum escritório cadastrado com os filtros selecionados.
+                    </td>
+                  </tr>
+                ) : (
+                  tenants.map((t) => {
+                    const isBlocked = t.status === "BLOCKED";
+                    const isPro = t.plan === "PRO" && t.status === "ACTIVE";
+
+                    return (
+                      <tr key={t.id} className="hover:bg-slate-800/40 transition">
+                        <td className="py-4 px-4">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="h-8 w-8 rounded-xl flex items-center justify-center font-bold text-xs text-white"
+                              style={{ backgroundColor: t.brandColor || "#d97706" }}
+                            >
+                              {t.name[0]}
+                            </div>
+                            <div>
+                              <p className="font-bold text-white text-sm">{t.name}</p>
+                              <p className="text-[11px] text-slate-400">
+                                {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-4 px-4">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
+                              isBlocked
+                                ? "bg-rose-950/80 text-rose-400 border-rose-800"
+                                : isPro
+                                ? "bg-emerald-950/80 text-emerald-300 border-emerald-700"
+                                : t.status === "EXPIRED"
+                                ? "bg-slate-800 text-slate-400 border-slate-700"
+                                : "bg-amber-950/80 text-amber-300 border-amber-700"
+                            }`}
+                          >
+                            {isBlocked ? "🚫 Bloqueado" : isPro ? "💎 Plano PRO" : t.status === "EXPIRED" ? "⌛ Expirado" : "⏳ 30 Dias Teste"}
+                          </span>
+                        </td>
+
+                        <td className="py-4 px-4">
+                          {isPro ? (
+                            <span className="text-emerald-400 font-semibold">Assinatura Ativa</span>
+                          ) : t.daysRemainingTrial !== null ? (
+                            <div>
+                              <span
+                                className={`font-bold ${
+                                  t.daysRemainingTrial > 5 ? "text-amber-300" : "text-rose-400"
+                                }`}
+                              >
+                                {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
+                              </span>
+                              <p className="text-[10px] text-slate-500">
+                                {t.trialEndsAt ? new Date(t.trialEndsAt).toLocaleDateString("pt-BR") : "—"}
+                              </p>
+                            </div>
+                          ) : (
+                            <span className="text-slate-500">—</span>
+                          )}
+                        </td>
+
+                        <td className="py-4 px-4 font-semibold text-slate-300">
+                          {t.totalProjects} obra(s)
+                        </td>
+
+                        <td className="py-4 px-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            {/* Botão +30 dias */}
+                            <button
+                              onClick={() => handleExtendTrial(t.id, t.name)}
+                              disabled={actionLoading === `extend-${t.id}`}
+                              className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-slate-700 transition"
+                              title="Adicionar +30 dias de teste grátis"
+                            >
+                              <PlusCircle className="h-3 w-3" />
+                              <span>+30 Dias</span>
+                            </button>
+
+                            {/* Botão Tornar PRO */}
+                            {!isPro && (
+                              <button
+                                onClick={() => handleUpgradePro(t.id, t.name)}
+                                disabled={actionLoading === `pro-${t.id}`}
+                                className="flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 transition"
+                                title="Promover para PRO Ativo"
+                              >
+                                <Sparkles className="h-3 w-3" />
+                                <span>Tornar PRO</span>
+                              </button>
+                            )}
+
+                            {/* Botão Bloquear / Desbloquear */}
+                            <button
+                              onClick={() => handleToggleBlock(t.id, t.name, isBlocked)}
+                              disabled={actionLoading === `block-${t.id}`}
+                              className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                                isBlocked
+                                  ? "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                                  : "border border-rose-900/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/80"
+                              }`}
+                              title={isBlocked ? "Desbloquear escritório" : "Bloquear escritório"}
+                            >
+                              <Ban className="h-3 w-3" />
+                              <span>{isBlocked ? "Desbloquear" : "Bloquear"}</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. BANNER GLOBAL DE AVISOS */}
+      <section className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-amber-400" />
+              <span>Banner Global de Avisos</span>
+            </h2>
+            <p className="text-xs text-slate-400">Publique alertas ou notificações que aparecem no topo para todas as arquitetas e clientes</p>
+          </div>
+
+          {activeBanner && (
+            <button
+              onClick={handleDeleteBanner}
+              disabled={actionLoading === "delete-banner"}
+              className="flex items-center gap-1.5 rounded-xl border border-rose-800 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-900 transition"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Desativar Aviso Ativo</span>
+            </button>
+          )}
+        </div>
+
+        <form onSubmit={handleSaveBanner} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="sm:col-span-3">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                Mensagem do Aviso *
+              </label>
+              <input
+                type="text"
+                value={bannerMessage}
+                onChange={(e) => setBannerMessage(e.target.value)}
+                placeholder="Ex: Manutenção programada para hoje às 23:00 (duração estimada: 15 min)."
+                required
+                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                Tipo do Alerta
+              </label>
+              <select
+                value={bannerType}
+                onChange={(e) => setBannerType(e.target.value)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+              >
+                <option value="INFO">Azul (Informativo / Novidade)</option>
+                <option value="AVISO">Amarelo (Aviso de Manutenção)</option>
+                <option value="URGENTE">Vermelho (Urgente / Alerta)</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={actionLoading === "banner"}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-amber-900/20 hover:from-amber-400 hover:to-amber-600 transition"
+          >
+            <Megaphone className="h-3.5 w-3.5" />
+            <span>Publicar Aviso Global</span>
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

@@ -51,6 +51,8 @@ export const metadata: Metadata = {
   },
 };
 
+import { GlobalBanner } from "@/components/GlobalBanner";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -59,6 +61,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable} ${playfair.variable} antialiased`}>
       <body className="min-h-screen bg-[#faf8f5] text-stone-800 selection:bg-amber-800 selection:text-white font-sans">
+        <GlobalBanner />
         {children}
       </body>
     </html>
