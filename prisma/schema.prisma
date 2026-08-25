@@ -11,18 +11,22 @@ datasource db {
 }
 
 model Tenant {
-  id          String    @id @default(cuid())
-  name        String
-  slug        String    @unique
-  plan        String    @default("FREE") // FREE, PRO, ENTERPRISE
-  brandColor  String?   @default("#0f172a")
-  logoUrl     String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  plan            String    @default("FREE") // FREE, PRO, ENTERPRISE
+  status          String    @default("TRIAL") // TRIAL, ACTIVE, BLOCKED, EXPIRED
+  trialStartedAt  DateTime  @default(now())
+  trialEndsAt     DateTime?
+  brandColor      String?   @default("#0f172a")
+  logoUrl         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  users       User[]
-  projects    Project[]
-  invites     Invite[]
+  users           User[]
+  projects        Project[]
+  invites         Invite[]
+  accessLogs      AccessLog[]
 
   @@map("tenants")
 }
@@ -152,3 +156,32 @@ model Invite {
   @@index([projectId])
   @@map("invites")
 }
+
+model AccessLog {
+  id        String   @id @default(cuid())
+  tenantId  String?
+  userId    String?
+  role      String?  // OWNER, STAFF, CLIENT, GUEST
+  path      String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([createdAt])
+  @@map("access_logs")
+}
+
+model PlatformBanner {
+  id        String   @id @default(cuid())
+  message   String
+  type      String   @default("INFO") // INFO, AVISO, URGENTE
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("platform_banners")
+}
+
