@@ -124,6 +124,16 @@ export async function getTenantContext() {
     return null;
   }
 
+  // 🛡️ Validação de Status do Escritório (BLOCKED / EXPIRED)
+  if (tenant.status === "BLOCKED") {
+    throw new Error("ACCOUNT_BLOCKED");
+  }
+
+  // Verifica expiração de trial
+  if (tenant.status === "EXPIRED" || (tenant.status === "TRIAL" && tenant.trialEndsAt && new Date(tenant.trialEndsAt) < new Date())) {
+    throw new Error("TRIAL_EXPIRED");
+  }
+
   return { user, tenant };
 }
 

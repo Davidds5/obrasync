@@ -143,6 +143,29 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // 🛡️ Validação de Status do Tenant (Ignorada para Super Admin)
+      if (user.role !== USER_ROLES.SUPER_ADMIN && user.tenant) {
+        if (user.tenant.status === "BLOCKED") {
+          return NextResponse.json(
+            { error: "Acesso bloqueado pela administração da plataforma. Entre em contato com o suporte." },
+            { status: 403 }
+          );
+        }
+
+        const isTrialExpired =
+          user.tenant.status === "EXPIRED" ||
+          (user.tenant.status === "TRIAL" &&
+            user.tenant.trialEndsAt &&
+            new Date(user.tenant.trialEndsAt) < new Date());
+
+        if (isTrialExpired) {
+          return NextResponse.json(
+            { error: "Seu período de testes de 30 dias expirou. Entre em contato para assinar o plano PRO." },
+            { status: 403 }
+          );
+        }
+      }
+
       const token = signToken({
         userId: user.id,
         tenantId: user.tenantId,
