@@ -355,9 +355,120 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Tabela de Escritórios */}
-        <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
+        {/* Tabela de Escritórios (Desktop) / Cards (Mobile) */}
+        <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+          {/* VISUALIZAÇÃO MOBILE (Cards limpos e empilhados perfeitamente) */}
+          <div className="divide-y divide-stone-100 md:hidden">
+            {tenants.length === 0 ? (
+              <div className="py-8 text-center text-xs text-stone-400">
+                Nenhum escritório cadastrado.
+              </div>
+            ) : (
+              tenants.map((t) => {
+                const isBlocked = t.status === "BLOCKED";
+                const isPro = t.plan === "PRO" && t.status === "ACTIVE";
+
+                return (
+                  <div key={t.id} className="p-4 space-y-3">
+                    {/* Header do Card: Nome e Avatar */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-sm"
+                          style={{ backgroundColor: t.brandColor || "#78350f" }}
+                        >
+                          {t.name[0]}
+                        </div>
+                        <div>
+                          <p className="font-bold text-stone-900 text-sm leading-tight">{t.name}</p>
+                          <p className="text-xs text-stone-500 mt-0.5">
+                            {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Informações: Badges e Obras */}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
+                          isBlocked
+                            ? "bg-rose-50 text-rose-800 border-rose-300"
+                            : isPro
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                            : t.status === "EXPIRED"
+                            ? "bg-stone-100 text-stone-600 border-stone-300"
+                            : "bg-amber-50 text-amber-900 border-amber-300"
+                        }`}
+                      >
+                        {isBlocked ? "🚫 Bloqueado" : isPro ? "💎 Plano PRO" : t.status === "EXPIRED" ? "⌛ Expirado" : "⏳ 30 Dias Teste"}
+                      </span>
+
+                      {/* Contador de Dias */}
+                      {isPro ? (
+                        <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50/60 px-2 py-1 rounded-md border border-emerald-200">
+                          Assinatura Ativa
+                        </span>
+                      ) : t.daysRemainingTrial !== null ? (
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-1 rounded-md border ${
+                            t.daysRemainingTrial > 5
+                              ? "bg-amber-50/60 text-amber-900 border-amber-200"
+                              : "bg-rose-50/60 text-rose-800 border-rose-200"
+                          }`}
+                        >
+                          {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
+                        </span>
+                      ) : null}
+
+                      <span className="text-[11px] font-bold text-stone-600 bg-stone-100 px-2 py-1 rounded-md">
+                        {t.totalProjects} obra(s)
+                      </span>
+                    </div>
+
+                    {/* Botões de Ação Mobile */}
+                    <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
+                      <button
+                        onClick={() => handleExtendTrial(t.id, t.name)}
+                        disabled={actionLoading === `extend-${t.id}`}
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white py-2 text-xs font-bold text-amber-900 hover:bg-stone-50 shadow-sm"
+                      >
+                        <PlusCircle className="h-3.5 w-3.5 text-amber-800" />
+                        <span>+30 Dias</span>
+                      </button>
+
+                      {!isPro && (
+                        <button
+                          onClick={() => handleUpgradePro(t.id, t.name)}
+                          disabled={actionLoading === `pro-${t.id}`}
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white hover:bg-emerald-800 shadow-sm"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Tornar PRO</span>
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => handleToggleBlock(t.id, t.name, isBlocked)}
+                        disabled={actionLoading === `block-${t.id}`}
+                        className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold shadow-sm ${
+                          isBlocked
+                            ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+                            : "border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                        }`}
+                        title={isBlocked ? "Desbloquear" : "Bloquear"}
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* VISUALIZAÇÃO DESKTOP (Tabela tradicional espaçosa) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
                 <tr>
@@ -385,7 +496,7 @@ export default function AdminDashboardPage() {
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
                             <div
-                              className="h-8 w-8 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-sm"
+                              className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-sm shrink-0"
                               style={{ backgroundColor: t.brandColor || "#78350f" }}
                             >
                               {t.name[0]}
@@ -399,9 +510,9 @@ export default function AdminDashboardPage() {
                           </div>
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold border ${
                               isBlocked
                                 ? "bg-rose-50 text-rose-800 border-rose-300"
                                 : isPro
@@ -415,7 +526,7 @@ export default function AdminDashboardPage() {
                           </span>
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-4 whitespace-nowrap">
                           {isPro ? (
                             <span className="text-emerald-700 font-semibold">Assinatura Ativa</span>
                           ) : t.daysRemainingTrial !== null ? (
@@ -436,11 +547,11 @@ export default function AdminDashboardPage() {
                           )}
                         </td>
 
-                        <td className="py-4 px-4 font-semibold text-stone-700">
+                        <td className="py-4 px-4 font-semibold text-stone-700 whitespace-nowrap">
                           {t.totalProjects} obra(s)
                         </td>
 
-                        <td className="py-4 px-4 text-right">
+                        <td className="py-4 px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             {/* Botão +30 dias */}
                             <button
