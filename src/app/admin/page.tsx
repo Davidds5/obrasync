@@ -216,68 +216,114 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Escritórios */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-stone-500">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Escritórios Totais</span>
-              <Building2 className="h-4 w-4 text-amber-800" />
+          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  Escritórios
+                </span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                  <Building2 className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                  {metrics?.tenants.total || 0}
+                </span>
+                <span className="text-xs font-semibold text-stone-500">cadastrado(s)</span>
+              </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.tenants.total || 0}</span>
-              <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                {metrics?.tenants.active || 0} PROs
+
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-stone-100">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {metrics?.tenants.active || 0} PRO
               </span>
-            </div>
-            <div className="mt-2 flex items-center gap-2 text-[11px] text-stone-500">
-              <span className="rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-amber-900 font-semibold">
-                {metrics?.tenants.trial || 0} em Teste
+              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                {metrics?.tenants.trial || 0} Teste
               </span>
-              <span className="rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-rose-800 font-semibold">
-                {metrics?.tenants.blocked || 0} Bloqueados
-              </span>
+              {metrics?.tenants.blocked > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                  {metrics?.tenants.blocked} Bloq.
+                </span>
+              )}
             </div>
           </div>
 
           {/* Card 2: Obras */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-stone-500">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Obras Cadastradas</span>
-              <HardHat className="h-4 w-4 text-amber-800" />
+          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  Obras em Andamento
+                </span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                  <HardHat className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                  {metrics?.projects.active || 0}
+                </span>
+                <span className="text-xs font-semibold text-stone-500">
+                  de {metrics?.projects.total || 0} totais
+                </span>
+              </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.projects.total || 0}</span>
-              <span className="text-xs text-amber-900 font-bold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                {metrics?.projects.active || 0} ativas
-              </span>
+
+            <div className="mt-4 pt-3 border-t border-stone-100">
+              <p className="text-[11px] text-stone-500 font-medium">Em todos os escritórios ativos</p>
             </div>
-            <p className="mt-2 text-[11px] text-stone-500">Em todos os escritórios ativos</p>
           </div>
 
           {/* Card 3: Clientes */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-stone-500">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Clientes Finais</span>
-              <Users className="h-4 w-4 text-amber-800" />
+          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  Clientes Finais
+                </span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                  <Users className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                  {metrics?.clients.totalInvites || 0}
+                </span>
+                <span className="text-xs font-semibold text-stone-500">links gerados</span>
+              </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.clients.totalInvites || 0}</span>
-              <span className="text-xs text-stone-500">links gerados</span>
+
+            <div className="mt-4 pt-3 border-t border-stone-100">
+              <p className="text-[11px] text-stone-500 font-medium">Acompanham obras via WhatsApp</p>
             </div>
-            <p className="mt-2 text-[11px] text-stone-500">Acompanham obras via WhatsApp</p>
           </div>
 
           {/* Card 4: Tráfego */}
-          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-stone-500">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Acessos (30 dias)</span>
-              <Activity className="h-4 w-4 text-emerald-600" />
+          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  Visualizações (30 Dias)
+                </span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <Activity className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="text-4xl font-serif-editorial font-bold text-emerald-800 leading-none">
+                  {metrics?.totalAccessLast30Days || 0}
+                </span>
+                <span className="text-xs font-semibold text-stone-500">acessos reais</span>
+              </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-serif-editorial font-bold text-emerald-700">
-                {metrics?.totalAccessLast30Days || 0}
-              </span>
-              <span className="text-xs text-stone-500">visualizações</span>
+
+            <div className="mt-4 pt-3 border-t border-stone-100">
+              <p className="text-[11px] text-stone-500 font-medium">Com janela anti-spam de 10 min</p>
             </div>
-            <p className="mt-2 text-[11px] text-stone-500">Telemetria de engajamento ativa</p>
           </div>
         </div>
       </section>
