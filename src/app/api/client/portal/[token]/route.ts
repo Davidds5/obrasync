@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { calculateWeightedProgress } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { logPlatformAccess } from "@/lib/logger";
 
 interface RouteParams {
   params: Promise<{ token: string }>;
@@ -53,6 +54,15 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   if (!project) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
   }
+
+  // 📊 Registra log de acesso do cliente final
+  logPlatformAccess({
+    tenantId: project.tenantId,
+    role: "CLIENT",
+    path: `/acompanhar/${token}`,
+    ip: req.headers.get("x-forwarded-for")?.split(",")[0] || null,
+    userAgent: req.headers.get("user-agent") || null,
+  });
 
   // Buscar relatos paginados
   const [totalUpdates, updates] = await Promise.all([
