@@ -7,13 +7,9 @@ import {
   Users,
   Activity,
   PlusCircle,
-  CheckCircle2,
-  AlertTriangle,
-  Ban,
-  Clock,
-  Megaphone,
   Sparkles,
-  Search,
+  Ban,
+  Megaphone,
   RefreshCw,
   Trash2,
 } from "lucide-react";
@@ -186,10 +182,10 @@ export default function AdminDashboardPage() {
       {/* Toast Feedback */}
       {feedback && (
         <div
-          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold ${
+          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold shadow-sm ${
             feedback.type === "success"
-              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
-              : "bg-rose-950/80 border border-rose-500/40 text-rose-300"
+              ? "bg-emerald-50 border border-emerald-300 text-emerald-900"
+              : "bg-rose-50 border border-rose-300 text-rose-900"
           }`}
         >
           <span>{feedback.msg}</span>
@@ -199,85 +195,89 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* 1. MÉTTRICAS GLOBAIS DA PLATAFORMA */}
+      {/* 1. MÉTRICAS GLOBAIS DA PLATAFORMA */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Activity className="h-5 w-5 text-amber-400" />
+            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
+              <Activity className="h-5 w-5 text-amber-800" />
               <span>Visão Geral da Plataforma</span>
             </h2>
-            <p className="text-xs text-slate-400">Métricas consolidadas em tempo real de todos os escritórios</p>
+            <p className="text-xs text-stone-500">Métricas consolidadas em tempo real de todos os escritórios</p>
           </div>
           <button
             onClick={loadDashboardData}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:text-white transition"
+            className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition shadow-sm"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-amber-800" : ""}`} />
             <span>Atualizar</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Escritórios */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Escritórios Totais</span>
-              <Building2 className="h-4 w-4 text-amber-400" />
+          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-stone-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Escritórios Totais</span>
+              <Building2 className="h-4 w-4 text-amber-800" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-white">{metrics?.tenants.total || 0}</span>
-              <span className="text-xs text-emerald-400 font-bold">{metrics?.tenants.active || 0} PROs</span>
+              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.tenants.total || 0}</span>
+              <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                {metrics?.tenants.active || 0} PROs
+              </span>
             </div>
-            <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-amber-400 font-semibold">
+            <div className="mt-2 flex items-center gap-2 text-[11px] text-stone-500">
+              <span className="rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-amber-900 font-semibold">
                 {metrics?.tenants.trial || 0} em Teste
               </span>
-              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-rose-400 font-semibold">
+              <span className="rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-rose-800 font-semibold">
                 {metrics?.tenants.blocked || 0} Bloqueados
               </span>
             </div>
           </div>
 
           {/* Card 2: Obras */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Obras Cadastradas</span>
-              <HardHat className="h-4 w-4 text-amber-400" />
+          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-stone-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Obras Cadastradas</span>
+              <HardHat className="h-4 w-4 text-amber-800" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-white">{metrics?.projects.total || 0}</span>
-              <span className="text-xs text-amber-300 font-semibold">{metrics?.projects.active || 0} em andamento</span>
+              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.projects.total || 0}</span>
+              <span className="text-xs text-amber-900 font-bold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                {metrics?.projects.active || 0} ativas
+              </span>
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">Em todos os escritórios ativos</p>
+            <p className="mt-2 text-[11px] text-stone-500">Em todos os escritórios ativos</p>
           </div>
 
           {/* Card 3: Clientes */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Clientes Finais</span>
-              <Users className="h-4 w-4 text-amber-400" />
+          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-stone-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Clientes Finais</span>
+              <Users className="h-4 w-4 text-amber-800" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-white">{metrics?.clients.totalInvites || 0}</span>
-              <span className="text-xs text-slate-400">links gerados</span>
+              <span className="text-3xl font-serif-editorial font-bold text-stone-900">{metrics?.clients.totalInvites || 0}</span>
+              <span className="text-xs text-stone-500">links gerados</span>
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">Acompanham obras via WhatsApp</p>
+            <p className="mt-2 text-[11px] text-stone-500">Acompanham obras via WhatsApp</p>
           </div>
 
           {/* Card 4: Tráfego */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 backdrop-blur-sm">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Acessos (30 dias)</span>
-              <Activity className="h-4 w-4 text-emerald-400" />
+          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between text-stone-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Acessos (30 dias)</span>
+              <Activity className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-400">
+              <span className="text-3xl font-serif-editorial font-bold text-emerald-700">
                 {metrics?.totalAccessLast30Days || 0}
               </span>
-              <span className="text-xs text-slate-400">visualizações</span>
+              <span className="text-xs text-stone-500">visualizações</span>
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">Telemetria de engajamento ativa</p>
+            <p className="mt-2 text-[11px] text-stone-500">Telemetria de engajamento ativa</p>
           </div>
         </div>
       </section>
@@ -286,11 +286,11 @@ export default function AdminDashboardPage() {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-amber-400" />
+            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-amber-800" />
               <span>Escritórios & Clientes Cadastrados</span>
             </h2>
-            <p className="text-xs text-slate-400">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
+            <p className="text-xs text-stone-500">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export default function AdminDashboardPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none"
+              className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:outline-none shadow-sm"
             >
               <option value="">Todos os Status</option>
               <option value="TRIAL">Em Teste (Trial)</option>
@@ -310,10 +310,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Tabela de Escritórios */}
-        <div className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/60 shadow-xl backdrop-blur-sm">
+        <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider font-semibold">
+              <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Escritório & Arquiteta</th>
                   <th className="py-3.5 px-4">Plano / Status</th>
@@ -322,10 +322,10 @@ export default function AdminDashboardPage() {
                   <th className="py-3.5 px-4 text-right">Ações Rápidas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800 text-slate-300">
+              <tbody className="divide-y divide-stone-100 text-stone-700">
                 {tenants.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500">
+                    <td colSpan={5} className="py-8 text-center text-stone-400">
                       Nenhum escritório cadastrado com os filtros selecionados.
                     </td>
                   </tr>
@@ -335,18 +335,18 @@ export default function AdminDashboardPage() {
                     const isPro = t.plan === "PRO" && t.status === "ACTIVE";
 
                     return (
-                      <tr key={t.id} className="hover:bg-slate-800/40 transition">
+                      <tr key={t.id} className="hover:bg-stone-50/80 transition">
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
                             <div
-                              className="h-8 w-8 rounded-xl flex items-center justify-center font-bold text-xs text-white"
-                              style={{ backgroundColor: t.brandColor || "#d97706" }}
+                              className="h-8 w-8 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-sm"
+                              style={{ backgroundColor: t.brandColor || "#78350f" }}
                             >
                               {t.name[0]}
                             </div>
                             <div>
-                              <p className="font-bold text-white text-sm">{t.name}</p>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="font-bold text-stone-900 text-sm">{t.name}</p>
+                              <p className="text-[11px] text-stone-500">
                                 {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
                               </p>
                             </div>
@@ -357,12 +357,12 @@ export default function AdminDashboardPage() {
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                               isBlocked
-                                ? "bg-rose-950/80 text-rose-400 border-rose-800"
+                                ? "bg-rose-50 text-rose-800 border-rose-300"
                                 : isPro
-                                ? "bg-emerald-950/80 text-emerald-300 border-emerald-700"
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                                 : t.status === "EXPIRED"
-                                ? "bg-slate-800 text-slate-400 border-slate-700"
-                                : "bg-amber-950/80 text-amber-300 border-amber-700"
+                                ? "bg-stone-100 text-stone-600 border-stone-300"
+                                : "bg-amber-50 text-amber-900 border-amber-300"
                             }`}
                           >
                             {isBlocked ? "🚫 Bloqueado" : isPro ? "💎 Plano PRO" : t.status === "EXPIRED" ? "⌛ Expirado" : "⏳ 30 Dias Teste"}
@@ -371,26 +371,26 @@ export default function AdminDashboardPage() {
 
                         <td className="py-4 px-4">
                           {isPro ? (
-                            <span className="text-emerald-400 font-semibold">Assinatura Ativa</span>
+                            <span className="text-emerald-700 font-semibold">Assinatura Ativa</span>
                           ) : t.daysRemainingTrial !== null ? (
                             <div>
                               <span
                                 className={`font-bold ${
-                                  t.daysRemainingTrial > 5 ? "text-amber-300" : "text-rose-400"
+                                  t.daysRemainingTrial > 5 ? "text-amber-900" : "text-rose-700"
                                 }`}
                               >
                                 {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
                               </span>
-                              <p className="text-[10px] text-slate-500">
+                              <p className="text-[10px] text-stone-500">
                                 {t.trialEndsAt ? new Date(t.trialEndsAt).toLocaleDateString("pt-BR") : "—"}
                               </p>
                             </div>
                           ) : (
-                            <span className="text-slate-500">—</span>
+                            <span className="text-stone-400">—</span>
                           )}
                         </td>
 
-                        <td className="py-4 px-4 font-semibold text-slate-300">
+                        <td className="py-4 px-4 font-semibold text-stone-700">
                           {t.totalProjects} obra(s)
                         </td>
 
@@ -400,10 +400,10 @@ export default function AdminDashboardPage() {
                             <button
                               onClick={() => handleExtendTrial(t.id, t.name)}
                               disabled={actionLoading === `extend-${t.id}`}
-                              className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-slate-700 transition"
+                              className="flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-amber-900 hover:bg-stone-50 shadow-sm transition"
                               title="Adicionar +30 dias de teste grátis"
                             >
-                              <PlusCircle className="h-3 w-3" />
+                              <PlusCircle className="h-3.5 w-3.5 text-amber-800" />
                               <span>+30 Dias</span>
                             </button>
 
@@ -412,10 +412,10 @@ export default function AdminDashboardPage() {
                               <button
                                 onClick={() => handleUpgradePro(t.id, t.name)}
                                 disabled={actionLoading === `pro-${t.id}`}
-                                className="flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 transition"
+                                className="flex items-center gap-1 rounded-xl bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800 shadow-sm transition"
                                 title="Promover para PRO Ativo"
                               >
-                                <Sparkles className="h-3 w-3" />
+                                <Sparkles className="h-3.5 w-3.5" />
                                 <span>Tornar PRO</span>
                               </button>
                             )}
@@ -424,14 +424,14 @@ export default function AdminDashboardPage() {
                             <button
                               onClick={() => handleToggleBlock(t.id, t.name, isBlocked)}
                               disabled={actionLoading === `block-${t.id}`}
-                              className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                              className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition shadow-sm ${
                                 isBlocked
-                                  ? "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                                  : "border border-rose-900/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/80"
+                                  ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+                                  : "border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
                               }`}
                               title={isBlocked ? "Desbloquear escritório" : "Bloquear escritório"}
                             >
-                              <Ban className="h-3 w-3" />
+                              <Ban className="h-3.5 w-3.5" />
                               <span>{isBlocked ? "Desbloquear" : "Bloquear"}</span>
                             </button>
                           </div>
@@ -447,21 +447,21 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* 3. BANNER GLOBAL DE AVISOS */}
-      <section className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm space-y-4">
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-amber-400" />
+            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-amber-800" />
               <span>Banner Global de Avisos</span>
             </h2>
-            <p className="text-xs text-slate-400">Publique alertas ou notificações que aparecem no topo para todas as arquitetas e clientes</p>
+            <p className="text-xs text-stone-500">Publique alertas ou notificações que aparecem no topo para todas as arquitetas e clientes</p>
           </div>
 
           {activeBanner && (
             <button
               onClick={handleDeleteBanner}
               disabled={actionLoading === "delete-banner"}
-              className="flex items-center gap-1.5 rounded-xl border border-rose-800 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-900 transition"
+              className="flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 shadow-sm transition"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Desativar Aviso Ativo</span>
@@ -472,7 +472,7 @@ export default function AdminDashboardPage() {
         <form onSubmit={handleSaveBanner} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-3">
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-bold text-stone-700 mb-1">
                 Mensagem do Aviso *
               </label>
               <input
@@ -481,18 +481,18 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setBannerMessage(e.target.value)}
                 placeholder="Ex: Manutenção programada para hoje às 23:00 (duração estimada: 15 min)."
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300 bg-[#faf8f5] px-4 py-2.5 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-bold text-stone-700 mb-1">
                 Tipo do Alerta
               </label>
               <select
                 value={bannerType}
                 onChange={(e) => setBannerType(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300 bg-[#faf8f5] px-3 py-2.5 text-xs font-bold text-stone-700 focus:border-amber-800 focus:outline-none"
               >
                 <option value="INFO">Azul (Informativo / Novidade)</option>
                 <option value="AVISO">Amarelo (Aviso de Manutenção)</option>
@@ -504,7 +504,7 @@ export default function AdminDashboardPage() {
           <button
             type="submit"
             disabled={actionLoading === "banner"}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-amber-900/20 hover:from-amber-400 hover:to-amber-600 transition"
+            className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 hover:bg-amber-800 transition"
           >
             <Megaphone className="h-3.5 w-3.5" />
             <span>Publicar Aviso Global</span>
