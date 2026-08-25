@@ -1,4 +1,5 @@
 export const USER_ROLES = {
+  SUPER_ADMIN: "SUPER_ADMIN",
   OWNER: "OWNER",
   STAFF: "STAFF",
   CLIENT: "CLIENT",

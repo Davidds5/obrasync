@@ -4,12 +4,19 @@ import { getActiveTenantId } from "@/lib/tenant-context";
 declare global {
   // eslint-disable-next-line no-var
   var prisma: ReturnType<typeof createPrismaClient> | undefined;
+  // eslint-disable-next-line no-var
+  var prismaAdmin: PrismaClient | undefined;
 }
 
-function createPrismaClient() {
-  const baseClient = new PrismaClient({
+// 🛡️ Cliente Base: SEM filtro automático de tenant. Uso EXCLUSIVO do Super Admin.
+export const prismaAdmin =
+  global.prismaAdmin ||
+  new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
+
+function createPrismaClient() {
+  const baseClient = prismaAdmin;
 
   return baseClient.$extends({
     name: "multi-tenant-auto-filter",

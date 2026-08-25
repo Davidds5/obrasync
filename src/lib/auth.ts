@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { TokenPayload } from "@/types";
-import prisma from "@/lib/prisma";
+import { TokenPayload, USER_ROLES } from "@/types";
+import prisma, { prismaAdmin } from "@/lib/prisma";
 
 const JWT_SECRET = process.env.JWT_SECRET || "obra-sync-secret-fallback";
 const AUTH_COOKIE_NAME = "obrasync_session";
@@ -81,7 +81,7 @@ export async function getCurrentUser(): Promise<TokenPayload | null> {
 }
 
 export async function revokeAllUserSessions(userId: string): Promise<void> {
-  await prisma.user.update({
+  await prismaAdmin.user.update({
     where: { id: userId },
     data: {
       tokenVersion: {
@@ -90,6 +90,20 @@ export async function revokeAllUserSessions(userId: string): Promise<void> {
     },
   });
 }
+
+/**
+ * 🛡️ Helper de Segurança Super Admin
+ * Valida se a sessão atual pertence a um usuário com role SUPER_ADMIN.
+ * Retorna o payload do usuário autenticado ou null caso não seja Super Admin.
+ */
+export async function requireSuperAdmin(): Promise<TokenPayload | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== USER_ROLES.SUPER_ADMIN) {
+    return null;
+  }
+  return user;
+}
+
 
 export async function getTenantContext() {
   const user = await getCurrentUser();
