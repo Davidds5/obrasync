@@ -95,6 +95,16 @@ export async function POST(req: NextRequest) {
 
       await setSessionCookie(token);
 
+      // 📊 Registra log de acesso do primeiro cadastro/login do escritório
+      logPlatformAccess({
+        tenantId: tenant.id,
+        userId: createdUser.id,
+        role: createdUser.role,
+        path: "/api/auth?action=register",
+        ip: req.headers.get("x-forwarded-for")?.split(",")[0] || null,
+        userAgent: req.headers.get("user-agent") || null,
+      });
+
       return NextResponse.json({
         success: true,
         message: "Escritório cadastrado com sucesso!",
