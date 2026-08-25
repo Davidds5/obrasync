@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { comparePassword, hashPassword, setSessionCookie, signToken } from "@/lib/auth";
 import { USER_ROLES } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { logPlatformAccess } from "@/lib/logger";
 
 export async function POST(req: NextRequest) {
   // Limite estrito de 15 tentativas por minuto para login/cadastro (previne força bruta)
@@ -153,6 +154,16 @@ export async function POST(req: NextRequest) {
 
       await setSessionCookie(token);
 
+      // 📊 Registra log de acesso do login
+      logPlatformAccess({
+        tenantId: user.tenantId,
+        userId: user.id,
+        role: user.role,
+        path: "/api/auth?action=login",
+        ip: req.headers.get("x-forwarded-for")?.split(",")[0] || null,
+        userAgent: req.headers.get("user-agent") || null,
+      });
+
       return NextResponse.json({
         success: true,
         message: "Login realizado com sucesso!",
@@ -168,9 +179,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Ação não suportada." }, { status: 400 });
   } catch (error: any) {
-    console.error("Erro na rota de autenticação:", error);
+    console.error("Erro na autenticação:", error);
     return NextResponse.json(
-      { error: "Ocorreu um erro interno no servidor.", details: error.message },
+      { error: "Erro interno no servidor de autenticação.", details: error.message },
       { status: 500 }
     );
   }
