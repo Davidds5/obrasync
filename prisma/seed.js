@@ -128,45 +128,45 @@ async function main() {
   });
 
   // 4. Criar Diário de Obras
-  await prisma.projectUpdate.createMany({
-    data: [
-      {
-        projectId: project1.id,
-        authorId: user.id,
-        title: "Passagem das tubulações de ar VRF e dreno concluídas",
-        description:
-          "Equipe de climatização finalizou hoje os testes de estanqueidade nas linhas de cobre da suíte máster e living.",
-        imagesJson: JSON.stringify([
-          "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=800&q=80",
-        ]),
-        visibleToClient: true,
-        createdAt: new Date("2026-08-14T14:30:00Z"),
-      },
-      {
-        projectId: project1.id,
-        authorId: user.id,
-        title: "Nota Interna: Ajuste no quadro de distribuição QDG",
-        description:
-          "Verificamos que será necessário solicitar mais 2 disjuntores bipolares junto à fornecedora Schneider.",
-        imagesJson: JSON.stringify([]),
-        visibleToClient: false,
-        createdAt: new Date("2026-08-12T10:00:00Z"),
-      },
-      {
-        projectId: project1.id,
-        authorId: user.id,
-        title: "Finalização da demolição e liberação do espaço",
-        description:
-          "Todas as paredes acordadas foram removidas sem nenhuma intercorrência na estrutura. Caçambas retiradas.",
-        imagesJson: JSON.stringify([
-          "https://images.unsplash.com/photo-1541888946425-d0fbb180c5f7?auto=format&fit=crop&w=800&q=80",
-        ]),
-        visibleToClient: true,
-        createdAt: new Date("2026-07-16T17:00:00Z"),
-      },
-    ],
-  });
+  for (const updateData of [
+    {
+      projectId: project1.id,
+      authorId: user.id,
+      title: "Passagem das tubulações de ar VRF e dreno concluídas",
+      description:
+        "Equipe de climatização finalizou hoje os testes de estanqueidade nas linhas de cobre da suíte máster e living.",
+      imagesJson: JSON.stringify([
+        "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=800&q=80",
+      ]),
+      visibleToClient: true,
+      createdAt: new Date("2026-08-14T14:30:00Z"),
+    },
+    {
+      projectId: project1.id,
+      authorId: user.id,
+      title: "Chegada dos porcelanatos Portobello 120x120 e conferência de lote",
+      description:
+        "Todo o lote de revestimentos da área social foi conferido. Nenhuma peça avariada durante a descarga.",
+      imagesJson: JSON.stringify([
+        "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?auto=format&fit=crop&w=800&q=80",
+      ]),
+      visibleToClient: true,
+      createdAt: new Date("2026-08-10T11:00:00Z"),
+    },
+    {
+      projectId: project1.id,
+      authorId: user.id,
+      title: "Alinhamento com empreiteiro sobre reforço de gesso",
+      description:
+        "Nota interna: Ajustamos a estrutura metálica do forro para receber a luminária embutida de 12kg no jantar.",
+      imagesJson: JSON.stringify([]),
+      visibleToClient: false,
+      createdAt: new Date("2026-08-08T09:15:00Z"),
+    },
+  ]) {
+    await prisma.projectUpdate.create({ data: updateData });
+  }
 
   // 5. Criar Documentos
   await prisma.document.createMany({
