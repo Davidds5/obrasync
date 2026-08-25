@@ -128,7 +128,10 @@ export async function POST(req: NextRequest) {
         include: { tenant: true },
       });
 
-      if (!user || !user.passwordHash || !user.tenantId) {
+      // Super Admin não possui tenantId (tenantId: null)
+      const isSuperAdmin = user?.role === USER_ROLES.SUPER_ADMIN;
+
+      if (!user || !user.passwordHash || (!user.tenantId && !isSuperAdmin)) {
         return NextResponse.json(
           { error: "Credenciais inválidas. Verifique seu e-mail e senha." },
           { status: 401 }

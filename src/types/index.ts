@@ -35,7 +35,7 @@ export const DOCUMENT_TYPES = {
 
 export interface TokenPayload {
   userId: string;
-  tenantId: string;
+  tenantId?: string | null;
   email: string;
   role: string;
   name: string;

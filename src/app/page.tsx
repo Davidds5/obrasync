@@ -48,7 +48,11 @@ export default function LandingPage() {
         throw new Error(data.error || "Falha ao realizar login.");
       }
 
-      router.push("/dashboard");
+      if (data.user?.role === "SUPER_ADMIN") {
+        router.push("/admin");
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       setErrorMsg(err.message);
     } finally {
