@@ -89,6 +89,7 @@ export async function POST(req: NextRequest) {
         email: createdUser.email,
         name: createdUser.name,
         role: createdUser.role,
+        tokenVersion: createdUser.tokenVersion,
       });
 
       await setSessionCookie(token);
@@ -147,6 +148,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         name: user.name,
         role: user.role,
+        tokenVersion: user.tokenVersion,
       });
 
       await setSessionCookie(token);

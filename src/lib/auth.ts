@@ -55,7 +55,40 @@ export async function getCurrentUser(): Promise<TokenPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyToken(token);
+  
+  const payload = verifyToken(token);
+  if (!payload || !payload.userId) return null;
+
+  // 🛡️ Validação de Revogação de Sessão em Banco (tokenVersion)
+  const dbUser = await prisma.user.findUnique({
+    where: { id: payload.userId },
+    select: { tokenVersion: true, status: true },
+  });
+
+  if (!dbUser || dbUser.status !== "ACTIVE") {
+    return null;
+  }
+
+  // Se o token possui tokenVersion gravado e é diferente da versão atual no banco, a sessão foi revogada
+  if (
+    payload.tokenVersion !== undefined &&
+    payload.tokenVersion !== dbUser.tokenVersion
+  ) {
+    return null;
+  }
+
+  return payload;
+}
+
+export async function revokeAllUserSessions(userId: string): Promise<void> {
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      tokenVersion: {
+        increment: 1,
+      },
+    },
+  });
 }
 
 export async function getTenantContext() {
@@ -79,4 +112,5 @@ export async function getTenantContext() {
 
   return { user, tenant };
 }
+
 
