@@ -5,6 +5,43 @@ import cloudinary from "@/lib/cloudinary";
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_PDF_SIZE = 25 * 1024 * 1024; // 25MB
 
+type AllowedFileType = "jpeg" | "png" | "pdf";
+
+/**
+ * Valida a assinatura real dos primeiros bytes do arquivo (Magic Bytes)
+ * prevenindo ataques de spoofing de extensão/MIME type.
+ */
+function detectMagicBytes(buffer: Buffer): AllowedFileType | null {
+  if (buffer.length < 4) return null;
+
+  // JPEG / JPG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "jpeg";
+  }
+
+  // PNG: 89 50 4E 47 (\x89PNG)
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return "png";
+  }
+
+  // PDF: 25 50 44 46 (%PDF)
+  if (
+    buffer[0] === 0x25 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x44 &&
+    buffer[3] === 0x46
+  ) {
+    return "pdf";
+  }
+
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   const context = await getTenantContext();
   if (!context) {
@@ -19,7 +56,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Nenhum arquivo enviado." }, { status: 400 });
     }
 
-    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    // 🛡️ Validação Real de Magic Bytes
+    const detectedType = detectMagicBytes(buffer);
+    if (!detectedType) {
+      return NextResponse.json(
+        {
+          error:
+            "Formato de arquivo inválido ou não suportado. Apenas imagens JPEG, PNG ou documentos PDF reais são permitidos.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const isPdf = detectedType === "pdf";
     const maxSize = isPdf ? MAX_PDF_SIZE : MAX_IMAGE_SIZE;
 
     if (file.size > maxSize) {
@@ -29,9 +81,6 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
 
     // Upload via stream/buffer para o Cloudinary
     const uploadResult = await new Promise<any>((resolve, reject) => {
@@ -56,6 +105,7 @@ export async function POST(req: NextRequest) {
       fileName: file.name,
       fileSize: file.size,
       publicId: uploadResult.public_id,
+      detectedType,
     });
   } catch (error: any) {
     console.error("Erro no upload Cloudinary:", error);
@@ -65,3 +115,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
