@@ -81,7 +81,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
   try {
     const body = await req.json();
-    const { title, description, stageId, images, visibleToClient } = body;
+    const { title, description, stageId, images, photos, visibleToClient } = body;
 
     if (!title || !description) {
       return NextResponse.json(
@@ -90,7 +90,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const imagesJson = Array.isArray(images) ? JSON.stringify(images) : "[]";
+    const photosList = Array.isArray(images) ? images : Array.isArray(photos) ? photos : [];
+    const imagesJson = JSON.stringify(photosList);
 
     const update = await prisma.projectUpdate.create({
       data: {
@@ -118,6 +119,118 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     return NextResponse.json(
       { error: "Erro ao cadastrar atualização.", details: error.message },
+      { status: 500 }
+    );
+  }
+}
+
+// PATCH /api/projects/[id]/updates - Edita um relato existente
+export async function PATCH(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const { updateId, title, description, stageId, images, visibleToClient } = body;
+
+    if (!updateId) {
+      return NextResponse.json({ error: "ID do relato não fornecido." }, { status: 400 });
+    }
+
+    // Garante que o relato pertence à obra e ao tenant autenticado
+    const existingUpdate = await prisma.projectUpdate.findFirst({
+      where: {
+        id: updateId,
+        projectId,
+        project: { tenantId: context.tenant.id },
+      },
+    });
+
+    if (!existingUpdate) {
+      return NextResponse.json({ error: "Relato não encontrado ou sem permissão." }, { status: 404 });
+    }
+
+    const dataToUpdate: any = {};
+    if (title !== undefined) dataToUpdate.title = title;
+    if (description !== undefined) dataToUpdate.description = description;
+    if (stageId !== undefined) dataToUpdate.stageId = stageId || null;
+    if (images !== undefined && Array.isArray(images)) dataToUpdate.imagesJson = JSON.stringify(images);
+    if (visibleToClient !== undefined) dataToUpdate.visibleToClient = visibleToClient;
+
+    const updated = await prisma.projectUpdate.update({
+      where: { id: updateId },
+      data: dataToUpdate,
+      include: {
+        author: { select: { name: true } },
+        stage: { select: { name: true } },
+      },
+    });
+
+    let parsedImages: string[] = [];
+    try {
+      parsedImages = JSON.parse(updated.imagesJson);
+    } catch {
+      parsedImages = [];
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Relato atualizado com sucesso!",
+      update: {
+        ...updated,
+        images: parsedImages,
+      },
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: "Erro ao editar relato.", details: error.message },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE /api/projects/[id]/updates?updateId=xxx - Exclui um relato do diário
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const updateId = searchParams.get("updateId");
+
+  if (!updateId) {
+    return NextResponse.json({ error: "ID do relato não fornecido." }, { status: 400 });
+  }
+
+  try {
+    const existingUpdate = await prisma.projectUpdate.findFirst({
+      where: {
+        id: updateId,
+        projectId,
+        project: { tenantId: context.tenant.id },
+      },
+    });
+
+    if (!existingUpdate) {
+      return NextResponse.json({ error: "Relato não encontrado ou sem permissão." }, { status: 404 });
+    }
+
+    await prisma.projectUpdate.delete({
+      where: { id: updateId },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Relato excluído com sucesso!",
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: "Erro ao excluir relato.", details: error.message },
       { status: 500 }
     );
   }

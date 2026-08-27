@@ -46,9 +46,20 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 
   const progress = calculateWeightedProgress(project.stages);
 
+  const formattedUpdates = project.updates.map((up) => {
+    let images: string[] = [];
+    try {
+      images = JSON.parse(up.imagesJson);
+    } catch {
+      images = [];
+    }
+    return { ...up, images };
+  });
+
   return NextResponse.json({
     project: {
       ...project,
+      updates: formattedUpdates,
       progress,
     },
   });

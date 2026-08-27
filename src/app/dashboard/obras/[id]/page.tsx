@@ -19,6 +19,8 @@ import {
   AlertTriangle,
   FileText,
   Trash2,
+  Edit,
+  X,
   Image as ImageIcon,
   Check,
   ChevronRight,
@@ -42,6 +44,19 @@ export default function ProjectManagementPage() {
   const [visibleToClient, setVisibleToClient] = useState(true);
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [submittingUpdate, setSubmittingUpdate] = useState(false);
+
+  // States for EDITING an update
+  const [editingUpdate, setEditingUpdate] = useState<any>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editStageId, setEditStageId] = useState("");
+  const [editVisibleToClient, setEditVisibleToClient] = useState(true);
+  const [editPhotos, setEditPhotos] = useState<string[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  // States for DELETING an update
+  const [updateToDelete, setUpdateToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [deletingUpdate, setDeletingUpdate] = useState(false);
 
   // Form states for documents
   const [docName, setDocName] = useState("");
@@ -187,6 +202,103 @@ export default function ProjectManagementPage() {
 
   const handleRemoveImage = (index: number) => {
     setSelectedPhotos((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleRemoveEditImage = (index: number) => {
+    setEditPhotos((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleEditFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        if (!res.ok) throw new Error("Erro no upload");
+        const data = await res.json();
+        setEditPhotos((prev) => [...prev, data.url]);
+        showToast(`Foto ${file.name} adicionada!`);
+      } catch (err) {
+        alert(`Falha ao fazer upload de ${file.name}`);
+      }
+    }
+  };
+
+  const handleStartEditUpdate = (up: any) => {
+    setEditingUpdate(up);
+    setEditTitle(up.title || "");
+    setEditDescription(up.description || "");
+    setEditStageId(up.stageId || "");
+    setEditVisibleToClient(up.visibleToClient !== undefined ? up.visibleToClient : true);
+    setEditPhotos(up.images || []);
+  };
+
+  const handleSaveEditUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUpdate) return;
+    setSavingEdit(true);
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}/updates`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          updateId: editingUpdate.id,
+          title: editTitle,
+          description: editDescription,
+          stageId: editStageId || null,
+          visibleToClient: editVisibleToClient,
+          images: editPhotos,
+        }),
+      });
+
+      if (res.ok) {
+        showToast("Relato atualizado com sucesso!");
+        setEditingUpdate(null);
+        fetchProject();
+      } else {
+        const d = await res.json();
+        alert(d.error || "Erro ao salvar alterações.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao conectar com o servidor.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const confirmDeleteUpdate = async () => {
+    if (!updateToDelete) return;
+    setDeletingUpdate(true);
+
+    try {
+      const res = await fetch(`/api/projects/${projectId}/updates?updateId=${updateToDelete.id}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        showToast("Relato excluído com sucesso!");
+        setUpdateToDelete(null);
+        fetchProject();
+      } else {
+        const d = await res.json();
+        alert(d.error || "Erro ao excluir relato.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao excluir relato.");
+    } finally {
+      setDeletingUpdate(false);
+    }
   };
 
   const handleCreateUpdate = async (e: React.FormEvent) => {
@@ -650,7 +762,30 @@ export default function ProjectManagementPage() {
                               minute: "2-digit",
                             })}{" "}
                             • Publicado por {up.author?.name || "Arquiteta"}
+                            {up.stage?.name && (
+                              <span className="ml-2 rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-700">
+                                Etapa: {up.stage.name}
+                              </span>
+                            )}
                           </p>
+                        </div>
+
+                        {/* Ações Rápidas: Editar e Excluir */}
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => handleStartEditUpdate(up)}
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-amber-800 hover:bg-amber-50 transition"
+                            title="Editar Relato"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setUpdateToDelete({ id: up.id, title: up.title })}
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            title="Excluir Relato"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </div>
 
@@ -662,14 +797,15 @@ export default function ProjectManagementPage() {
                       {((up.photos && up.photos.length > 0) || (up.images && up.images.length > 0)) && (
                         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                           {(up.photos || up.images || []).map((photo: any, pIdx: number) => {
-                            const url = typeof photo === "string" ? photo : photo.photoUrl;
+                            const url = typeof photo === "string" ? photo : photo.photoUrl || photo.url;
                             return (
-                              <img
-                                key={photo.id || pIdx}
-                                src={url}
-                                alt="Foto da obra"
-                                className="h-24 w-full rounded-xl object-cover border border-stone-200"
-                              />
+                              <div key={photo.id || pIdx} className="h-28 w-full rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+                                <img
+                                  src={url}
+                                  alt="Foto da obra"
+                                  className="h-full w-full object-cover hover:scale-105 transition duration-300"
+                                />
+                              </div>
                             );
                           })}
                         </div>
@@ -945,6 +1081,187 @@ export default function ProjectManagementPage() {
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Customizado de Exclusão de Relato do Diário */}
+      {updateToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100">
+                <Trash2 className="h-6 w-6 stroke-[1.5]" />
+              </div>
+              <div className="flex-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 font-sans-heading">
+                  Confirmar Exclusão
+                </span>
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-1">
+                  Excluir Relato do Diário?
+                </h3>
+                <p className="mt-2 text-xs text-stone-600 font-sans leading-relaxed">
+                  Tem certeza que deseja apagar o relato <strong className="text-stone-900 font-bold">"{updateToDelete.title}"</strong>? Ele será removido permanentemente do histórico e do portal do cliente.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-stone-100 pt-4">
+              <button
+                type="button"
+                onClick={() => setUpdateToDelete(null)}
+                disabled={deletingUpdate}
+                className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteUpdate}
+                disabled={deletingUpdate}
+                className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-600/20 transition hover:bg-rose-700 disabled:opacity-50"
+              >
+                {deletingUpdate ? (
+                  <>
+                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span>Excluindo...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Sim, Excluir Relato</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Customizado de Edição de Relato do Diário */}
+      {editingUpdate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                  <Edit className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif-editorial text-base font-bold text-stone-900">
+                    Editar Relato do Diário
+                  </h3>
+                  <p className="text-[11px] text-stone-500">Atualize título, fotos ou visibilidade para o cliente</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingUpdate(null)}
+                className="text-stone-400 hover:text-stone-700 p-1"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditUpdate} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Título do Relato *</label>
+                <input
+                  type="text"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Descrição Detalhada</label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Vincular a uma Etapa</label>
+                <select
+                  value={editStageId}
+                  onChange={(e) => setEditStageId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                >
+                  <option value="">Geral / Sem etapa específica</option>
+                  {project.stages?.map((stage: any) => (
+                    <option key={stage.id} value={stage.id}>
+                      {stage.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Upload / Gerenciamento de Fotos no Modo Edição */}
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Fotos do Relato</label>
+                <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                  <ImageIcon className="h-4 w-4" />
+                  <span>📸 Adicionar mais fotos</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleEditFileUpload}
+                    className="hidden"
+                  />
+                </label>
+
+                {editPhotos.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {editPhotos.map((photoUrl, idx) => (
+                      <div key={idx} className="group relative h-16 w-full rounded-xl overflow-hidden border border-stone-300">
+                        <img src={photoUrl} alt="Preview" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEditImage(idx)}
+                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-stone-900/80 text-white text-[10px] transition hover:bg-rose-600"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="editClientVisible"
+                  checked={editVisibleToClient}
+                  onChange={(e) => setEditVisibleToClient(e.target.checked)}
+                  className="h-4 w-4 rounded border-stone-300 text-amber-900 focus:ring-amber-800"
+                />
+                <label htmlFor="editClientVisible" className="text-xs text-stone-700">
+                  Visível no portal do cliente
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingUpdate(null)}
+                  className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50"
+                >
+                  {savingEdit ? "Salvando..." : "Salvar Alterações"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
