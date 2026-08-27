@@ -1034,31 +1034,31 @@ export default function ProjectManagementPage() {
 
       {/* Modal Customizado e Elegante de Exclusão de Etapa */}
       {stageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-[#faf8f5] p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100">
-                <Trash2 className="h-6 w-6 stroke-[1.5]" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-950/10 text-amber-900 border border-amber-900/20">
+                <Trash2 className="h-5 w-5 stroke-[1.75]" />
               </div>
               <div className="flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 font-sans-heading">
-                  Confirmar Exclusão
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  Confirmar Ação
                 </span>
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-1">
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-0.5">
                   Excluir Etapa da Obra?
                 </h3>
-                <p className="mt-2 text-xs text-stone-600 font-sans leading-relaxed">
+                <p className="mt-2 text-xs text-stone-600 leading-relaxed">
                   Você está prestes a remover a etapa <strong className="text-stone-900 font-bold">"{stageToDelete.name}"</strong> do cronograma. O progresso ponderado geral será recalculado automaticamente.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-stone-100 pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-stone-200/80 pt-4">
               <button
                 type="button"
                 onClick={() => setStageToDelete(null)}
                 disabled={deletingStage}
-                className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50"
+                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 shadow-sm disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1066,7 +1066,7 @@ export default function ProjectManagementPage() {
                 type="button"
                 onClick={confirmDeleteStage}
                 disabled={deletingStage}
-                className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-600/20 transition hover:bg-rose-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/20 transition hover:bg-amber-800 disabled:opacity-50"
               >
                 {deletingStage ? (
                   <>
@@ -1086,31 +1086,31 @@ export default function ProjectManagementPage() {
       )}
       {/* Modal Customizado de Exclusão de Relato do Diário */}
       {updateToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-[#faf8f5] p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-100">
-                <Trash2 className="h-6 w-6 stroke-[1.5]" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-950/10 text-amber-900 border border-amber-900/20">
+                <Trash2 className="h-5 w-5 stroke-[1.75]" />
               </div>
               <div className="flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 font-sans-heading">
-                  Confirmar Exclusão
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  Confirmar Ação
                 </span>
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-1">
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-0.5">
                   Excluir Relato do Diário?
                 </h3>
-                <p className="mt-2 text-xs text-stone-600 font-sans leading-relaxed">
+                <p className="mt-2 text-xs text-stone-600 leading-relaxed">
                   Tem certeza que deseja apagar o relato <strong className="text-stone-900 font-bold">"{updateToDelete.title}"</strong>? Ele será removido permanentemente do histórico e do portal do cliente.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-stone-100 pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-stone-200/80 pt-4">
               <button
                 type="button"
                 onClick={() => setUpdateToDelete(null)}
                 disabled={deletingUpdate}
-                className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50"
+                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 shadow-sm disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1118,7 +1118,7 @@ export default function ProjectManagementPage() {
                 type="button"
                 onClick={confirmDeleteUpdate}
                 disabled={deletingUpdate}
-                className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-600/20 transition hover:bg-rose-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/20 transition hover:bg-amber-800 disabled:opacity-50"
               >
                 {deletingUpdate ? (
                   <>
