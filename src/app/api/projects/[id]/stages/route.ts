@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { STAGE_STATUS } from "@/types";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -9,6 +10,15 @@ interface RouteParams {
 
 // POST /api/projects/[id]/stages - Adiciona uma nova etapa customizada na obra
 export async function POST(req: NextRequest, { params }: RouteParams) {
+  // 🛡️ Limite de 30 operações de etapas por minuto por IP
+  const rate = checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas requisições em pouco tempo. Por favor, aguarde 1 minuto." },
+      { status: 429 }
+    );
+  }
+
   const { id: projectId } = await params;
   const context = await getTenantContext();
   if (!context) {

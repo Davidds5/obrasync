@@ -42,12 +42,29 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     const newStatus = block ? "BLOCKED" : "ACTIVE";
 
-    const updated = await prismaAdmin.tenant.update({
-      where: { id },
-      data: {
-        status: newStatus,
-      },
-    });
+    // 🛡️ Execução atômica em transação:
+    // Atualiza status do tenant e, em caso de bloqueio, incrementa tokenVersion de todos os usuários do tenant
+    // para revogar instantaneamente qualquer JWT existente emitido anteriormente.
+    const [updated] = await prismaAdmin.$transaction([
+      prismaAdmin.tenant.update({
+        where: { id },
+        data: {
+          status: newStatus,
+        },
+      }),
+      ...(block
+        ? [
+            prismaAdmin.user.updateMany({
+              where: { tenantId: id },
+              data: {
+                tokenVersion: {
+                  increment: 1,
+                },
+              },
+            }),
+          ]
+        : []),
+    ]);
 
     // 📧 Disparo assíncrono de e-mail caso a conta tenha sido suspensa/bloqueada
     if (block) {

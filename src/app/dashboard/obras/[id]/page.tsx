@@ -25,6 +25,7 @@ import {
   Check,
   ChevronRight,
   MessageCircle,
+  RefreshCw,
 } from "lucide-react";
 
 export default function ProjectManagementPage() {
@@ -36,6 +37,10 @@ export default function ProjectManagementPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"stages" | "updates" | "documents">("stages");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Estados para o Modal de Regeneração de Magic Link
+  const [isRegenerateModalOpen, setIsRegenerateModalOpen] = useState(false);
+  const [regeneratingToken, setRegeneratingToken] = useState(false);
 
   // Form states for adding update
   const [updateTitle, setUpdateTitle] = useState("");
@@ -372,6 +377,30 @@ export default function ProjectManagementPage() {
     window.open(`https://api.whatsapp.com/send?text=${encodedMessage}`, "_blank");
   };
 
+  const handleRegenerateToken = async () => {
+    setRegeneratingToken(true);
+    try {
+      const res = await fetch(`/api/projects/${projectId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "regenerate_token" }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setProject((prev: any) => ({ ...prev, magicToken: data.magicToken }));
+        setIsRegenerateModalOpen(false);
+        showToast("Novo link de acesso gerado com sucesso!");
+      } else {
+        alert(data.error || "Erro ao regenerar link.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao conectar com o servidor.");
+    } finally {
+      setRegeneratingToken(false);
+    }
+  };
+
   if (loading || !project) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] text-stone-500">
@@ -431,6 +460,14 @@ export default function ProjectManagementPage() {
             >
               <Share2 className="h-3.5 w-3.5 text-amber-800" />
               <span>Copiar Link</span>
+            </button>
+            <button
+              onClick={() => setIsRegenerateModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-amber-900 shrink-0"
+              title="Regenerar link de acesso do cliente caso tenha vazado"
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-stone-500" />
+              <span>Regenerar Link</span>
             </button>
             <Link
               href={`/acompanhar/${project.magicToken}?preview=true`}
@@ -1262,6 +1299,63 @@ export default function ProjectManagementPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 🛡️ Modal de Confirmação: Regenerar Magic Link do Cliente */}
+      {isRegenerateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-900 border border-amber-200">
+                  <AlertTriangle className="h-5 w-5 text-amber-800" />
+                </div>
+                <div>
+                  <h3 className="font-serif-editorial text-base font-bold text-stone-900">
+                    Regenerar Link do Cliente?
+                  </h3>
+                  <p className="text-[11px] text-stone-500">Revogação imediata do link anterior</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsRegenerateModalOpen(false)}
+                className="text-stone-400 hover:text-stone-700 p-1"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+              <p className="font-semibold">⚠️ Atenção: Ação Irreversível</p>
+              <p>
+                Ao gerar um novo link de acesso exclusivo, o link anterior compartilhado com{" "}
+                <strong>{project.clientName || "o cliente"}</strong> deixará de funcionar imediatamente.
+              </p>
+              <p className="text-[11px] text-amber-900/80">
+                Recomendado caso o link tenha sido enviado para a pessoa errada ou vazado em grupos.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={() => setIsRegenerateModalOpen(false)}
+                className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={regeneratingToken}
+                onClick={handleRegenerateToken}
+                className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50 shadow-md shadow-amber-950/15"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${regeneratingToken ? "animate-spin" : ""}`} />
+                <span>{regeneratingToken ? "Regenerando..." : "Sim, Gerar Novo Link"}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

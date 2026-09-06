@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -65,6 +66,15 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 
 // POST /api/projects/[id]/updates - Adiciona nova atualização ao diário de obra
 export async function POST(req: NextRequest, { params }: RouteParams) {
+  // 🛡️ Limite de 30 publicações no diário por minuto por IP
+  const rate = checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Limite de publicações no diário excedido. Por favor, aguarde 1 minuto." },
+      { status: 429 }
+    );
+  }
+
   const { id: projectId } = await params;
   const context = await getTenantContext();
   if (!context) {

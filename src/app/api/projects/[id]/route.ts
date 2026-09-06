@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
@@ -93,6 +94,22 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     if (!existing) {
       return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
+    // 🛡️ Ação Especial: Regeneração Segura de Magic Link do Cliente
+    if (body.action === "regenerate_token") {
+      const newMagicToken = crypto.randomUUID();
+      const updatedProject = await prisma.project.update({
+        where: { id },
+        data: { magicToken: newMagicToken },
+        select: { id: true, name: true, magicToken: true },
+      });
+
+      return NextResponse.json({
+        success: true,
+        message: "Link de acompanhamento regenerado com sucesso!",
+        magicToken: updatedProject.magicToken,
+      });
     }
 
     const updated = await prisma.project.update({
