@@ -20,6 +20,8 @@ model Tenant {
   trialEndsAt     DateTime?
   brandColor      String?   @default("#0f172a")
   logoUrl         String?
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
