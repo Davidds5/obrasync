@@ -80,6 +80,7 @@ model Project {
 
   @@index([tenantId])
   @@index([tenantId, deletedAt])
+  @@index([tenantId, status])
   @@map("projects")
 }
 
@@ -124,6 +125,7 @@ model ProjectUpdate {
 
   @@index([projectId])
   @@index([stageId])
+  @@index([projectId, visibleToClient, createdAt(sort: Desc)])
   @@map("project_updates")
 }
 
