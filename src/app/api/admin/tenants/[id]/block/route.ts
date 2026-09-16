@@ -75,7 +75,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
           recipientEmail: owner.email,
           recipientName: owner.name,
           event: "BLOCKED",
-        }).catch((err: any) => console.error("[BlockTenant] Falha ao enviar e-mail:", err));
+        }).catch((err: unknown) => console.error("[BlockTenant] Falha ao enviar e-mail:", err));
       }
     }
 
@@ -90,10 +90,11 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         status: updated.status,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[BlockTenant] Erro ao alterar status de bloqueio:", error);
     return NextResponse.json(
-      { error: "Erro ao alterar status do escritório.", details: error.message },
+      { error: "Erro ao alterar status do escritório.", details: errMessage },
       { status: 500 }
     );
   }

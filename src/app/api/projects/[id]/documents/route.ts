@@ -85,9 +85,10 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     });
 
     return NextResponse.json({ success: true, document });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     return NextResponse.json(
-      { error: "Erro ao anexar documento.", details: error.message },
+      { error: "Erro ao anexar documento.", details: errMessage },
       { status: 500 }
     );
   }

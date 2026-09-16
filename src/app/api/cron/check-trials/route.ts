@@ -125,10 +125,11 @@ export async function GET(req: NextRequest) {
         executedAt: now.toISOString(),
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[CronTrialCheck] Erro ao processar régua de trials:", error);
     return NextResponse.json(
-      { error: "Erro ao executar rotina de expiração e régua de trials.", details: error.message },
+      { error: "Erro ao executar rotina de expiração e régua de trials.", details: errMessage },
       { status: 500 }
     );
   }

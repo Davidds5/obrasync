@@ -49,8 +49,6 @@ export async function clearSessionCookie() {
   });
 }
 
-import { tenantStorage } from "@/lib/tenant-context";
-
 export async function getCurrentUser(): Promise<TokenPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;

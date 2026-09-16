@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
@@ -114,7 +115,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       });
     }
 
-    const dataToUpdate: any = {
+    const dataToUpdate: Prisma.ProjectUpdateInput = {
       ...(name && { name }),
       ...(address !== undefined && { address }),
       ...(clientName !== undefined && { clientName }),

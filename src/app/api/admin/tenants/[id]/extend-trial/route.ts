@@ -69,7 +69,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
           days: daysToAdd,
           newTrialEndsAt: newTrialEnd,
         },
-      }).catch((err: any) => console.error("[ExtendTrial] Falha ao enviar e-mail:", err));
+      }).catch((err: unknown) => console.error("[ExtendTrial] Falha ao enviar e-mail:", err));
     }
 
     return NextResponse.json({
@@ -82,10 +82,11 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         trialEndsAt: updated.trialEndsAt,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[ExtendTrial] Erro ao estender trial:", error);
     return NextResponse.json(
-      { error: "Erro ao estender período de testes.", details: error.message },
+      { error: "Erro ao estender período de testes.", details: errMessage },
       { status: 500 }
     );
   }

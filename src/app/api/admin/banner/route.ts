@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
  * GET /api/admin/banner
  * 📢 Retorna o banner ativo atual ou o histórico recente para o Super Admin.
  */
-export async function GET(req: NextRequest) {
+export async function GET() {
   const admin = await requireSuperAdmin();
   if (!admin) {
     return NextResponse.json(
@@ -75,10 +75,11 @@ export async function POST(req: NextRequest) {
       message: "Banner global publicado com sucesso para todos os usuários da plataforma!",
       banner: newBanner,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[CreateBanner] Erro ao publicar banner:", error);
     return NextResponse.json(
-      { error: "Erro ao publicar banner de aviso.", details: error.message },
+      { error: "Erro ao publicar banner de aviso.", details: errMessage },
       { status: 500 }
     );
   }
@@ -88,7 +89,7 @@ export async function POST(req: NextRequest) {
  * DELETE /api/admin/banner
  * 📢 Desativa imediatamente qualquer banner global ativo.
  */
-export async function DELETE(req: NextRequest) {
+export async function DELETE() {
   const admin = await requireSuperAdmin();
   if (!admin) {
     return NextResponse.json(
@@ -107,10 +108,11 @@ export async function DELETE(req: NextRequest) {
       success: true,
       message: "Banner global desativado com sucesso.",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[DeleteBanner] Erro ao desativar banner:", error);
     return NextResponse.json(
-      { error: "Erro ao desativar banner.", details: error.message },
+      { error: "Erro ao desativar banner.", details: errMessage },
       { status: 500 }
     );
   }

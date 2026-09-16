@@ -9,13 +9,6 @@ import {
   ShieldCheck,
   Smartphone,
   Layers,
-  Sparkles,
-  CheckCircle2,
-  Lock,
-  Building,
-  Activity,
-  Image as ImageIcon,
-  Check,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -53,8 +46,9 @@ export default function LandingPage() {
       } else {
         router.push("/dashboard");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro desconhecido";
+      setErrorMsg(msg);
     } finally {
       setLoading(false);
     }
@@ -78,8 +72,9 @@ export default function LandingPage() {
       }
 
       router.push("/dashboard");
-    } catch (err: any) {
-      setErrorMsg(err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro desconhecido";
+      setErrorMsg(msg);
     } finally {
       setLoading(false);
     }
@@ -140,7 +135,7 @@ export default function LandingPage() {
       <section className="relative mx-auto max-w-5xl px-6 pt-20 pb-24 text-center">
         {/* Citação Editorial Curta de Arquitetura */}
         <p className="text-xs uppercase tracking-[0.25em] text-stone-500 font-sans-heading font-medium">
-          "A clareza no processo construtivo é o ápice da elegância."
+          &ldquo;A clareza no processo construtivo é o ápice da elegância.&rdquo;
         </p>
 
         {/* Título Serifado Puro e Refinado — Sem destaque colorido no meio */}
@@ -266,7 +261,7 @@ export default function LandingPage() {
                       Último Relato do Arquiteto
                     </span>
                     <blockquote className="font-serif-editorial italic text-sm text-stone-200 mt-3 leading-relaxed">
-                      "Passagem dos dutos de climatização VRF concluída sem interferência na alvenaria histórica."
+                      &ldquo;Passagem dos dutos de climatização VRF concluída sem interferência na alvenaria histórica.&rdquo;
                     </blockquote>
                   </div>
                   <div className="mt-4 pt-3 border-t border-stone-800 flex items-center justify-between text-[10px] text-stone-400 font-sans">
@@ -469,7 +464,7 @@ export default function LandingPage() {
                   <span className="text-[10px] text-stone-400 font-mono">Link mágico verificado</span>
                 </div>
                 <p className="font-serif-editorial italic text-xs text-stone-200">
-                  "Ver a bancada de mármore instalada hoje fez meu dia!"
+                  &ldquo;Ver a bancada de mármore instalada hoje fez meu dia!&rdquo;
                 </p>
               </div>
             </div>

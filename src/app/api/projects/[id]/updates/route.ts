@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -126,9 +127,10 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         images: Array.isArray(images) ? images : [],
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     return NextResponse.json(
-      { error: "Erro ao cadastrar atualização.", details: error.message },
+      { error: "Erro ao cadastrar atualização.", details: errMessage },
       { status: 500 }
     );
   }
@@ -163,10 +165,12 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Relato não encontrado ou sem permissão." }, { status: 404 });
     }
 
-    const dataToUpdate: any = {};
+    const dataToUpdate: Prisma.ProjectUpdateUpdateInput = {};
     if (title !== undefined) dataToUpdate.title = title;
     if (description !== undefined) dataToUpdate.description = description;
-    if (stageId !== undefined) dataToUpdate.stageId = stageId || null;
+    if (stageId !== undefined) {
+      dataToUpdate.stage = stageId ? { connect: { id: stageId } } : { disconnect: true };
+    }
     if (images !== undefined && Array.isArray(images)) dataToUpdate.imagesJson = JSON.stringify(images);
     if (visibleToClient !== undefined) dataToUpdate.visibleToClient = visibleToClient;
 
@@ -194,9 +198,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         images: parsedImages,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     return NextResponse.json(
-      { error: "Erro ao editar relato.", details: error.message },
+      { error: "Erro ao editar relato.", details: errMessage },
       { status: 500 }
     );
   }
@@ -238,9 +243,10 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       success: true,
       message: "Relato excluído com sucesso!",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     return NextResponse.json(
-      { error: "Erro ao excluir relato.", details: error.message },
+      { error: "Erro ao excluir relato.", details: errMessage },
       { status: 500 }
     );
   }

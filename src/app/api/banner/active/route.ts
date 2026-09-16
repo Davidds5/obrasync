@@ -26,7 +26,7 @@ export async function GET() {
     return NextResponse.json({
       banner: activeBanner || null,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[GetActiveBanner] Erro ao buscar banner ativo:", error);
     return NextResponse.json({ banner: null });
   }

@@ -58,8 +58,9 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     });
 
     return NextResponse.json({ success: true, stage });
-  } catch (error: any) {
-    return NextResponse.json({ error: "Erro ao criar etapa.", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json({ error: "Erro ao criar etapa.", details: errMessage }, { status: 500 });
   }
 }
 
@@ -153,8 +154,9 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       stage: updatedStage,
       statusChanged,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: "Erro ao atualizar etapa.", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json({ error: "Erro ao atualizar etapa.", details: errMessage }, { status: 500 });
   }
 }
 
@@ -198,7 +200,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     }
 
     return NextResponse.json({ success: true, message: "Etapa removida com sucesso." });
-  } catch (error: any) {
-    return NextResponse.json({ error: "Erro ao excluir etapa.", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json({ error: "Erro ao excluir etapa.", details: errMessage }, { status: 500 });
   }
 }

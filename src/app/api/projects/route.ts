@@ -4,6 +4,16 @@ import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress, getDefaultStages } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+interface StageInput {
+  name: string;
+  order?: number;
+  weight?: number;
+  status?: string;
+  completionPercent?: number;
+  dateExpectedStart?: string | Date | null;
+  dateExpectedEnd?: string | Date | null;
+}
+
 // GET /api/projects - Lista todas as obras do tenant autenticado com cálculo de progresso
 export async function GET() {
   const context = await getTenantContext();
@@ -133,7 +143,7 @@ export async function POST(req: NextRequest) {
           coverImageUrl ||
           "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
         stages: {
-          create: stagesToCreate.map((stage: any, index: number) => ({
+          create: stagesToCreate.map((stage: StageInput, index: number) => ({
             name: stage.name,
             order: stage.order ?? index + 1,
             weight: stage.weight ?? 1,
@@ -168,10 +178,11 @@ export async function POST(req: NextRequest) {
         progress,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Erro ao criar obra:", error);
     return NextResponse.json(
-      { error: "Erro ao processar criação da obra.", details: error.message },
+      { error: "Erro ao processar criação da obra.", details: errMessage },
       { status: 500 }
     );
   }

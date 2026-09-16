@@ -93,7 +93,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Upload via stream/buffer para o Cloudinary
-    const uploadResult = await new Promise<any>((resolve, reject) => {
+    interface CloudinaryUploadResponse {
+      secure_url: string;
+      public_id: string;
+    }
+
+    const uploadResult = await new Promise<CloudinaryUploadResponse>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder: `diario-de-obra/${context.tenant.slug || context.tenant.id}`,
@@ -102,8 +107,8 @@ export async function POST(req: NextRequest) {
           transformation: isPdf ? undefined : [{ quality: "auto", fetch_format: "auto" }],
         },
         (error, result) => {
-          if (error) reject(error);
-          else resolve(result);
+          if (error || !result) reject(error || new Error("Erro no upload do Cloudinary"));
+          else resolve(result as unknown as CloudinaryUploadResponse);
         }
       );
       uploadStream.end(buffer);
@@ -117,10 +122,11 @@ export async function POST(req: NextRequest) {
       publicId: uploadResult.public_id,
       detectedType,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Erro no upload Cloudinary:", error);
     return NextResponse.json(
-      { error: "Erro ao enviar arquivo para o storage em nuvem.", details: error.message },
+      { error: "Erro ao enviar arquivo para o storage em nuvem.", details: errMessage },
       { status: 500 }
     );
   }

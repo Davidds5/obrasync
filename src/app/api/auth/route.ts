@@ -214,10 +214,11 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: "Ação não suportada." }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Erro na autenticação:", error);
     return NextResponse.json(
-      { error: "Erro interno no servidor de autenticação.", details: error.message },
+      { error: "Erro interno no servidor de autenticação.", details: errMessage },
       { status: 500 }
     );
   }

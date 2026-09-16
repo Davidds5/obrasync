@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
 
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   const skip = (page - 1) * limit;
 
-  const whereCondition: any = {};
+  const whereCondition: Prisma.TenantWhereInput = {};
 
   if (search) {
     whereCondition.OR = [
@@ -138,10 +139,11 @@ export async function GET(req: NextRequest) {
         totalPages: Math.ceil(totalTenants / limit),
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[AdminTenants] Erro ao listar escritórios:", error);
     return NextResponse.json(
-      { error: "Erro ao consultar lista de escritórios.", details: error.message },
+      { error: "Erro ao consultar lista de escritórios.", details: errMessage },
       { status: 500 }
     );
   }

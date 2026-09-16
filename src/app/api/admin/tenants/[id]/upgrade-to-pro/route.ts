@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         recipientEmail: owner.email,
         recipientName: owner.name,
         event: "UPGRADED_TO_PRO",
-      }).catch((err: any) => console.error("[UpgradePro] Falha ao enviar e-mail:", err));
+      }).catch((err: unknown) => console.error("[UpgradePro] Falha ao enviar e-mail:", err));
     }
 
     return NextResponse.json({
@@ -70,10 +70,11 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         status: updated.status,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[UpgradePro] Erro ao atualizar para PRO:", error);
     return NextResponse.json(
-      { error: "Erro ao atualizar plano do escritório.", details: error.message },
+      { error: "Erro ao atualizar plano do escritório.", details: errMessage },
       { status: 500 }
     );
   }

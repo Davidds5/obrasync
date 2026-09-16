@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * 📊 Retorna métricas consolidadas de toda a plataforma (uso exclusivo do Super Admin).
  * Utiliza prismaAdmin (cliente base SEM filtro de tenant).
  */
-export async function GET(req: NextRequest) {
+export async function GET() {
   const admin = await requireSuperAdmin();
   if (!admin) {
     return NextResponse.json(
@@ -107,10 +107,11 @@ export async function GET(req: NextRequest) {
         totalAccessLast30Days: accessLogs.length,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[AdminMetrics] Erro ao carregar métricas globais:", error);
     return NextResponse.json(
-      { error: "Erro ao consultar métricas globais.", details: error.message },
+      { error: "Erro ao consultar métricas globais.", details: errMessage },
       { status: 500 }
     );
   }

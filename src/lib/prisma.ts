@@ -2,9 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { getActiveTenantId } from "@/lib/tenant-context";
 
 declare global {
-  // eslint-disable-next-line no-var
   var prisma: ReturnType<typeof createPrismaClient> | undefined;
-  // eslint-disable-next-line no-var
   var prismaAdmin: PrismaClient | undefined;
 }
 
