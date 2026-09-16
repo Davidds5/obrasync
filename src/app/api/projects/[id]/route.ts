@@ -114,27 +114,29 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       });
     }
 
+    const dataToUpdate: any = {
+      ...(name && { name }),
+      ...(address !== undefined && { address }),
+      ...(clientName !== undefined && { clientName }),
+      ...(clientEmail !== undefined && { clientEmail }),
+      ...(clientPhone !== undefined && { clientPhone }),
+      ...(portalPin !== undefined && { portalPin: portalPin ? String(portalPin).trim() : null }),
+      ...(magicTokenExpiresAt !== undefined && {
+        magicTokenExpiresAt: magicTokenExpiresAt ? new Date(magicTokenExpiresAt) : null,
+      }),
+      ...(startDateExpected !== undefined && {
+        startDateExpected: startDateExpected ? new Date(startDateExpected) : null,
+      }),
+      ...(endDateExpected !== undefined && {
+        endDateExpected: endDateExpected ? new Date(endDateExpected) : null,
+      }),
+      ...(status && { status }),
+      ...(coverImageUrl && { coverImageUrl }),
+    };
+
     const updated = await prisma.project.update({
       where: { id },
-      data: {
-        ...(name && { name }),
-        ...(address !== undefined && { address }),
-        ...(clientName !== undefined && { clientName }),
-        ...(clientEmail !== undefined && { clientEmail }),
-        ...(clientPhone !== undefined && { clientPhone }),
-        ...(portalPin !== undefined && { portalPin: portalPin ? String(portalPin).trim() : null }),
-        ...(magicTokenExpiresAt !== undefined && {
-          magicTokenExpiresAt: magicTokenExpiresAt ? new Date(magicTokenExpiresAt) : null,
-        }),
-        ...(startDateExpected !== undefined && {
-          startDateExpected: startDateExpected ? new Date(startDateExpected) : null,
-        }),
-        ...(endDateExpected !== undefined && {
-          endDateExpected: endDateExpected ? new Date(endDateExpected) : null,
-        }),
-        ...(status && { status }),
-        ...(coverImageUrl && { coverImageUrl }),
-      },
+      data: dataToUpdate,
       include: {
         stages: { orderBy: { order: "asc" } },
       },

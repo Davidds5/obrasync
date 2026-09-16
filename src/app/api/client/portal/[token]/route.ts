@@ -31,7 +31,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   const skip = (page - 1) * limit;
 
   // Buscar obra correspondente pelo magicToken
-  const project = await prisma.project.findUnique({
+  const project = (await prisma.project.findUnique({
     where: { magicToken: token },
     include: {
       tenant: {
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         orderBy: { createdAt: "desc" },
       },
     },
-  });
+  })) as any;
 
   if (!project) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
@@ -175,7 +175,16 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       coverImageUrl: project.coverImageUrl,
       tenant: project.tenant,
       progress,
-      stages: project.stages.map((st) => ({
+      stages: project.stages.map((st: {
+        id: string;
+        name: string;
+        order: number;
+        weight: number;
+        status: string;
+        completionPercent: number;
+        dateExpectedStart: Date | null;
+        dateExpectedEnd: Date | null;
+      }) => ({
         id: st.id,
         name: st.name,
         order: st.order,
