@@ -68,6 +68,8 @@ model Project {
   status            String         @default("IN_PROGRESS") // PLANNING, IN_PROGRESS, COMPLETED, PAUSED
   coverImageUrl     String?
   magicToken        String         @unique @default(uuid())
+  portalPin         String?
+  magicTokenExpiresAt DateTime?
   deletedAt         DateTime?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt

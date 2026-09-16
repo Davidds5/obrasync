@@ -86,6 +86,8 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       endDateExpected,
       status,
       coverImageUrl,
+      portalPin,
+      magicTokenExpiresAt,
     } = body;
 
     const existing = await prisma.project.findFirst({
@@ -120,6 +122,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         ...(clientName !== undefined && { clientName }),
         ...(clientEmail !== undefined && { clientEmail }),
         ...(clientPhone !== undefined && { clientPhone }),
+        ...(portalPin !== undefined && { portalPin: portalPin ? String(portalPin).trim() : null }),
+        ...(magicTokenExpiresAt !== undefined && {
+          magicTokenExpiresAt: magicTokenExpiresAt ? new Date(magicTokenExpiresAt) : null,
+        }),
         ...(startDateExpected !== undefined && {
           startDateExpected: startDateExpected ? new Date(startDateExpected) : null,
         }),

@@ -57,6 +57,30 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
   }
 
+  // 🛡️ Validação de Expiração Temporal do Magic Link
+  if (project.magicTokenExpiresAt && new Date(project.magicTokenExpiresAt) < new Date()) {
+    return NextResponse.json(
+      { error: "Este link de acompanhamento expirou. Solicite um novo link atualizado à arquiteta." },
+      { status: 403 }
+    );
+  }
+
+  // 🛡️ Validação de PIN de Proteção do Portal (se configurado pela arquiteta)
+  if (project.portalPin) {
+    const providedPin = req.headers.get("x-portal-pin") || searchParams.get("pin");
+    if (!providedPin || providedPin.trim() !== project.portalPin.trim()) {
+      return NextResponse.json(
+        {
+          error: "PIN de acesso incorreto ou não fornecido.",
+          requiresPin: true,
+          projectName: project.name,
+          tenantName: project.tenant?.name,
+        },
+        { status: 401 }
+      );
+    }
+  }
+
   // 🛡️ Validação de Status do Tenant no Portal do Cliente
   if (project.tenant) {
     if (project.tenant.status === "BLOCKED") {
