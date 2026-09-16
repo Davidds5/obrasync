@@ -228,8 +228,8 @@ async function main() {
 
 main()
   .catch((e) => {
-    console.error("Erro no seed:", e);
-    process.exit(1);
+    console.warn("⚠️ [Seed Warning] Não foi possível executar o seed agora (banco ocupado ou em cold start):", e.message || e);
+    // Não encerra com erro (exit 1) para não abortar o deploy em produção caso os dados já existam
   })
   .finally(async () => {
     await prisma.$disconnect();

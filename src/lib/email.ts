@@ -5,7 +5,13 @@ const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const FROM_EMAIL = process.env.EMAIL_FROM || "Diário de Obra <onboarding@resend.dev>";
 const SUPPORT_CONTACT = process.env.SUPPORT_CONTACT || "suporte@diariodeobra.com";
 
-export type TenantEmailEvent = "TRIAL_EXTENDED" | "UPGRADED_TO_PRO" | "BLOCKED";
+export type TenantEmailEvent =
+  | "TRIAL_EXTENDED"
+  | "UPGRADED_TO_PRO"
+  | "BLOCKED"
+  | "TRIAL_EXPIRING_SOON"
+  | "TRIAL_EXPIRING_TOMORROW"
+  | "TRIAL_EXPIRED";
 
 export interface TenantEmailParams {
   tenantName: string;
@@ -37,6 +43,8 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
   const formattedDate = extraData?.newTrialEndsAt
     ? new Date(extraData.newTrialEndsAt).toLocaleDateString("pt-BR")
     : "Data estendida";
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync.onrender.com";
 
   switch (event) {
     case "TRIAL_EXTENDED":
@@ -74,12 +82,84 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
           <div style="background-color: #d1fae5; border: 1px solid #a7f3d0; padding: 14px 18px; border-radius: 12px; margin: 20px 0; color: #065f46; font-weight: 600;">
             ✨ Assinatura Ativa: Acesso ilimitado a todas as obras, fotos em alta resolução e portal do cliente sem interrupções.
           </div>
-          <p style="font-size: 14px; line-height: 1.6; color: #57534e;">
-            Obrigado pela confiança! Qualquer dúvida ou solicitação, nossa equipe está à disposição.
-          </p>
           <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
           <p style="font-size: 12px; color: #a8a29e; text-align: center;">
             Diário de Obra • Plataforma de Gestão de Obras para Arquitetura
+          </p>
+        </div>
+      `;
+      break;
+
+    case "TRIAL_EXPIRING_SOON":
+      subject = `⏳ Faltam 5 dias para o término do seu teste no Diário de Obra`;
+      html = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
+          <h2 style="color: #92400e; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Lembrete de Teste</h2>
+          <p style="font-size: 15px; line-height: 1.6;">${nameGreeting}</p>
+          <p style="font-size: 15px; line-height: 1.6;">
+            O período gratuito de avaliação do escritório <strong>${tenantName}</strong> se encerra em <strong>5 dias</strong> (${formattedDate}).
+          </p>
+          <div style="background-color: #fef3c7; border: 1px solid #fde68a; padding: 14px 18px; border-radius: 12px; margin: 20px 0; color: #92400e;">
+            Não deixe os links de acompanhamento dos seus clientes pararem! Assine o Plano PRO e continue com obras ilimitadas.
+          </div>
+          <div style="text-align: center; margin: 24px 0;">
+            <a href="${appUrl}/dashboard" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              Ativar Plano PRO Agora
+            </a>
+          </div>
+          <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
+          <p style="font-size: 12px; color: #a8a29e; text-align: center;">
+            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
+          </p>
+        </div>
+      `;
+      break;
+
+    case "TRIAL_EXPIRING_TOMORROW":
+      subject = `🚨 Último dia de teste: seu acesso expira amanhã!`;
+      html = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
+          <h2 style="color: #b91c1c; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Aviso Urgente</h2>
+          <p style="font-size: 15px; line-height: 1.6;">${nameGreeting}</p>
+          <p style="font-size: 15px; line-height: 1.6;">
+            Amanhã é o último dia do período de avaliação do escritório <strong>${tenantName}</strong>.
+          </p>
+          <div style="background-color: #fee2e2; border: 1px solid #fecaca; padding: 14px 18px; border-radius: 12px; margin: 20px 0; color: #991b1b; font-weight: 600;">
+            ⚠️ Após o encerramento, o acesso ao painel e a visualização das obras pelos seus clientes serão pausados.
+          </div>
+          <div style="text-align: center; margin: 24px 0;">
+            <a href="${appUrl}/dashboard" style="background-color: #059669; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              Garantir Plano PRO (R$ 97/mês)
+            </a>
+          </div>
+          <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
+          <p style="font-size: 12px; color: #a8a29e; text-align: center;">
+            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
+          </p>
+        </div>
+      `;
+      break;
+
+    case "TRIAL_EXPIRED":
+      subject = `🔒 Período de testes encerrado — Reative seu acesso`;
+      html = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
+          <h2 style="color: #475569; font-size: 20px; margin-bottom: 12px;">Diário de Obra</h2>
+          <p style="font-size: 15px; line-height: 1.6;">${nameGreeting}</p>
+          <p style="font-size: 15px; line-height: 1.6;">
+            O período de 30 dias de avaliação gratuita do seu escritório <strong>${tenantName}</strong> foi concluído.
+          </p>
+          <p style="font-size: 14px; line-height: 1.6; color: #475569;">
+            Todas as suas obras, fotos, etapas e documentos continuam salvos com total segurança no banco de dados. Para reativar o acesso de sua equipe e de seus clientes, basta assinar o Plano PRO.
+          </p>
+          <div style="text-align: center; margin: 24px 0;">
+            <a href="${appUrl}/dashboard" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              Reativar Acesso PRO
+            </a>
+          </div>
+          <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
+          <p style="font-size: 12px; color: #a8a29e; text-align: center;">
+            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
           </p>
         </div>
       `;
