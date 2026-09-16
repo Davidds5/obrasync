@@ -23,9 +23,10 @@ export async function POST(req: NextRequest) {
       // Em modo sem segredo configurado (para testes locais/dev)
       event = JSON.parse(rawBody) as Stripe.Event;
     }
-  } catch (err: any) {
-    console.error("[Stripe Webhook Signature Error]:", err.message);
-    return NextResponse.json({ error: `Webhook Error: ${err.message}` }, { status: 400 });
+  } catch (err: unknown) {
+    const errMessage = err instanceof Error ? err.message : "Erro desconhecido";
+    console.error("[Stripe Webhook Signature Error]:", errMessage);
+    return NextResponse.json({ error: `Webhook Error: ${errMessage}` }, { status: 400 });
   }
 
   try {
@@ -70,7 +71,8 @@ export async function POST(req: NextRequest) {
       // 2. Renovação recorrente confirmada
       case "invoice.payment_succeeded": {
         const invoice = event.data.object as Stripe.Invoice;
-        const subscriptionId = (invoice as any).subscription as string;
+        const invoiceData = invoice as unknown as { subscription?: string };
+        const subscriptionId = typeof invoiceData.subscription === "string" ? invoiceData.subscription : null;
 
         if (subscriptionId) {
           await prismaAdmin.tenant.updateMany({
@@ -103,10 +105,11 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ received: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[Stripe Webhook Handler Error]:", error);
     return NextResponse.json(
-      { error: "Erro ao processar evento de faturamento.", details: error.message },
+      { error: "Erro ao processar evento de faturamento.", details: errMessage },
       { status: 500 }
     );
   }

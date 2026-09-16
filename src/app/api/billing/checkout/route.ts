@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import prisma, { prismaAdmin } from "@/lib/prisma";
+import { prismaAdmin } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -81,10 +81,11 @@ export async function POST(req: NextRequest) {
       url: session.url,
       sessionId: session.id,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[Stripe Checkout Error]:", error);
     return NextResponse.json(
-      { error: "Erro ao gerar checkout de assinatura.", details: error.message },
+      { error: "Erro ao gerar checkout de assinatura.", details: errMessage },
       { status: 500 }
     );
   }

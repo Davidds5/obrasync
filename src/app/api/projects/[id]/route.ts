@@ -150,8 +150,9 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         progress,
       },
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: "Erro ao atualizar obra.", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json({ error: "Erro ao atualizar obra.", details: errMessage }, { status: 500 });
   }
 }
 
@@ -182,8 +183,9 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       success: true,
       message: "Obra removida com sucesso (arquivada com segurança).",
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: "Erro ao remover obra.", details: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json({ error: "Erro ao remover obra.", details: errMessage }, { status: 500 });
   }
 }
 
