@@ -6,15 +6,9 @@ import { useParams, useSearchParams } from "next/navigation";
 import {
   Compass,
   CheckCircle2,
-  Clock,
-  Circle,
   FileText,
   Sparkles,
-  ChevronRight,
-  ArrowUpRight,
   ShieldCheck,
-  Calendar,
-  Lock,
   ArrowLeft,
   Maximize2,
   Minimize2,
@@ -36,13 +30,6 @@ export default function ClientPortalPage() {
   const [selectedPhotoModal, setSelectedPhotoModal] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    fetchClientPortal();
-    if (isPreviewMode) {
-      checkIfArchitectIsLogged();
-    }
-  }, [token, isPreviewMode]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -77,12 +64,20 @@ export default function ClientPortalPage() {
       const data = await res.json();
       setPortalData(data);
       setCurrentPage(1);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Portal não encontrado ou link expirado.";
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchClientPortal();
+    if (isPreviewMode) {
+      checkIfArchitectIsLogged();
+    }
+  }, [token, isPreviewMode]);
 
   const loadMoreUpdates = async () => {
     if (loadingMore) return;

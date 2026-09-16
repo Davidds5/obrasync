@@ -7,16 +7,11 @@ import {
   Compass,
   Plus,
   Building2,
-  Calendar,
   Layers,
   ArrowUpRight,
   LogOut,
-  Sparkles,
   AlertTriangle,
-  FileText,
-  Clock,
   HardHat,
-  CheckCircle2,
   TrendingUp,
   MessageCircle,
 } from "lucide-react";
@@ -38,10 +33,6 @@ export default function DashboardPage() {
   const [newEndDate, setNewEndDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-
-  useEffect(() => {
-    fetchSessionAndProjects();
-  }, []);
 
   const fetchSessionAndProjects = async () => {
     try {
@@ -66,6 +57,10 @@ export default function DashboardPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchSessionAndProjects();
+  }, []);
 
   const handleLogout = async () => {
     await fetch("/api/auth/me", { method: "DELETE" });

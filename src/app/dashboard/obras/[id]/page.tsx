@@ -4,14 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  Compass,
   ArrowLeft,
-  Calendar,
   Share2,
   Paperclip,
   CheckCircle2,
   Clock,
-  Circle,
   Plus,
   Send,
   Lock,
@@ -22,8 +19,6 @@ import {
   Edit,
   X,
   Image as ImageIcon,
-  Check,
-  ChevronRight,
   MessageCircle,
   RefreshCw,
 } from "lucide-react";
@@ -82,10 +77,6 @@ export default function ProjectManagementPage() {
   const [stageToDelete, setStageToDelete] = useState<{ id: string; name: string } | null>(null);
   const [deletingStage, setDeletingStage] = useState(false);
 
-  useEffect(() => {
-    fetchProject();
-  }, [projectId]);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
@@ -111,6 +102,10 @@ export default function ProjectManagementPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchProject();
+  }, [projectId]);
 
   const handleUpdateStageStatus = async (stageId: string, newStatus: string) => {
     try {

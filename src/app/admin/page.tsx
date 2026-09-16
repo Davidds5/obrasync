@@ -50,10 +50,6 @@ export default function AdminDashboardPage() {
     confirmButtonColor: "amber",
   });
 
-  useEffect(() => {
-    loadDashboardData();
-  }, [statusFilter]);
-
   async function loadDashboardData() {
     setLoading(true);
     try {
@@ -79,12 +75,16 @@ export default function AdminDashboardPage() {
           setBannerType(d.banner.type);
         }
       }
-    } catch (err) {
-      console.error("Erro ao carregar dados do admin:", err);
+    } catch {
+      setFeedback({ type: "error", msg: "Erro ao conectar com a API Administrativa." });
     } finally {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [statusFilter]);
 
   // Abre Modal de Confirmação
   function openConfirmModal(
