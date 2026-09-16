@@ -148,3 +148,36 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Erro ao atualizar obra.", details: error.message }, { status: 500 });
   }
 }
+
+// DELETE /api/projects/[id] - Exclusão lógica (Soft Delete) da obra preservando histórico legal
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const { id } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const existing = await prisma.project.findFirst({
+    where: { id, tenantId: context.tenant.id },
+    select: { id: true },
+  });
+
+  if (!existing) {
+    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+  }
+
+  try {
+    await prisma.project.update({
+      where: { id: existing.id },
+      data: { deletedAt: new Date() },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Obra removida com sucesso (arquivada com segurança).",
+    });
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erro ao remover obra.", details: error.message }, { status: 500 });
+  }
+}
+

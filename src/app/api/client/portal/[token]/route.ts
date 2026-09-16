@@ -11,7 +11,7 @@ interface RouteParams {
 // GET /api/client/portal/[token] - Acesso sem atrito do cliente final via Magic Link / Token
 export async function GET(req: NextRequest, { params }: RouteParams) {
   // Limite de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
-  const rate = checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Limite de requisições excedido. Por favor, aguarde alguns instantes." },
@@ -133,11 +133,16 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     };
   });
 
-  return NextResponse.json({
+  // Sanitização de Dados Pessoais (LGPD): Exibir apenas o primeiro nome do cliente no portal público
+  const sanitizedClientName = project.clientName
+    ? project.clientName.trim().split(" ")[0]
+    : null;
+
+  const response = NextResponse.json({
     project: {
       name: project.name,
       address: project.address,
-      clientName: project.clientName,
+      clientName: sanitizedClientName,
       startDateExpected: project.startDateExpected,
       endDateExpected: project.endDateExpected,
       startDateReal: project.startDateReal,
@@ -171,4 +176,11 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       },
     },
   });
+
+  // 🛡️ Previne cache intermediário e garante privacidade dos dados do cliente
+  response.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
+  response.headers.set("Pragma", "no-cache");
+  response.headers.set("Expires", "0");
+
+  return response;
 }

@@ -7,7 +7,7 @@ import { logPlatformAccess } from "@/lib/logger";
 
 export async function POST(req: NextRequest) {
   // Limite estrito de 15 tentativas por minuto para login/cadastro (previne força bruta)
-  const rate = checkRateLimit(req, { limit: 15, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 15, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas tentativas em pouco tempo. Por favor, aguarde 1 minuto antes de tentar novamente." },

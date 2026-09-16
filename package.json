@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@prisma/client": "5.22.0",
+    "@upstash/ratelimit": "^2.1.0",
+    "@upstash/redis": "^1.38.4",
     "autoprefixer": "^10.5.4",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.1",

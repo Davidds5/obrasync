@@ -11,7 +11,7 @@ interface RouteParams {
 // POST /api/projects/[id]/stages - Adiciona uma nova etapa customizada na obra
 export async function POST(req: NextRequest, { params }: RouteParams) {
   // 🛡️ Limite de 30 operações de etapas por minuto por IP
-  const rate = checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas requisições em pouco tempo. Por favor, aguarde 1 minuto." },
@@ -158,7 +158,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 }
 
-// DELETE /api/projects/[id]/stages - Remove uma etapa específica da obra
+// DELETE /api/projects/[id]/stages - Remove uma etapa específica da obra com isolamento estrito
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const { id: projectId } = await params;
   const context = await getTenantContext();
@@ -175,6 +175,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
 
   const project = await prisma.project.findFirst({
     where: { id: projectId, tenantId: context.tenant.id },
+    select: { id: true },
   });
 
   if (!project) {
@@ -182,9 +183,19 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    await prisma.stage.delete({
-      where: { id: stageId },
+    const result = await prisma.stage.deleteMany({
+      where: {
+        id: stageId,
+        projectId: project.id,
+      },
     });
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        { error: "Etapa não encontrada ou não pertence a esta obra." },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({ success: true, message: "Etapa removida com sucesso." });
   } catch (error: any) {

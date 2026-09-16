@@ -45,7 +45,7 @@ function detectMagicBytes(buffer: Buffer): AllowedFileType | null {
 
 export async function POST(req: NextRequest) {
   // 🛡️ Limite de 20 uploads por minuto por IP para prevenir abuso de storage e largura de banda
-  const rate = checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas tentativas de upload em pouco tempo. Por favor, aguarde 1 minuto." },

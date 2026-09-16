@@ -24,23 +24,29 @@ function createPrismaClient() {
       project: {
         async findMany({ args, query }) {
           const tenantId = getActiveTenantId();
-          if (tenantId) {
-            args.where = { ...args.where, tenantId };
-          }
+          args.where = {
+            deletedAt: null,
+            ...args.where,
+            ...(tenantId && { tenantId }),
+          };
           return query(args);
         },
         async findFirst({ args, query }) {
           const tenantId = getActiveTenantId();
-          if (tenantId) {
-            args.where = { ...args.where, tenantId };
-          }
+          args.where = {
+            deletedAt: null,
+            ...args.where,
+            ...(tenantId && { tenantId }),
+          };
           return query(args);
         },
         async count({ args, query }) {
           const tenantId = getActiveTenantId();
-          if (tenantId) {
-            args.where = { ...args.where, tenantId };
-          }
+          args.where = {
+            deletedAt: null,
+            ...args.where,
+            ...(tenantId && { tenantId }),
+          };
           return query(args);
         },
       },

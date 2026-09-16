@@ -29,7 +29,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 // POST /api/projects/[id]/documents - Adiciona novo documento/anexo
 export async function POST(req: NextRequest, { params }: RouteParams) {
   // 🛡️ Limite de 25 uploads/anexos de documentos por minuto por IP
-  const rate = checkRateLimit(req, { limit: 25, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 25, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Limite de envio de documentos excedido. Por favor, aguarde 1 minuto." },

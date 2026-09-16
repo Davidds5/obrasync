@@ -65,6 +65,7 @@ model Project {
   status            String         @default("IN_PROGRESS") // PLANNING, IN_PROGRESS, COMPLETED, PAUSED
   coverImageUrl     String?
   magicToken        String         @unique @default(uuid())
+  deletedAt         DateTime?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
@@ -75,6 +76,7 @@ model Project {
   invites           Invite[]
 
   @@index([tenantId])
+  @@index([tenantId, deletedAt])
   @@map("projects")
 }
 

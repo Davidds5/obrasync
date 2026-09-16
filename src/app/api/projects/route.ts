@@ -42,7 +42,7 @@ export async function GET() {
 // POST /api/projects - Cria uma nova obra com etapas padrão ou customizadas
 export async function POST(req: NextRequest) {
   // 🛡️ Limite de 20 criações de obras por minuto por IP
-  const rate = checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
+  const rate = await checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas tentativas de criação de obras. Aguarde 1 minuto antes de tentar novamente." },
