@@ -204,10 +204,23 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     },
   });
 
-  // 🛡️ Previne cache intermediário e garante privacidade dos dados do cliente
-  response.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
-  response.headers.set("Pragma", "no-cache");
-  response.headers.set("Expires", "0");
+  // ⚡ Cache de Borda Inteligente (Edge / CDN Caching com SWR):
+  // Se o portal possuir PIN, mantém private. Caso contrário, ativa cache CDN de 30s + 120s SWR
+  if (project.portalPin) {
+    response.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
+  } else {
+    response.headers.set(
+      "Cache-Control",
+      "public, s-maxage=30, stale-while-revalidate=120, max-age=10"
+    );
+    response.headers.set(
+      "CDN-Cache-Control",
+      "public, s-maxage=30, stale-while-revalidate=120"
+    );
+    response.headers.set("Vary", "Accept-Encoding, x-portal-pin");
+  }
 
   return response;
 }
