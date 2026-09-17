@@ -6,7 +6,7 @@ declare global {
   var prismaAdmin: PrismaClient | undefined;
 }
 
-// 🛡️ Cliente Base: SEM filtro automático de tenant. Uso EXCLUSIVO do Super Admin.
+// 🛡️ Cliente Base: SEM filtro automático de tenant. Uso EXCLUSIVO do Super Admin ou rotas de sistema internas.
 export const prismaAdmin =
   global.prismaAdmin ||
   new PrismaClient({
@@ -47,6 +47,133 @@ function createPrismaClient() {
           };
           return query(args);
         },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          args.where = {
+            ...args.where,
+            ...(tenantId && { tenantId }),
+          };
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          args.where = {
+            ...args.where,
+            ...(tenantId && { tenantId }),
+          };
+          return query(args);
+        },
+      },
+      stage: {
+        async findMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async findFirst({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async count({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
+      },
+      projectUpdate: {
+        async findMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async findFirst({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async count({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
+      },
+      document: {
+        async findMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async findFirst({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async count({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId, deletedAt: null } };
+          }
+          return query(args);
+        },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, project: { ...(args.where?.project as object), tenantId } };
+          }
+          return query(args);
+        },
       },
       user: {
         async findMany({ args, query }) {
@@ -70,6 +197,20 @@ function createPrismaClient() {
           }
           return query(args);
         },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
       },
       invite: {
         async findMany({ args, query }) {
@@ -80,6 +221,50 @@ function createPrismaClient() {
           return query(args);
         },
         async findFirst({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async count({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async updateMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async deleteMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+      },
+      accessLog: {
+        async findMany({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async findFirst({ args, query }) {
+          const tenantId = getActiveTenantId();
+          if (tenantId) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+        async count({ args, query }) {
           const tenantId = getActiveTenantId();
           if (tenantId) {
             args.where = { ...args.where, tenantId };
@@ -98,3 +283,4 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export default prisma;
+
