@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getTenantContext } from "@/lib/auth";
 import cloudinary from "@/lib/cloudinary";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { handleApiError } from "@/lib/api-response";
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_PDF_SIZE = 25 * 1024 * 1024; // 25MB
@@ -123,12 +124,7 @@ export async function POST(req: NextRequest) {
       detectedType,
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("Erro no upload Cloudinary:", error);
-    return NextResponse.json(
-      { error: "Erro ao enviar arquivo para o storage em nuvem.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao enviar arquivo para o storage em nuvem.");
   }
 }
 

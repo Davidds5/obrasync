@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress, getDefaultStages } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { handleApiError } from "@/lib/api-response";
 
 interface StageInput {
   name: string;
@@ -179,11 +180,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("Erro ao criar obra:", error);
-    return NextResponse.json(
-      { error: "Erro ao processar criação da obra.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao processar criação da obra.");
   }
 }

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { handleApiError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -128,11 +129,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json(
-      { error: "Erro ao cadastrar atualização.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao cadastrar atualização.");
   }
 }
 
@@ -199,11 +196,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json(
-      { error: "Erro ao editar relato.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao editar relato.");
   }
 }
 
@@ -244,10 +237,6 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       message: "Relato excluído com sucesso!",
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json(
-      { error: "Erro ao excluir relato.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao excluir relato.");
   }
 }

@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { STAGE_STATUS } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { handleApiError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -59,8 +60,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ success: true, stage });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json({ error: "Erro ao criar etapa.", details: errMessage }, { status: 500 });
+    return handleApiError(error, "Erro ao criar etapa.");
   }
 }
 
@@ -155,8 +155,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       statusChanged,
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json({ error: "Erro ao atualizar etapa.", details: errMessage }, { status: 500 });
+    return handleApiError(error, "Erro ao atualizar etapa.");
   }
 }
 
@@ -201,7 +200,6 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ success: true, message: "Etapa removida com sucesso." });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json({ error: "Erro ao excluir etapa.", details: errMessage }, { status: 500 });
+    return handleApiError(error, "Erro ao excluir etapa.");
   }
 }

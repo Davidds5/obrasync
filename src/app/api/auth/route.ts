@@ -4,6 +4,7 @@ import { comparePassword, hashPassword, setSessionCookie, signToken } from "@/li
 import { USER_ROLES } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
+import { handleApiError } from "@/lib/api-response";
 
 export async function POST(req: NextRequest) {
   // Limite estrito de 15 tentativas por minuto para login/cadastro (previne força bruta)
@@ -215,11 +216,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Ação não suportada." }, { status: 400 });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("Erro na autenticação:", error);
-    return NextResponse.json(
-      { error: "Erro interno no servidor de autenticação.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro interno no servidor de autenticação.");
   }
 }

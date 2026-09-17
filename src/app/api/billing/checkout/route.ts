@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prismaAdmin } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { handleApiError } from "@/lib/api-response";
 
 // POST /api/billing/checkout - Cria sessão de checkout no Stripe para assinatura do Plano PRO
 export async function POST(req: NextRequest) {
@@ -82,11 +83,6 @@ export async function POST(req: NextRequest) {
       sessionId: session.id,
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[Stripe Checkout Error]:", error);
-    return NextResponse.json(
-      { error: "Erro ao gerar checkout de assinatura.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao gerar checkout de assinatura.");
   }
 }

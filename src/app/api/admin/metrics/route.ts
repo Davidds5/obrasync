@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
+import { handleApiError } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 
@@ -108,11 +109,6 @@ export async function GET() {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[AdminMetrics] Erro ao carregar métricas globais:", error);
-    return NextResponse.json(
-      { error: "Erro ao consultar métricas globais.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao consultar métricas globais.");
   }
 }

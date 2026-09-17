@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { sendTenantStatusEmail } from "@/lib/email";
+import { handleApiError } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 
@@ -126,11 +127,6 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[CronTrialCheck] Erro ao processar régua de trials:", error);
-    return NextResponse.json(
-      { error: "Erro ao executar rotina de expiração e régua de trials.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao executar rotina de expiração e régua de trials.");
   }
 }

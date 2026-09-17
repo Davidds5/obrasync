@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
+import { handleApiError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -154,8 +155,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json({ error: "Erro ao atualizar obra.", details: errMessage }, { status: 500 });
+    return handleApiError(error, "Erro ao atualizar obra.");
   }
 }
 
@@ -187,8 +187,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       message: "Obra removida com sucesso (arquivada com segurança).",
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json({ error: "Erro ao remover obra.", details: errMessage }, { status: 500 });
+    return handleApiError(error, "Erro ao remover obra.");
   }
 }
 
