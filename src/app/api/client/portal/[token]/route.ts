@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { calculateWeightedProgress } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
+import { sanitizeClientName, sanitizePublicAddress } from "@/lib/privacy";
 
 interface RouteParams {
   params: Promise<{ token: string }>;
@@ -157,15 +158,15 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     };
   });
 
-  // Sanitização de Dados Pessoais (LGPD): Exibir apenas o primeiro nome do cliente no portal público
-  const sanitizedClientName = project.clientName
-    ? project.clientName.trim().split(" ")[0]
-    : null;
+  // Sanitização de Dados Pessoais (LGPD Art. 6 e 18):
+  // Oculta endereço exato/número residencial e limita ao primeiro nome em links públicos
+  const sanitizedClientName = sanitizeClientName(project.clientName);
+  const sanitizedAddress = sanitizePublicAddress(project.address);
 
   const response = NextResponse.json({
     project: {
       name: project.name,
-      address: project.address,
+      address: sanitizedAddress,
       clientName: sanitizedClientName,
       startDateExpected: project.startDateExpected,
       endDateExpected: project.endDateExpected,
