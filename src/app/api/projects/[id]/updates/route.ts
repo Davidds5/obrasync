@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/lib/api-response";
+import { parseImagesJson } from "@/lib/json-parser";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -44,15 +45,10 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     }),
   ]);
 
-  const parsedUpdates = updates.map((up) => {
-    let images: string[] = [];
-    try {
-      images = JSON.parse(up.imagesJson);
-    } catch {
-      images = [];
-    }
-    return { ...up, images };
-  });
+  const parsedUpdates = updates.map((up) => ({
+    ...up,
+    images: parseImagesJson(up.imagesJson),
+  }));
 
   return NextResponse.json({
     updates: parsedUpdates,
@@ -180,19 +176,12 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
 
-    let parsedImages: string[] = [];
-    try {
-      parsedImages = JSON.parse(updated.imagesJson);
-    } catch {
-      parsedImages = [];
-    }
-
     return NextResponse.json({
       success: true,
       message: "Relato atualizado com sucesso!",
       update: {
         ...updated,
-        images: parsedImages,
+        images: parseImagesJson(updated.imagesJson),
       },
     });
   } catch (error: unknown) {

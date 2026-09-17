@@ -4,6 +4,7 @@ import { calculateWeightedProgress } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
 import { sanitizeClientName, sanitizePublicAddress } from "@/lib/privacy";
+import { parseImagesJson } from "@/lib/json-parser";
 
 interface RouteParams {
   params: Promise<{ token: string }>;
@@ -139,24 +140,16 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   // Calcular progresso ponderado
   const progress = calculateWeightedProgress(project.stages);
 
-  // Formatar atualizações com JSON parse das imagens
-  const updatesFormatted = updates.map((up) => {
-    let images: string[] = [];
-    try {
-      images = JSON.parse(up.imagesJson);
-    } catch {
-      images = [];
-    }
-    return {
-      id: up.id,
-      title: up.title,
-      description: up.description,
-      images,
-      createdAt: up.createdAt,
-      stage: up.stage?.name || null,
-      isSystemEvent: up.isSystemEvent,
-    };
-  });
+  // Formatar atualizações com JSON parse seguro e rápido das imagens
+  const updatesFormatted = updates.map((up) => ({
+    id: up.id,
+    title: up.title,
+    description: up.description,
+    images: parseImagesJson(up.imagesJson),
+    createdAt: up.createdAt,
+    stage: up.stage?.name || null,
+    isSystemEvent: up.isSystemEvent,
+  }));
 
   // Sanitização de Dados Pessoais (LGPD Art. 6 e 18):
   // Oculta endereço exato/número residencial e limita ao primeiro nome em links públicos

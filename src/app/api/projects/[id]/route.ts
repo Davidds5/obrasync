@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
 import { handleApiError } from "@/lib/api-response";
+import { parseImagesJson } from "@/lib/json-parser";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -49,15 +50,10 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 
   const progress = calculateWeightedProgress(project.stages);
 
-  const formattedUpdates = project.updates.map((up) => {
-    let images: string[] = [];
-    try {
-      images = JSON.parse(up.imagesJson);
-    } catch {
-      images = [];
-    }
-    return { ...up, images };
-  });
+  const formattedUpdates = project.updates.map((up) => ({
+    ...up,
+    images: parseImagesJson(up.imagesJson),
+  }));
 
   return NextResponse.json({
     project: {
