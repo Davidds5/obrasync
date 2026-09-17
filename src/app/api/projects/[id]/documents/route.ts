@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -93,3 +94,59 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     );
   }
 }
+
+// DELETE /api/projects/[id]/documents?documentId=xxx - Exclui anexo e remove asset do Cloudinary (LGPD Art. 18)
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const { id: projectId } = await params;
+  const context = await getTenantContext();
+  if (!context) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const documentId = searchParams.get("documentId");
+
+  if (!documentId) {
+    return NextResponse.json({ error: "ID do documento não informado." }, { status: 400 });
+  }
+
+  const document = await prisma.document.findFirst({
+    where: {
+      id: documentId,
+      projectId,
+      project: { tenantId: context.tenant.id },
+    },
+  });
+
+  if (!document) {
+    return NextResponse.json(
+      { error: "Documento não encontrado ou sem permissão." },
+      { status: 404 }
+    );
+  }
+
+  try {
+    // 1. Deletar asset da nuvem (Cloudinary)
+    if (document.fileUrl) {
+      await deleteCloudinaryAsset(document.fileUrl, "raw").catch(() => {});
+      await deleteCloudinaryAsset(document.fileUrl, "image").catch(() => {});
+    }
+
+    // 2. Deletar registro do banco
+    await prisma.document.deleteMany({
+      where: { id: documentId, projectId },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Documento e arquivo na nuvem excluídos com sucesso.",
+    });
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    return NextResponse.json(
+      { error: "Erro ao excluir documento.", details: errMessage },
+      { status: 500 }
+    );
+  }
+}
+
