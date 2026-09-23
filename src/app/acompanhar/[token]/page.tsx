@@ -141,16 +141,16 @@ export default function ClientPortalPage() {
   const progress = project.progress || { percentage: 0, completedCount: 0, totalCount: 0 };
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased pb-20 selection:bg-amber-800 selection:text-white">
+    <div className="min-h-screen text-[#1F140E] antialiased pb-20 selection:bg-[#C85A17] selection:text-white">
       {/* Barra de Retorno Exclusiva da Arquiteta (Apenas em modo Preview do Painel) */}
       {isPreviewMode && isArchitectLogged && (
-        <div className="bg-stone-900 text-stone-200 px-6 py-2 text-xs flex items-center justify-between border-b border-stone-800 animate-in fade-in duration-200">
+        <div className="bg-[#1F140E] text-[#FAF6F0] px-6 py-2 text-xs flex items-center justify-between border-b border-[rgba(255,255,255,0.1)] animate-in fade-in duration-200">
           <span className="font-medium flex items-center gap-1.5 text-stone-300">
             👁️ Modo Pré-visualização: você está conferindo como o seu cliente enxerga este portal.
           </span>
           <Link
             href="/dashboard"
-            className="flex items-center gap-1 font-bold text-amber-400 hover:text-amber-300 transition"
+            className="flex items-center gap-1 font-bold text-[#C85A17] hover:text-[#FAF6F0] transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar ao Painel</span>
@@ -159,28 +159,28 @@ export default function ClientPortalPage() {
       )}
 
       {/* Header do Portal do Cliente */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-lg shadow-sm">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+      <header className="sticky top-0 z-40 border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE]/95 backdrop-blur-md shadow-sm">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-900 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C85A17] text-white shadow-sm">
               <Compass className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-heading text-sm font-bold tracking-tight text-stone-900">
+              <span className="font-serif-editorial text-sm sm:text-base font-bold tracking-tight text-[#1F140E]">
                 {tenant.name}
               </span>
-              <span className="block text-[10px] text-stone-500">Portal do Cliente</span>
+              <span className="block text-[10px] text-[#856E64]">Portal do Cliente</span>
             </div>
           </div>
-              <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               onClick={toggleFullscreen}
               title={isFullscreen ? "Sair da Apresentação" : "Modo Apresentação (Tela Cheia)"}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 shadow-sm"
+              className="btn-secondary-tactile flex h-8 w-8 items-center justify-center rounded-xl"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-300">
+            <span className="rounded-full bg-[#EDE4D8] px-3 py-1 text-xs font-bold text-[#C85A17] border border-[rgba(200,90,23,0.25)]">
               {progress.percentage}% Concluído
             </span>
           </div>
@@ -188,24 +188,24 @@ export default function ClientPortalPage() {
       </header>
 
       {/* Main Container */}
-      <main className="mx-auto max-w-4xl px-6 pt-6">
+      <main className="mx-auto max-w-4xl px-4 sm:px-6 pt-6">
         {/* Card de Capa da Obra */}
-        <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
-          <div className="relative h-48 sm:h-64 w-full bg-stone-100">
+        <div className="card-surface relative overflow-hidden rounded-3xl shadow-sm">
+          <div className="relative h-48 sm:h-64 w-full bg-[#EDE4D8]">
             <img
-              src={project.coverImageUrl}
+              src={project.coverImageUrl || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"}
               alt={project.name}
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
             <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 backdrop-blur-md px-3 py-0.5 text-[11px] font-bold text-amber-200 border border-amber-400/30">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#C85A17]/80 backdrop-blur-md px-3 py-0.5 text-[11px] font-bold text-white border border-white/20">
                   <Sparkles className="h-3 w-3" />
                   {tenant.name}
                 </span>
-                <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                <h2 className="font-serif-editorial text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
                   {project.name}
                 </h2>
                 <p className="text-xs text-stone-300 mt-0.5">{project.address || "São Paulo, SP"}</p>
@@ -221,27 +221,27 @@ export default function ClientPortalPage() {
           </div>
 
           <div className="p-6">
-            <div className="flex justify-between text-xs font-semibold text-stone-700 mb-2">
-              <span>Evolução da Obra</span>
-              <span className="text-amber-900 font-bold">{progress.percentage}%</span>
+            <div className="flex justify-between text-xs font-bold text-[#1F140E] mb-2">
+              <span>Evolução Geral da Obra</span>
+              <span className="text-[#C85A17] font-mono text-sm">{progress.percentage}%</span>
             </div>
-            <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+            <div className="h-3 w-full bg-[#EDE4D8] rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-700 to-amber-900 rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-[#C85A17] to-[#A25265] rounded-full transition-all duration-700"
                 style={{ width: `${progress.percentage}%` }}
               />
             </div>
           </div>
         </div>
 
-        {/* Abas Estilo Feed Mobile-Friendly */}
-        <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
+        {/* Abas Estilo Feed Mobile-Friendly com Física Tátil */}
+        <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-[#EDE4D8] p-1.5 shadow-inner">
           <button
             onClick={() => setActiveTab("feed")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "feed"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-[#1F140E] shadow-sm"
+                : "text-[#5C453B] hover:text-[#1F140E]"
             }`}
           >
             <span>📸 Diário</span>
@@ -249,10 +249,10 @@ export default function ClientPortalPage() {
           </button>
           <button
             onClick={() => setActiveTab("stages")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "stages"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-[#1F140E] shadow-sm"
+                : "text-[#5C453B] hover:text-[#1F140E]"
             }`}
           >
             <span>📋 Etapas</span>

@@ -482,35 +482,35 @@ export default function ProjectManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-stone-800 antialiased">
+    <div className="min-h-screen text-[#1F140E] antialiased selection:bg-[#C85A17] selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-amber-900 px-5 py-3 text-xs font-bold text-white shadow-xl">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#C85A17] px-5 py-3 text-xs font-bold text-[#FAF6F0] shadow-xl modal-card-slide">
           <CheckCircle2 className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <header className="border-b border-stone-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
+      <header className="border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE]/95 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-3.5">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+              className="btn-secondary-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 text-[#856E64]" />
             </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-heading text-sm sm:text-base font-bold text-stone-900 truncate max-w-[200px] sm:max-w-md">
+                <h1 className="font-serif-editorial text-sm sm:text-base font-bold text-[#1F140E] truncate max-w-[200px] sm:max-w-md">
                   {project.name}
                 </h1>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300 shrink-0">
+                <span className="rounded-full bg-[#EDE4D8] px-2 py-0.5 text-[10px] font-bold text-[#C85A17] border border-[rgba(200,90,23,0.25)] shrink-0">
                   {project.progress?.percentage || 0}% Concluído
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-stone-500 truncate">{project.address || "Sem endereço"}</p>
+              <p className="text-[11px] text-[#856E64] truncate">{project.address || "Sem endereço"}</p>
             </div>
           </div>
 
@@ -518,15 +518,15 @@ export default function ProjectManagementPage() {
             <button
               onClick={handleDownloadPdf}
               disabled={generatingPdf}
-              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-amber-900 disabled:opacity-50 shrink-0"
+              className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl disabled:opacity-50 shrink-0"
               title="Exportar Relatório Executivo em PDF com fotos e etapas"
             >
-              <FileDown className="h-3.5 w-3.5 text-amber-800" />
+              <FileDown className="h-3.5 w-3.5 text-[#C85A17]" />
               <span>{generatingPdf ? "Gerando..." : "Relatório PDF"}</span>
             </button>
             <button
               onClick={openWhatsApp}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 shrink-0"
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition shrink-0"
               title="Compartilhar no WhatsApp"
             >
               <MessageCircle className="h-3.5 w-3.5" />
@@ -534,22 +534,22 @@ export default function ProjectManagementPage() {
             </button>
             <button
               onClick={copyClientLink}
-              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-900 shrink-0"
+              className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl shrink-0"
             >
-              <Share2 className="h-3.5 w-3.5 text-amber-800" />
+              <Share2 className="h-3.5 w-3.5 text-[#856E64]" />
               <span>Copiar Link</span>
             </button>
             <button
               onClick={() => setIsRegenerateModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-amber-900 shrink-0"
+              className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl shrink-0"
               title="Regenerar link de acesso do cliente caso tenha vazado"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-stone-500" />
-              <span>Regenerar Link</span>
+              <RefreshCw className="h-3.5 w-3.5 text-[#856E64]" />
+              <span>Regenerar</span>
             </button>
             <Link
               href={`/acompanhar/${project.magicToken}?preview=true`}
-              className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 shrink-0"
+              className="btn-tactile flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl shadow-md shrink-0"
             >
               <Eye className="h-3.5 w-3.5" />
               <span>Ver como Cliente</span>
@@ -559,17 +559,17 @@ export default function ProjectManagementPage() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
         {/* Banner do Projeto com Progresso Ponderado */}
-        <div className="mb-8 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="card-surface mb-8 rounded-3xl p-6 shadow-sm">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
                 Resumo da Obra
               </span>
-              <h2 className="font-heading text-xl font-bold text-stone-900">{project.name}</h2>
-              <p className="text-xs text-stone-600">
-                Cliente: <strong className="text-stone-800">{project.clientName || "Não informado"}</strong> • Início:{" "}
+              <h2 className="font-serif-editorial text-2xl font-bold text-[#1F140E]">{project.name}</h2>
+              <p className="text-xs text-[#5C453B]">
+                Cliente: <strong className="text-[#1F140E]">{project.clientName || "Não informado"}</strong> • Início:{" "}
                 {project.startDateExpected
                   ? new Date(project.startDateExpected).toLocaleDateString("pt-BR")
                   : "A definir"}{" "}
@@ -581,58 +581,58 @@ export default function ProjectManagementPage() {
             </div>
 
             <div className="w-full md:w-80">
-              <div className="flex justify-between text-xs mb-2 font-semibold text-stone-700">
+              <div className="flex justify-between text-xs mb-2 font-bold text-[#1F140E]">
                 <span>Progresso Ponderado Real</span>
-                <span className="text-amber-900 font-bold">{project.progress?.percentage || 0}%</span>
+                <span className="text-[#C85A17] font-mono">{project.progress?.percentage || 0}%</span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-[#EDE4D8]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-700 to-amber-900 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#C85A17] to-[#A25265] transition-all duration-500"
                   style={{ width: `${project.progress?.percentage || 0}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-stone-500 text-right">
+              <p className="mt-2 text-[11px] text-[#856E64] text-right font-medium">
                 {project.progress?.completedStages || 0} de {project.progress?.totalStages || 0} fases concluídas
               </p>
             </div>
           </div>
         </div>
 
-        {/* Abas de Navegação */}
-        <div className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
+        {/* Abas de Navegação Táteis */}
+        <div className="mb-6 grid grid-cols-3 gap-1 rounded-2xl bg-[#EDE4D8] p-1.5 shadow-inner">
           <button
             onClick={() => setActiveTab("stages")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "stages"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-[#1F140E] shadow-sm"
+                : "text-[#5C453B] hover:text-[#1F140E]"
             }`}
           >
-            <Clock className="h-3.5 w-3.5 shrink-0" />
+            <Clock className="h-3.5 w-3.5 shrink-0 text-[#C85A17]" />
             <span className="truncate">Etapas ({project.stages?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("updates")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "updates"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-[#1F140E] shadow-sm"
+                : "text-[#5C453B] hover:text-[#1F140E]"
             }`}
           >
-            <Send className="h-3.5 w-3.5 shrink-0" />
+            <Send className="h-3.5 w-3.5 shrink-0 text-[#C85A17]" />
             <span className="truncate">Diário ({project.updates?.length || 0})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("documents")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "documents"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-[#1F140E] shadow-sm"
+                : "text-[#5C453B] hover:text-[#1F140E]"
             }`}
           >
-            <Paperclip className="h-3.5 w-3.5 shrink-0" />
+            <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#C85A17]" />
             <span className="truncate">Plantas ({project.documents?.length || 0})</span>
           </button>
         </div>
