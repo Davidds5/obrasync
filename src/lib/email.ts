@@ -208,3 +208,102 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
     console.error(`[EmailService] Falha ao enviar e-mail (${event}) para ${recipientEmail}:`, error);
   }
 }
+
+export interface ClientUpdateNotificationParams {
+  tenantName: string;
+  projectName: string;
+  clientName: string;
+  clientEmail: string;
+  magicToken: string;
+  updateTitle: string;
+  updateDescription: string;
+  images?: string[];
+}
+
+/**
+ * 📲 Notifica o cliente final quando um novo diário de obra com fotos for publicado pela arquiteta.
+ */
+export async function sendClientNewUpdateNotification(params: ClientUpdateNotificationParams) {
+  const {
+    tenantName,
+    projectName,
+    clientName,
+    clientEmail,
+    magicToken,
+    updateTitle,
+    updateDescription,
+    images = [],
+  } = params;
+
+  if (!clientEmail) return;
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync-bf1t.onrender.com";
+  const portalUrl = `${appUrl}/acompanhar/${magicToken}`;
+
+  const subject = `Novo relato da sua obra: ${updateTitle} • ${tenantName}`;
+  const imagesHtml = images
+    .slice(0, 3)
+    .map(
+      (img) =>
+        `<img src="${img}" alt="Foto da Obra" style="width: 30%; height: 100px; object-fit: cover; border-radius: 8px; margin-right: 2%; display: inline-block;" />`
+    )
+    .join("");
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 28px; color: #1e293b; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
+      <div style="border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 24px;">
+        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b;">${tenantName}</span>
+        <h1 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 4px 0 0 0;">Diário de Obra Atualizado</h1>
+      </div>
+
+      <p style="font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 16px;">
+        Olá, <strong>${clientName || "Cliente"}</strong>!
+      </p>
+
+      <p style="font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 20px;">
+        A equipe de <strong>${tenantName}</strong> acabou de publicar uma nova atualização no acompanhamento da sua obra <strong>${projectName}</strong>:
+      </p>
+
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+        <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 8px 0;">${updateTitle}</h2>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 ${
+          images.length > 0 ? "16px" : "0"
+        } 0; white-space: pre-wrap;">${updateDescription}</p>
+        
+        ${images.length > 0 ? `<div style="margin-top: 12px;">${imagesHtml}</div>` : ""}
+      </div>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${portalUrl}" style="background-color: #0f172a; color: #ffffff; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 700; display: inline-block;">
+          Ver Fotos e Etapas no Portal
+        </a>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+      <p style="font-size: 12px; color: #94a3b8; text-align: center; margin: 0;">
+        Você recebeu este e-mail porque é o proprietário cadastrado da obra ${projectName}.
+      </p>
+    </div>
+  `;
+
+  if (!resend) {
+    console.log(`\n📧 [SIMULAÇÃO DE E-MAIL AO CLIENTE]`);
+    console.log(`Para: ${clientEmail}`);
+    console.log(`Assunto: ${subject}`);
+    console.log(`Obra: ${projectName}\n`);
+    return;
+  }
+
+  try {
+    const data = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: clientEmail,
+      subject,
+      html,
+    });
+    console.log(`[EmailService] Notificação enviada para o cliente (${clientEmail}):`, data);
+  } catch (error) {
+    console.error(`[EmailService] Falha ao notificar cliente (${clientEmail}):`, error);
+  }
+}
+

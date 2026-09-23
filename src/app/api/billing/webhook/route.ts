@@ -4,7 +4,19 @@ import { prismaAdmin } from "@/lib/prisma";
 import { sendTenantStatusEmail } from "@/lib/email";
 import Stripe from "stripe";
 
-// POST /api/billing/webhook - Processa confirmação e cancelamento automático de assinaturas Stripe
+export const dynamic = "force-dynamic";
+
+/**
+ * POST /api/billing/webhook
+ * Processa eventos de faturamento e assinatura do Stripe com validação criptográfica de assinatura.
+ * 
+ * Casos tratados:
+ * 1. checkout.session.completed -> Ativação de plano PRO e associação de tenant
+ * 2. invoice.payment_succeeded -> Renovação recorrente confirmada (status ACTIVE)
+ * 3. invoice.payment_failed -> Falha/Atraso no pagamento (marca PAST_DUE para aviso prévio)
+ * 4. customer.subscription.updated -> Atualização de ciclo de vida da assinatura
+ * 5. customer.subscription.deleted -> Cancelamento definitivo (status EXPIRED / bloqueio)
+ */
 export async function POST(req: NextRequest) {
   if (!stripe) {
     return NextResponse.json({ error: "Stripe não configurado no servidor." }, { status: 500 });
@@ -17,21 +29,33 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
 
   try {
-    if (webhookSecret && signature) {
+    if (webhookSecret) {
+      if (!signature) {
+        return NextResponse.json(
+          { error: "Assinatura do webhook ausente (stripe-signature)." },
+          { status: 400 }
+        );
+      }
       event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
     } else {
-      // Em modo sem segredo configurado (para testes locais/dev)
+      if (process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          { error: "STRIPE_WEBHOOK_SECRET não configurado em produção." },
+          { status: 500 }
+        );
+      }
+      // Ambiente de teste/dev local sem secret configurado
       event = JSON.parse(rawBody) as Stripe.Event;
     }
   } catch (err: unknown) {
     const errMessage = err instanceof Error ? err.message : "Erro desconhecido";
     console.error("[Stripe Webhook Signature Error]:", errMessage);
-    return NextResponse.json({ error: `Webhook Error: ${errMessage}` }, { status: 400 });
+    return NextResponse.json({ error: `Webhook Signature Error: ${errMessage}` }, { status: 400 });
   }
 
   try {
     switch (event.type) {
-      // 1. Assinatura realizada com sucesso no checkout
+      // 1. Assinatura realizada no checkout
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         const tenantId = session.client_reference_id || session.metadata?.tenantId;
@@ -53,7 +77,6 @@ export async function POST(req: NextRequest) {
             },
           });
 
-          // Dispara e-mail de comemoração PRO via Resend
           const owner = tenant.users[0];
           if (owner?.email) {
             await sendTenantStatusEmail({
@@ -63,36 +86,80 @@ export async function POST(req: NextRequest) {
               event: "UPGRADED_TO_PRO",
             });
           }
-          console.log(`[Billing] Escritório ${tenant.name} (${tenant.id}) promovido para PRO via Stripe.`);
+          console.log(`[Billing] Escritório "${tenant.name}" (${tenant.id}) ativado no Plano PRO via Stripe.`);
         }
         break;
       }
 
-      // 2. Renovação recorrente confirmada
+      // 2. Renovação de fatura confirmada com sucesso
       case "invoice.payment_succeeded": {
         const invoice = event.data.object as Stripe.Invoice;
         const invoiceData = invoice as unknown as { subscription?: string };
         const subscriptionId = typeof invoiceData.subscription === "string" ? invoiceData.subscription : null;
 
         if (subscriptionId) {
-          await prismaAdmin.tenant.updateMany({
+          const updated = await prismaAdmin.tenant.updateMany({
             where: { stripeSubscriptionId: subscriptionId },
             data: {
               plan: "PRO",
               status: "ACTIVE",
             },
           });
+          console.log(`[Billing] Fatura paga para assinatura ${subscriptionId}. ${updated.count} tenant(s) renovado(s).`);
         }
         break;
       }
 
-      // 3. Assinatura cancelada ou expirada por inadimplência
+      // 3. Pagamento atrasado ou recusado (marca em atenção antes de bloqueio)
+      case "invoice.payment_failed": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const invoiceData = invoice as unknown as { subscription?: string };
+        const subscriptionId = typeof invoiceData.subscription === "string" ? invoiceData.subscription : null;
+
+        if (subscriptionId) {
+          const updated = await prismaAdmin.tenant.updateMany({
+            where: { stripeSubscriptionId: subscriptionId },
+            data: {
+              status: "PAST_DUE", // Em atenção por inadimplência
+            },
+          });
+          console.warn(`[Billing Alerta] Falha no pagamento da fatura para assinatura ${subscriptionId}. Status alterado para PAST_DUE em ${updated.count} tenant(s).`);
+        }
+        break;
+      }
+
+      // 4. Mudança de status da assinatura no Stripe
+      case "customer.subscription.updated": {
+        const subscription = event.data.object as Stripe.Subscription;
+        const subStatus = subscription.status;
+
+        let newTenantStatus = "ACTIVE";
+        if (subStatus === "past_due" || subStatus === "unpaid") {
+          newTenantStatus = "PAST_DUE";
+        } else if (subStatus === "canceled" || subStatus === "incomplete_expired") {
+          newTenantStatus = "EXPIRED";
+        } else if (subStatus === "active" || subStatus === "trialing") {
+          newTenantStatus = "ACTIVE";
+        }
+
+        await prismaAdmin.tenant.updateMany({
+          where: { stripeSubscriptionId: subscription.id },
+          data: {
+            status: newTenantStatus,
+          },
+        });
+        console.log(`[Billing] Assinatura ${subscription.id} atualizada para ${subStatus} -> Tenant status: ${newTenantStatus}`);
+        break;
+      }
+
+      // 5. Assinatura cancelada definitivamente
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
         await prismaAdmin.tenant.updateMany({
           where: { stripeSubscriptionId: subscription.id },
           data: {
             status: "EXPIRED",
+            plan: "FREE",
           },
         });
         console.log(`[Billing] Assinatura ${subscription.id} cancelada. Tenant marcado como EXPIRED.`);
@@ -100,11 +167,11 @@ export async function POST(req: NextRequest) {
       }
 
       default:
-        // Outros eventos recebidos são apenas confirmados
+        console.log(`[Billing] Evento Stripe não monitorado recebido: ${event.type}`);
         break;
     }
 
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true, eventType: event.type });
   } catch (error: unknown) {
     const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[Stripe Webhook Handler Error]:", error);

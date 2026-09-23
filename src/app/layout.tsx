@@ -52,6 +52,7 @@ export const metadata: Metadata = {
 };
 
 import { GlobalBanner } from "@/components/GlobalBanner";
+import OfflineSyncBadge from "@/components/OfflineSyncBadge";
 
 export default function RootLayout({
   children,
@@ -60,7 +61,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable} ${playfair.variable} antialiased`}>
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#0f172a" />
+      </head>
       <body className="min-h-screen bg-[#faf8f5] text-stone-800 selection:bg-amber-800 selection:text-white font-sans">
+        <OfflineSyncBadge />
         <GlobalBanner />
         {children}
       </body>

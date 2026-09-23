@@ -21,7 +21,9 @@ import {
   Image as ImageIcon,
   MessageCircle,
   RefreshCw,
+  FileDown,
 } from "lucide-react";
+import { savePendingOfflineUpdate } from "@/lib/offline-sync";
 
 export default function ProjectManagementPage() {
   const params = useParams();
@@ -36,6 +38,7 @@ export default function ProjectManagementPage() {
   // Estados para o Modal de Regeneração de Magic Link
   const [isRegenerateModalOpen, setIsRegenerateModalOpen] = useState(false);
   const [regeneratingToken, setRegeneratingToken] = useState(false);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
 
   // Form states for adding update
   const [updateTitle, setUpdateTitle] = useState("");
@@ -304,6 +307,31 @@ export default function ProjectManagementPage() {
   const handleCreateUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingUpdate(true);
+
+    if (typeof window !== "undefined" && !navigator.onLine) {
+      try {
+        await savePendingOfflineUpdate({
+          projectId,
+          stageId: updateStageId || null,
+          title: updateTitle,
+          description: updateDescription,
+          photos: selectedPhotos,
+          visibleToClient,
+        });
+        showToast("Salvo offline! Será sincronizado ao reconectar.");
+        setUpdateTitle("");
+        setUpdateDescription("");
+        setUpdateStageId("");
+        setSelectedPhotos([]);
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar offline.");
+      } finally {
+        setSubmittingUpdate(false);
+      }
+      return;
+    }
+
     try {
       const res = await fetch(`/api/projects/${projectId}/updates`, {
         method: "POST",
@@ -323,9 +351,29 @@ export default function ProjectManagementPage() {
         setUpdateStageId("");
         setSelectedPhotos([]);
         fetchProject();
+      } else {
+        throw new Error("Falha na resposta da API");
       }
     } catch (err) {
-      console.error(err);
+      console.warn("Falha de conexão ao enviar relato, salvando na fila offline...", err);
+      try {
+        await savePendingOfflineUpdate({
+          projectId,
+          stageId: updateStageId || null,
+          title: updateTitle,
+          description: updateDescription,
+          photos: selectedPhotos,
+          visibleToClient,
+        });
+        showToast("Sem sinal: Relato salvo offline no aparelho!");
+        setUpdateTitle("");
+        setUpdateDescription("");
+        setUpdateStageId("");
+        setSelectedPhotos([]);
+      } catch (saveErr) {
+        console.error(saveErr);
+        showToast("Erro ao salvar relato.");
+      }
     } finally {
       setSubmittingUpdate(false);
     }
@@ -396,6 +444,32 @@ export default function ProjectManagementPage() {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    try {
+      setGeneratingPdf(true);
+      showToast("Gerando relatório executivo em PDF...");
+      const res = await fetch(`/api/projects/${projectId}/pdf`);
+      if (!res.ok) {
+        throw new Error("Falha ao gerar relatório.");
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `relatorio-${project?.name?.toLowerCase().replace(/[^a-z0-9]/g, "-") || "obra"}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      showToast("Relatório PDF baixado com sucesso!");
+    } catch (err) {
+      console.error(err);
+      showToast("Erro ao exportar PDF.");
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
+
   if (loading || !project) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] text-stone-500">
@@ -441,6 +515,15 @@ export default function ProjectManagementPage() {
           </div>
 
           <div className="flex items-center justify-end gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <button
+              onClick={handleDownloadPdf}
+              disabled={generatingPdf}
+              className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-amber-900 disabled:opacity-50 shrink-0"
+              title="Exportar Relatório Executivo em PDF com fotos e etapas"
+            >
+              <FileDown className="h-3.5 w-3.5 text-amber-800" />
+              <span>{generatingPdf ? "Gerando..." : "Relatório PDF"}</span>
+            </button>
             <button
               onClick={openWhatsApp}
               className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 shrink-0"

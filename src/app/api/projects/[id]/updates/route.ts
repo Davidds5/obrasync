@@ -5,6 +5,7 @@ import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/lib/api-response";
 import { parseImagesJson } from "@/lib/json-parser";
+import { sendClientNewUpdateNotification } from "@/lib/email";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -116,6 +117,22 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         stage: { select: { name: true } },
       },
     });
+
+    // 📲 Disparo assíncrono de notificação por e-mail para o cliente final
+    if (project.clientEmail && update.visibleToClient) {
+      sendClientNewUpdateNotification({
+        tenantName: context.tenant.name,
+        projectName: project.name,
+        clientName: project.clientName || "Cliente",
+        clientEmail: project.clientEmail,
+        magicToken: project.magicToken,
+        updateTitle: update.title,
+        updateDescription: update.description,
+        images: photosList,
+      }).catch((err) => {
+        console.error("[UpdateNotification] Erro no disparo:", err);
+      });
+    }
 
     return NextResponse.json({
       success: true,
