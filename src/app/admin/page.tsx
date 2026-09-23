@@ -271,7 +271,6 @@ export default function AdminDashboardPage() {
       }
     } catch (err: any) {
       setFeedback({ type: "error", msg: err.message });
-    } finally {
       setActionLoading(null);
     }
   }
@@ -281,14 +280,14 @@ export default function AdminDashboardPage() {
       {/* Toast Feedback */}
       {feedback && (
         <div
-          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold shadow-sm ${
+          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold shadow-md border ${
             feedback.type === "success"
-              ? "bg-emerald-50 border border-emerald-300 text-emerald-900"
-              : "bg-rose-50 border border-rose-300 text-rose-900"
+              ? "bg-[#EBF7EE] border-[#22C55E]/40 text-[#15803D]"
+              : "bg-[#FDECEC] border-[#EF4444]/40 text-[#DC2626]"
           }`}
         >
           <span>{feedback.msg}</span>
-          <button onClick={() => setFeedback(null)} className="underline ml-4">
+          <button onClick={() => setFeedback(null)} className="underline ml-4 text-xs font-bold">
             Fechar
           </button>
         </div>
@@ -298,53 +297,53 @@ export default function AdminDashboardPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-amber-800" />
+            <h2 className="text-base sm:text-lg font-bold text-[#1F140E] flex items-center gap-2">
+              <Activity className="h-5 w-5 text-[#C85A17]" />
               <span>Visão Geral da Plataforma</span>
             </h2>
-            <p className="text-xs text-stone-500">Métricas consolidadas em tempo real de todos os escritórios</p>
+            <p className="text-xs text-[#856E64]">Métricas consolidadas em tempo real de todos os escritórios</p>
           </div>
           <button
             onClick={loadDashboardData}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition shadow-sm"
+            className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-amber-800" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#C85A17]" : "text-[#856E64]"}`} />
             <span>Atualizar</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Escritórios */}
-          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="card-surface interactive-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Escritórios
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17]">
                   <Building2 className="h-4 w-4" />
                 </div>
               </div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                <span className="text-4xl font-serif-editorial font-bold text-[#1F140E] leading-none tabular-nums">
                   {metrics?.tenants.total || 0}
                 </span>
-                <span className="text-xs font-semibold text-stone-500">cadastrado(s)</span>
+                <span className="text-xs font-semibold text-[#856E64]">cadastrado(s)</span>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-stone-100">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-[rgba(45,25,15,0.08)]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF7EE] px-2.5 py-0.5 text-[10px] font-bold text-[#15803D] border border-[rgba(21,128,61,0.25)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
                 {metrics?.tenants.active || 0} PRO
               </span>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EDE4D8] px-2.5 py-0.5 text-[10px] font-bold text-[#C85A17] border border-[rgba(200,90,23,0.3)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C85A17]" />
                 {metrics?.tenants.trial || 0} Teste
               </span>
               {metrics?.tenants.blocked > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FDECEC] px-2.5 py-0.5 text-[10px] font-bold text-[#DC2626] border border-[rgba(220,38,38,0.25)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
                   {metrics?.tenants.blocked} Bloq.
                 </span>
               )}
@@ -352,76 +351,76 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Card 2: Obras */}
-          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="card-surface interactive-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Obras em Andamento
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17]">
                   <HardHat className="h-4 w-4" />
                 </div>
               </div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                <span className="text-4xl font-serif-editorial font-bold text-[#1F140E] leading-none tabular-nums">
                   {metrics?.projects.active || 0}
                 </span>
-                <span className="text-xs font-semibold text-stone-500">
+                <span className="text-xs font-semibold text-[#856E64]">
                   de {metrics?.projects.total || 0} totais
                 </span>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-100">
-              <p className="text-[11px] text-stone-500 font-medium">Em todos os escritórios ativos</p>
+            <div className="mt-4 pt-3 border-t border-[rgba(45,25,15,0.08)]">
+              <p className="text-[11px] text-[#856E64] font-medium">Em todos os escritórios ativos</p>
             </div>
           </div>
 
           {/* Card 3: Clientes */}
-          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="card-surface interactive-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Clientes Finais
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17]">
                   <Users className="h-4 w-4" />
                 </div>
               </div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-serif-editorial font-bold text-stone-900 leading-none">
+                <span className="text-4xl font-serif-editorial font-bold text-[#1F140E] leading-none tabular-nums">
                   {metrics?.clients.totalInvites || 0}
                 </span>
-                <span className="text-xs font-semibold text-stone-500">links gerados</span>
+                <span className="text-xs font-semibold text-[#856E64]">links gerados</span>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-100">
-              <p className="text-[11px] text-stone-500 font-medium">Acompanham obras via WhatsApp</p>
+            <div className="mt-4 pt-3 border-t border-[rgba(45,25,15,0.08)]">
+              <p className="text-[11px] text-[#856E64] font-medium">Acompanham obras via WhatsApp</p>
             </div>
           </div>
 
           {/* Card 4: Tráfego */}
-          <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="card-surface interactive-card flex flex-col justify-between rounded-3xl p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Visualizações (30 Dias)
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EBF7EE] text-[#15803D]">
                   <Activity className="h-4 w-4" />
                 </div>
               </div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-serif-editorial font-bold text-emerald-800 leading-none">
+                <span className="text-4xl font-serif-editorial font-bold text-[#15803D] leading-none tabular-nums">
                   {metrics?.totalAccessLast30Days || 0}
                 </span>
-                <span className="text-xs font-semibold text-stone-500">acessos reais</span>
+                <span className="text-xs font-semibold text-[#856E64]">acessos reais</span>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-100">
-              <p className="text-[11px] text-stone-500 font-medium">Com janela anti-spam de 10 min</p>
+            <div className="mt-4 pt-3 border-t border-[rgba(45,25,15,0.08)]">
+              <p className="text-[11px] text-[#856E64] font-medium">Com janela anti-spam de 10 min</p>
             </div>
           </div>
         </div>
@@ -431,11 +430,11 @@ export default function AdminDashboardPage() {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-amber-800" />
+            <h2 className="text-base sm:text-lg font-bold text-[#1F140E] flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-[#C85A17]" />
               <span>Escritórios & Clientes Cadastrados</span>
             </h2>
-            <p className="text-xs text-stone-500">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
+            <p className="text-xs text-[#856E64]">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -443,7 +442,7 @@ export default function AdminDashboardPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:outline-none shadow-sm"
+              className="rounded-xl border border-[rgba(45,25,15,0.15)] bg-white px-3 py-2 text-xs font-bold text-[#1F140E] focus:outline-none shadow-sm"
             >
               <option value="">Todos os Status</option>
               <option value="TRIAL">Em Teste (Trial)</option>
@@ -455,11 +454,11 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Tabela de Escritórios (Desktop) / Cards (Mobile) */}
-        <div className="rounded-3xl border border-stone-200 bg-white shadow-sm overflow-hidden">
-          {/* VISUALIZAÇÃO MOBILE (Cards limpos e empilhados perfeitamente) */}
-          <div className="divide-y divide-stone-100 md:hidden">
+        <div className="card-surface rounded-3xl overflow-hidden shadow-sm">
+          {/* VISUALIZAÇÃO MOBILE */}
+          <div className="divide-y divide-[rgba(45,25,15,0.08)] md:hidden">
             {tenants.length === 0 ? (
-              <div className="py-8 text-center text-xs text-stone-400">
+              <div className="py-8 text-center text-xs text-[#856E64]">
                 Nenhum escritório cadastrado.
               </div>
             ) : (
@@ -468,19 +467,19 @@ export default function AdminDashboardPage() {
                 const isPro = t.plan === "PRO" && t.status === "ACTIVE";
 
                 return (
-                  <div key={t.id} className="p-4 space-y-3">
+                  <div key={t.id} className="p-4 space-y-3 interactive-item">
                     {/* Header do Card: Nome e Avatar */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
                         <div
                           className="h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-sm"
-                          style={{ backgroundColor: t.brandColor || "#78350f" }}
+                          style={{ backgroundColor: t.brandColor || "#C85A17" }}
                         >
                           {t.name[0]}
                         </div>
                         <div>
-                          <p className="font-bold text-stone-900 text-sm leading-tight">{t.name}</p>
-                          <p className="text-xs text-stone-500 mt-0.5">
+                          <p className="font-bold text-[#1F140E] text-sm leading-tight">{t.name}</p>
+                          <p className="text-xs text-[#856E64] mt-0.5">
                             {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
                           </p>
                         </div>
@@ -491,29 +490,29 @@ export default function AdminDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       {/* Status de Conexão em Tempo Real */}
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                           t.isOnline
-                            ? "bg-emerald-50 text-emerald-900 border-emerald-300"
-                            : "bg-stone-50 text-stone-600 border-stone-200"
+                            ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
+                            : "bg-[#F7F3EE] text-[#856E64] border-[rgba(45,25,15,0.1)]"
                         }`}
                       >
                         <span
                           className={`h-2 w-2 rounded-full ${
-                            t.isOnline ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                            t.isOnline ? "bg-[#15803D] animate-pulse" : "bg-stone-400"
                           }`}
                         />
                         {t.lastSeenText}
                       </span>
 
                       <span
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                           isBlocked
-                            ? "bg-rose-50 text-rose-800 border-rose-300"
+                            ? "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
                             : isPro
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                            ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
                             : t.status === "EXPIRED"
                             ? "bg-stone-100 text-stone-600 border-stone-300"
-                            : "bg-amber-50 text-amber-900 border-amber-300"
+                            : "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
                         }`}
                       >
                         {isBlocked ? "🚫 Bloqueado" : isPro ? "💎 Plano PRO" : t.status === "EXPIRED" ? "⌛ Expirado" : "⏳ 30 Dias Teste"}
@@ -521,34 +520,34 @@ export default function AdminDashboardPage() {
 
                       {/* Contador de Dias */}
                       {isPro ? (
-                        <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50/60 px-2 py-1 rounded-md border border-emerald-200">
+                        <span className="text-[11px] text-[#15803D] font-semibold bg-[#EBF7EE] px-2.5 py-1 rounded-full border border-[rgba(21,128,61,0.25)]">
                           Assinatura Ativa
                         </span>
                       ) : t.daysRemainingTrial !== null ? (
                         <span
-                          className={`text-[11px] font-semibold px-2 py-1 rounded-md border ${
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                             t.daysRemainingTrial > 5
-                              ? "bg-amber-50/60 text-amber-900 border-amber-200"
-                              : "bg-rose-50/60 text-rose-800 border-rose-200"
+                              ? "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
+                              : "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
                           }`}
                         >
                           {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
                         </span>
                       ) : null}
 
-                      <span className="text-[11px] font-bold text-stone-600 bg-stone-100 px-2 py-1 rounded-md">
+                      <span className="text-[11px] font-bold text-[#5C453B] bg-[#EDE4D8] px-2.5 py-1 rounded-full">
                         {t.totalProjects} obra(s)
                       </span>
                     </div>
 
                     {/* Botões de Ação Mobile */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[rgba(45,25,15,0.08)]">
                       <button
                         onClick={() => openConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                         disabled={actionLoading === `extend-${t.id}`}
-                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white py-2 text-xs font-bold text-amber-900 hover:bg-stone-50 shadow-sm"
+                        className="btn-secondary-tactile flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-xl text-[#C85A17]"
                       >
-                        <PlusCircle className="h-3.5 w-3.5 text-amber-800" />
+                        <PlusCircle className="h-3.5 w-3.5" />
                         <span>+30 Dias</span>
                       </button>
 
@@ -556,7 +555,7 @@ export default function AdminDashboardPage() {
                         <button
                           onClick={() => openConfirmModal("UPGRADE_PRO", t.id, t.name)}
                           disabled={actionLoading === `pro-${t.id}`}
-                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white hover:bg-emerald-800 shadow-sm"
+                          className="btn-tactile flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-xl"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                           <span>Tornar PRO</span>
@@ -566,10 +565,10 @@ export default function AdminDashboardPage() {
                       <button
                         onClick={() => openConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                         disabled={actionLoading === `block-${t.id}`}
-                        className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold shadow-sm ${
+                        className={`btn-secondary-tactile flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold ${
                           isBlocked
-                            ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
-                            : "border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                            ? "text-[#1F140E]"
+                            : "text-[#DC2626]"
                         }`}
                         title={isBlocked ? "Desbloquear" : "Bloquear"}
                       >
@@ -582,23 +581,23 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          {/* VISUALIZAÇÃO DESKTOP (Tabela tradicional espaçosa) */}
+          {/* VISUALIZAÇÃO DESKTOP */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-xs">
-              <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
+              <thead className="border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE] text-[#856E64] uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="py-3.5 px-4">Escritório & Arquiteta</th>
-                  <th className="py-3.5 px-4">Conexão / Atividade</th>
-                  <th className="py-3.5 px-4">Plano / Status</th>
-                  <th className="py-3.5 px-4">Período de Testes</th>
-                  <th className="py-3.5 px-4">Obras</th>
-                  <th className="py-3.5 px-4 text-right">Ações Rápidas</th>
+                  <th className="py-4 px-5">Escritório & Arquiteta</th>
+                  <th className="py-4 px-5">Conexão / Atividade</th>
+                  <th className="py-4 px-5">Plano / Status</th>
+                  <th className="py-4 px-5">Período de Testes</th>
+                  <th className="py-4 px-5">Obras</th>
+                  <th className="py-4 px-5 text-right">Ações Rápidas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 text-stone-700">
+              <tbody className="divide-y divide-[rgba(45,25,15,0.06)] text-[#1F140E]">
                 {tenants.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-stone-400">
+                    <td colSpan={6} className="py-8 text-center text-[#856E64]">
                       Nenhum escritório cadastrado com os filtros selecionados.
                     </td>
                   </tr>
@@ -608,18 +607,18 @@ export default function AdminDashboardPage() {
                     const isPro = t.plan === "PRO" && t.status === "ACTIVE";
 
                     return (
-                      <tr key={t.id} className="hover:bg-stone-50/80 transition">
-                        <td className="py-4 px-4">
+                      <tr key={t.id} className="interactive-item hover:bg-[#FAF7F2] transition">
+                        <td className="py-4 px-5">
                           <div className="flex items-center gap-3">
                             <div
-                              className="h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-sm shrink-0"
-                              style={{ backgroundColor: t.brandColor || "#78350f" }}
+                              className="h-9 w-9 rounded-2xl flex items-center justify-center font-bold text-xs text-white shadow-sm shrink-0"
+                              style={{ backgroundColor: t.brandColor || "#C85A17" }}
                             >
                               {t.name[0]}
                             </div>
                             <div>
-                              <p className="font-bold text-stone-900 text-sm">{t.name}</p>
-                              <p className="text-[11px] text-stone-500">
+                              <p className="font-bold text-[#1F140E] text-sm">{t.name}</p>
+                              <p className="text-[11px] text-[#856E64]">
                                 {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
                               </p>
                             </div>
@@ -627,52 +626,52 @@ export default function AdminDashboardPage() {
                         </td>
 
                         {/* Status de Conexão / Atividade */}
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-4 px-5 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                               t.isOnline
-                                ? "bg-emerald-50 text-emerald-900 border-emerald-300"
-                                : "bg-stone-50 text-stone-600 border-stone-200"
+                                ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
+                                : "bg-[#F7F3EE] text-[#856E64] border-[rgba(45,25,15,0.1)]"
                             }`}
                           >
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                t.isOnline ? "bg-emerald-500 animate-pulse" : "bg-stone-400"
+                                t.isOnline ? "bg-[#15803D] animate-pulse" : "bg-stone-400"
                               }`}
                             />
                             {t.lastSeenText}
                           </span>
                         </td>
 
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-4 px-5 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold border ${
                               isBlocked
-                                ? "bg-rose-50 text-rose-800 border-rose-300"
+                                ? "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
                                 : isPro
-                                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
                                 : t.status === "EXPIRED"
                                 ? "bg-stone-100 text-stone-600 border-stone-300"
-                                : "bg-amber-50 text-amber-900 border-amber-300"
+                                : "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
                             }`}
                           >
                             {isBlocked ? "🚫 Bloqueado" : isPro ? "💎 Plano PRO" : t.status === "EXPIRED" ? "⌛ Expirado" : "⏳ 30 Dias Teste"}
                           </span>
                         </td>
 
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-4 px-5 whitespace-nowrap">
                           {isPro ? (
-                            <span className="text-emerald-700 font-semibold">Assinatura Ativa</span>
+                            <span className="text-[#15803D] font-bold text-xs">Assinatura Ativa</span>
                           ) : t.daysRemainingTrial !== null ? (
                             <div>
                               <span
-                                className={`font-bold ${
-                                  t.daysRemainingTrial > 5 ? "text-amber-900" : "text-rose-700"
+                                className={`font-bold tabular-nums ${
+                                  t.daysRemainingTrial > 5 ? "text-[#C85A17]" : "text-[#DC2626]"
                                 }`}
                               >
                                 {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
                               </span>
-                              <p className="text-[10px] text-stone-500">
+                              <p className="text-[10px] text-[#856E64]">
                                 {t.trialEndsAt ? new Date(t.trialEndsAt).toLocaleDateString("pt-BR") : "—"}
                               </p>
                             </div>
@@ -681,20 +680,20 @@ export default function AdminDashboardPage() {
                           )}
                         </td>
 
-                        <td className="py-4 px-4 font-semibold text-stone-700 whitespace-nowrap">
+                        <td className="py-4 px-5 font-bold text-[#1F140E] tabular-nums whitespace-nowrap">
                           {t.totalProjects} obra(s)
                         </td>
 
-                        <td className="py-4 px-4 text-right whitespace-nowrap">
+                        <td className="py-4 px-5 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             {/* Botão +30 dias */}
                             <button
                               onClick={() => openConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                               disabled={actionLoading === `extend-${t.id}`}
-                              className="flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-amber-900 hover:bg-stone-50 shadow-sm transition"
+                              className="btn-secondary-tactile flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold rounded-xl text-[#C85A17]"
                               title="Adicionar +30 dias de teste grátis"
                             >
-                              <PlusCircle className="h-3.5 w-3.5 text-amber-800" />
+                              <PlusCircle className="h-3.5 w-3.5" />
                               <span>+30 Dias</span>
                             </button>
 
@@ -703,7 +702,7 @@ export default function AdminDashboardPage() {
                               <button
                                 onClick={() => openConfirmModal("UPGRADE_PRO", t.id, t.name)}
                                 disabled={actionLoading === `pro-${t.id}`}
-                                className="flex items-center gap-1 rounded-xl bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800 shadow-sm transition"
+                                className="btn-tactile flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold rounded-xl"
                                 title="Promover para PRO Ativo"
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
@@ -715,10 +714,10 @@ export default function AdminDashboardPage() {
                             <button
                               onClick={() => openConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                               disabled={actionLoading === `block-${t.id}`}
-                              className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition shadow-sm ${
+                              className={`btn-secondary-tactile flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold rounded-xl ${
                                 isBlocked
-                                  ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
-                                  : "border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                                  ? "text-[#1F140E]"
+                                  : "text-[#DC2626]"
                               }`}
                               title={isBlocked ? "Desbloquear escritório" : "Bloquear escritório"}
                             >
@@ -738,21 +737,21 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* 3. BANNER GLOBAL DE AVISOS */}
-      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm space-y-4">
+      <section className="card-surface rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Megaphone className="h-5 w-5 text-amber-800" />
+            <h2 className="text-base sm:text-lg font-bold text-[#1F140E] flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-[#C85A17]" />
               <span>Banner Global de Avisos</span>
             </h2>
-            <p className="text-xs text-stone-500">Publique alertas ou notificações que aparecem no topo para todas as arquitetas e clientes</p>
+            <p className="text-xs text-[#856E64]">Publique alertas ou notificações que aparecem no topo para todas as arquitetas e clientes</p>
           </div>
 
           {activeBanner && (
             <button
               onClick={() => openConfirmModal("DELETE_BANNER")}
               disabled={actionLoading === "delete-banner"}
-              className="flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 shadow-sm transition"
+              className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl text-[#DC2626]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Desativar Aviso Ativo</span>
@@ -763,7 +762,7 @@ export default function AdminDashboardPage() {
         <form onSubmit={handleSaveBanner} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-3">
-              <label className="block text-xs font-bold text-stone-700 mb-1">
+              <label className="block text-xs font-bold text-[#1F140E] mb-1">
                 Mensagem do Aviso *
               </label>
               <input
@@ -772,18 +771,18 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setBannerMessage(e.target.value)}
                 placeholder="Ex: Manutenção programada para hoje às 23:00 (duração estimada: 15 min)."
                 required
-                className="w-full rounded-xl border border-stone-300 bg-[#faf8f5] px-4 py-2.5 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-4 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">
+              <label className="block text-xs font-bold text-[#1F140E] mb-1">
                 Tipo do Alerta
               </label>
               <select
                 value={bannerType}
                 onChange={(e) => setBannerType(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-[#faf8f5] px-3 py-2.5 text-xs font-bold text-stone-700 focus:border-amber-800 focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3 py-2.5 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
               >
                 <option value="INFO">Azul (Informativo / Novidade)</option>
                 <option value="AVISO">Amarelo (Aviso de Manutenção)</option>
@@ -795,7 +794,7 @@ export default function AdminDashboardPage() {
           <button
             type="submit"
             disabled={actionLoading === "banner"}
-            className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 hover:bg-amber-800 transition"
+            className="btn-tactile flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl"
           >
             <Megaphone className="h-3.5 w-3.5" />
             <span>Publicar Aviso Global</span>
@@ -803,14 +802,14 @@ export default function AdminDashboardPage() {
         </form>
       </section>
 
-      {/* 🛡️ MODAL DE CONFIRMAÇÃO SEGURO (ZERO AÇÕES ACIDENTAIS) */}
+      {/* 🛡️ MODAL DE CONFIRMAÇÃO SEGURO */}
       {modalState.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-stone-200 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide relative w-full max-w-md rounded-3xl p-6 space-y-4">
             {/* Botão Fechar */}
             <button
               onClick={() => setModalState((prev) => ({ ...prev, isOpen: false }))}
-              className="absolute top-5 right-5 text-stone-400 hover:text-stone-700"
+              className="absolute top-5 right-5 text-[#856E64] hover:text-[#1F140E]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -820,10 +819,10 @@ export default function AdminDashboardPage() {
               <div
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                   modalState.confirmButtonColor === "rose"
-                    ? "bg-rose-100 text-rose-700"
+                    ? "bg-[#FDECEC] text-[#DC2626]"
                     : modalState.confirmButtonColor === "emerald"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-amber-100 text-amber-900"
+                    ? "bg-[#EBF7EE] text-[#15803D]"
+                    : "bg-[#EDE4D8] text-[#C85A17]"
                 }`}
               >
                 {modalState.confirmButtonColor === "rose" ? (
@@ -833,23 +832,23 @@ export default function AdminDashboardPage() {
                 )}
               </div>
               <div>
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 leading-tight">
+                <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E] leading-tight">
                   {modalState.title}
                 </h3>
               </div>
             </div>
 
             {/* Descrição com Informações Claras */}
-            <p className="text-xs text-stone-600 leading-relaxed">
+            <p className="text-xs text-[#5C453B] leading-relaxed">
               {modalState.description}
             </p>
 
             {/* Botões de Ação */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-100">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[rgba(45,25,15,0.08)]">
               <button
                 type="button"
                 onClick={() => setModalState((prev) => ({ ...prev, isOpen: false }))}
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition shadow-sm"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
               >
                 Cancelar
               </button>
@@ -857,12 +856,12 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={handleExecuteConfirmedAction}
-                className={`rounded-xl px-4 py-2 text-xs font-bold text-white shadow-md transition ${
+                className={`px-4 py-2 text-xs font-bold rounded-xl shadow-md transition text-white ${
                   modalState.confirmButtonColor === "rose"
-                    ? "bg-rose-700 hover:bg-rose-800 shadow-rose-900/20"
+                    ? "bg-[#DC2626] hover:bg-[#B91C1C]"
                     : modalState.confirmButtonColor === "emerald"
-                    ? "bg-emerald-700 hover:bg-emerald-800 shadow-emerald-900/20"
-                    : "bg-amber-900 hover:bg-amber-800 shadow-amber-950/20"
+                    ? "bg-[#15803D] hover:bg-[#166534]"
+                    : "btn-tactile"
                 }`}
               >
                 {modalState.confirmButtonText}

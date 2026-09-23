@@ -641,31 +641,31 @@ export default function ProjectManagementPage() {
         {activeTab === "stages" && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-[#856E64] font-medium">
                 Altere o status das etapas para atualizar automaticamente o progresso do cliente.
               </p>
               <button
                 onClick={() => setIsStageModalOpen(true)}
-                className="self-start sm:self-auto flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-800 shrink-0"
+                className="btn-tactile self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Adicionar Etapa</span>
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+            <div className="card-surface rounded-3xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] text-left text-xs">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-stone-500 uppercase tracking-wider font-semibold">
+                  <thead className="border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE] text-[#856E64] uppercase tracking-wider font-bold">
                     <tr>
-                      <th className="py-3 px-4">Ordem / Nome da Etapa</th>
-                      <th className="py-3 px-4">Peso</th>
-                      <th className="py-3 px-4">Datas Previstas</th>
-                      <th className="py-3 px-4">Status Atual</th>
-                      <th className="py-3 px-4 text-right">Ação</th>
+                      <th className="py-3.5 px-5">Ordem / Nome da Etapa</th>
+                      <th className="py-3.5 px-5">Peso</th>
+                      <th className="py-3.5 px-5">Datas Previstas</th>
+                      <th className="py-3.5 px-5">Status Atual</th>
+                      <th className="py-3.5 px-5 text-right">Ação</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 text-stone-700">
+                  <tbody className="divide-y divide-[rgba(45,25,15,0.06)] text-[#1F140E]">
                     {project.stages?.map((stage: any, index: number) => {
                       const isDelayed =
                         stage.status !== "COMPLETED" &&
@@ -673,24 +673,24 @@ export default function ProjectManagementPage() {
                         new Date(stage.dateExpectedEnd) < new Date();
 
                       return (
-                        <tr key={stage.id} className="hover:bg-stone-50/70 transition">
-                          <td className="py-3.5 px-4">
+                        <tr key={stage.id} className="interactive-item hover:bg-[#FAF7F2] transition">
+                          <td className="py-4 px-5">
                             <div className="flex items-center gap-3">
-                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[11px] font-bold text-stone-600 shrink-0">
+                              <span className="flex h-7 w-7 items-center justify-center rounded-2xl bg-[#EDE4D8] text-xs font-bold text-[#C85A17] shrink-0 border border-[rgba(200,90,23,0.25)]">
                                 {index + 1}
                               </span>
                               <div>
-                                <p className="font-bold text-stone-900">{stage.name}</p>
+                                <p className="font-bold text-[#1F140E] text-sm">{stage.name}</p>
                                 {stage.description && (
-                                  <p className="text-[11px] text-stone-500">{stage.description}</p>
+                                  <p className="text-[11px] text-[#856E64] mt-0.5">{stage.description}</p>
                                 )}
                               </div>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-stone-600 whitespace-nowrap">
+                          <td className="py-4 px-5 font-bold text-[#5C453B] tabular-nums whitespace-nowrap">
                             Peso {stage.weight}
                           </td>
-                          <td className="py-3.5 px-4 text-stone-500 whitespace-nowrap">
+                          <td className="py-4 px-5 text-[#856E64] whitespace-nowrap font-medium">
                             {stage.dateExpectedStart
                               ? new Date(stage.dateExpectedStart).toLocaleDateString("pt-BR")
                               : "—"}{" "}
@@ -699,21 +699,21 @@ export default function ProjectManagementPage() {
                               ? new Date(stage.dateExpectedEnd).toLocaleDateString("pt-BR")
                               : "—"}
                             {isDelayed && (
-                              <span className="ml-2 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
+                              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#FDECEC] px-2 py-0.5 text-[10px] font-bold text-[#DC2626] border border-[rgba(220,38,38,0.25)]">
                                 <AlertTriangle className="h-3 w-3" /> Atrasada
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-4 px-5 whitespace-nowrap">
                             <select
                               value={stage.status}
                               onChange={(e) => handleUpdateStageStatus(stage.id, e.target.value)}
-                              className={`rounded-xl px-2.5 py-1 text-xs font-bold border focus:outline-none ${
+                              className={`rounded-xl px-3 py-1.5 text-xs font-bold border focus:outline-none transition ${
                                 stage.status === "COMPLETED"
-                                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                  ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.3)]"
                                   : stage.status === "IN_PROGRESS"
-                                  ? "bg-amber-50 text-amber-900 border-amber-300"
-                                  : "bg-stone-50 text-stone-600 border-stone-300"
+                                  ? "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.35)]"
+                                  : "bg-[#F7F3EE] text-[#856E64] border-[rgba(45,25,15,0.12)]"
                               }`}
                             >
                               <option value="NOT_STARTED">Não Iniciada</option>
@@ -721,11 +721,11 @@ export default function ProjectManagementPage() {
                               <option value="COMPLETED">Concluída</option>
                             </select>
                           </td>
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <td className="py-4 px-5 text-right whitespace-nowrap">
                             <button
                               onClick={() => setStageToDelete({ id: stage.id, name: stage.name })}
                               title="Excluir Etapa"
-                              className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                              className="btn-secondary-tactile p-2 rounded-xl text-[#856E64] hover:text-[#DC2626]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -744,38 +744,38 @@ export default function ProjectManagementPage() {
         {activeTab === "updates" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {/* Formulário Novo Relato */}
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-              <h3 className="font-heading text-base font-bold text-stone-900 mb-4">Novo Relato no Diário</h3>
+            <div className="card-surface rounded-3xl p-6 shadow-sm">
+              <h3 className="font-serif-editorial text-base font-bold text-[#1F140E] mb-4">Novo Relato no Diário</h3>
               <form onSubmit={handleCreateUpdate} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Título do Relato *</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Título do Relato *</label>
                   <input
                     type="text"
                     required
                     placeholder="Ex: Concretagem da laje e alvenaria iniciada"
                     value={updateTitle}
                     onChange={(e) => setUpdateTitle(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Descrição Detalhada</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Descrição Detalhada</label>
                   <textarea
                     rows={3}
                     placeholder="Conte o que foi realizado na obra hoje..."
                     value={updateDescription}
                     onChange={(e) => setUpdateDescription(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Vincular a uma Etapa</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Vincular a uma Etapa</label>
                   <select
                     value={updateStageId}
                     onChange={(e) => setUpdateStageId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3 py-2.5 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                   >
                     <option value="">Geral / Sem etapa específica</option>
                     {project.stages?.map((stage: any) => (
@@ -788,8 +788,8 @@ export default function ProjectManagementPage() {
 
                 {/* Upload de Fotos */}
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Fotos da Obra</label>
-                  <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-3 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Fotos da Obra</label>
+                  <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(200,90,23,0.35)] bg-[#EDE4D8]/50 px-4 py-3 text-xs font-bold text-[#C85A17] transition hover:bg-[#EDE4D8]">
                     <ImageIcon className="h-4 w-4" />
                     <span>📸 Escolher fotos do computador / celular</span>
                     <input
@@ -805,12 +805,12 @@ export default function ProjectManagementPage() {
                   {selectedPhotos.length > 0 && (
                     <div className="mt-3 grid grid-cols-3 gap-2">
                       {selectedPhotos.map((photoUrl, idx) => (
-                        <div key={idx} className="group relative h-16 w-full rounded-xl overflow-hidden border border-stone-300">
+                        <div key={idx} className="group relative h-16 w-full rounded-2xl overflow-hidden border border-[rgba(45,25,15,0.15)] shadow-sm">
                           <img src={photoUrl} alt="Preview" className="h-full w-full object-cover" />
                           <button
                             type="button"
                             onClick={() => handleRemoveImage(idx)}
-                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-stone-900/80 text-white text-[10px] transition hover:bg-rose-600"
+                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white text-[10px] transition hover:bg-[#DC2626]"
                           >
                             ✕
                           </button>
@@ -826,9 +826,9 @@ export default function ProjectManagementPage() {
                     id="clientVisible"
                     checked={visibleToClient}
                     onChange={(e) => setVisibleToClient(e.target.checked)}
-                    className="h-4 w-4 rounded border-stone-300 text-amber-900 focus:ring-amber-800"
+                    className="h-4 w-4 rounded border-[rgba(45,25,15,0.2)] text-[#C85A17] focus:ring-[#C85A17]"
                   />
-                  <label htmlFor="clientVisible" className="text-xs text-stone-700">
+                  <label htmlFor="clientVisible" className="text-xs font-bold text-[#1F140E] cursor-pointer">
                     Visível no portal do cliente
                   </label>
                 </div>
@@ -836,7 +836,7 @@ export default function ProjectManagementPage() {
                 <button
                   type="submit"
                   disabled={submittingUpdate}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-900 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 disabled:opacity-50"
+                  className="btn-tactile flex w-full items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>{submittingUpdate ? "Publicando..." : "Publicar Relato"}</span>
@@ -846,31 +846,31 @@ export default function ProjectManagementPage() {
 
             {/* Timeline do Diário */}
             <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-heading text-base font-bold text-stone-900">Histórico de Publicações</h3>
+              <h3 className="font-serif-editorial text-base font-bold text-[#1F140E]">Histórico de Publicações</h3>
 
               {project.updates?.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-8 text-center text-xs text-stone-500 shadow-sm">
+                <div className="card-surface rounded-3xl border-2 border-dashed border-[rgba(45,25,15,0.15)] p-8 text-center text-xs text-[#856E64]">
                   Nenhum relato publicado no diário ainda. Adicione o primeiro no formulário ao lado!
                 </div>
               ) : (
                 <div className="space-y-4">
                   {project.updates?.map((up: any) => (
-                    <div key={up.id} className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+                    <div key={up.id} className="card-surface interactive-item rounded-3xl p-5 shadow-sm">
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="font-heading text-sm font-bold text-stone-900">{up.title}</h4>
+                            <h4 className="font-serif-editorial text-sm font-bold text-[#1F140E]">{up.title}</h4>
                             {up.visibleToClient ? (
-                              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                              <span className="flex items-center gap-1 rounded-full bg-[#EBF7EE] px-2.5 py-0.5 text-[10px] font-bold text-[#15803D] border border-[rgba(21,128,61,0.25)]">
                                 <Eye className="h-3 w-3" /> Visível pro cliente
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-300">
+                              <span className="flex items-center gap-1 rounded-full bg-[#EDE4D8] px-2.5 py-0.5 text-[10px] font-bold text-[#856E64] border border-[rgba(45,25,15,0.12)]">
                                 <Lock className="h-3 w-3" /> Privado do escritório
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-xs text-stone-500">
+                          <p className="mt-1 text-xs text-[#856E64]">
                             {new Date(up.createdAt).toLocaleDateString("pt-BR")} às{" "}
                             {new Date(up.createdAt).toLocaleTimeString("pt-BR", {
                               hour: "2-digit",
@@ -878,7 +878,7 @@ export default function ProjectManagementPage() {
                             })}{" "}
                             • Publicado por {up.author?.name || "Arquiteta"}
                             {up.stage?.name && (
-                              <span className="ml-2 rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-700">
+                              <span className="ml-2 rounded-full bg-[#EDE4D8] px-2.5 py-0.5 text-[10px] font-bold text-[#C85A17] border border-[rgba(200,90,23,0.25)]">
                                 Etapa: {up.stage.name}
                               </span>
                             )}
@@ -889,14 +889,14 @@ export default function ProjectManagementPage() {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleStartEditUpdate(up)}
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-amber-800 hover:bg-amber-50 transition"
+                            className="btn-secondary-tactile p-1.5 rounded-xl text-[#856E64] hover:text-[#C85A17]"
                             title="Editar Relato"
                           >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => setUpdateToDelete({ id: up.id, title: up.title })}
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            className="btn-secondary-tactile p-1.5 rounded-xl text-[#856E64] hover:text-[#DC2626]"
                             title="Excluir Relato"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -905,7 +905,7 @@ export default function ProjectManagementPage() {
                       </div>
 
                       {up.description && (
-                        <p className="mt-3 text-xs text-stone-700 leading-relaxed">{up.description}</p>
+                        <p className="mt-3 text-xs text-[#5C453B] leading-relaxed">{up.description}</p>
                       )}
 
                       {/* Fotos do Relato */}
@@ -914,7 +914,7 @@ export default function ProjectManagementPage() {
                           {(up.photos || up.images || []).map((photo: any, pIdx: number) => {
                             const url = typeof photo === "string" ? photo : photo.photoUrl || photo.url;
                             return (
-                              <div key={photo.id || pIdx} className="h-28 w-full rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+                              <div key={photo.id || pIdx} className="h-28 w-full rounded-2xl overflow-hidden border border-[rgba(45,25,15,0.12)] bg-[#F7F3EE] shadow-sm">
                                 <img
                                   src={url}
                                   alt="Foto da obra"
@@ -936,27 +936,27 @@ export default function ProjectManagementPage() {
         {/* Conteúdo da Aba: Documentos */}
         {activeTab === "documents" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-              <h3 className="font-heading text-base font-bold text-stone-900 mb-4">Disponibilizar Documento / Planta</h3>
+            <div className="card-surface rounded-3xl p-6 shadow-sm">
+              <h3 className="font-serif-editorial text-base font-bold text-[#1F140E] mb-4">Disponibilizar Documento / Planta</h3>
               <form onSubmit={handleCreateDocument} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Nome do Arquivo / Prancha *</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Nome do Arquivo / Prancha *</label>
                   <input
                     type="text"
                     required
                     placeholder="Ex: Planta Baixa Executiva - Revisão 03"
                     value={docName}
                     onChange={(e) => setDocName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Categoria</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Categoria</label>
                   <select
                     value={docCategory}
                     onChange={(e) => setDocCategory(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3 py-2.5 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                   >
                     <option value="PLANTA_BAIXA">Planta Baixa / Arquitetônico</option>
                     <option value="PROJETO_EXECUTIVO">Projeto Executivo</option>
@@ -969,10 +969,10 @@ export default function ProjectManagementPage() {
 
                 {/* Upload Direto de PDF/Documento */}
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Arquivo do Computador / Celular</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Arquivo do Computador / Celular</label>
                   
                   <div className="mt-1 flex flex-col gap-2">
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-3 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(200,90,23,0.35)] bg-[#EDE4D8]/50 px-4 py-3 text-xs font-bold text-[#C85A17] transition hover:bg-[#EDE4D8]">
                       <Paperclip className="h-4 w-4" />
                       <span>{docUrl ? "✓ Arquivo carregado com sucesso" : "📄 Escolher PDF / Arquivo"}</span>
                       <input
@@ -1006,7 +1006,7 @@ export default function ProjectManagementPage() {
                 <button
                   type="submit"
                   disabled={submittingDoc || !docUrl}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-900 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-950/15 transition hover:bg-amber-800 disabled:opacity-50"
+                  className="btn-tactile flex w-full items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl disabled:opacity-50"
                 >
                   <Paperclip className="h-4 w-4" />
                   <span>{submittingDoc ? "Anexando..." : "Disponibilizar Documento"}</span>
@@ -1015,10 +1015,10 @@ export default function ProjectManagementPage() {
             </div>
 
             <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-heading text-base font-bold text-stone-900">Documentos Disponíveis para o Cliente</h3>
+              <h3 className="font-serif-editorial text-base font-bold text-[#1F140E]">Documentos Disponíveis para o Cliente</h3>
 
               {project.documents?.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-8 text-center text-xs text-stone-500 shadow-sm">
+                <div className="card-surface rounded-3xl border-2 border-dashed border-[rgba(45,25,15,0.15)] p-8 text-center text-xs text-[#856E64]">
                   Nenhum documento ou planta anexado ainda.
                 </div>
               ) : (
@@ -1026,15 +1026,15 @@ export default function ProjectManagementPage() {
                   {project.documents?.map((doc: any) => (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+                      className="card-surface interactive-card flex items-center justify-between rounded-3xl p-4 shadow-sm"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-900 border border-amber-200">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17] border border-[rgba(200,90,23,0.3)]">
                           <FileText className="h-5 w-5" />
                         </div>
                         <div>
-                          <h4 className="font-heading text-xs font-bold text-stone-900 line-clamp-1">{doc.name}</h4>
-                          <p className="text-[10px] text-stone-500 uppercase">{String(doc.type || doc.category || "DOCUMENTO").replace("_", " ")}</p>
+                          <h4 className="font-serif-editorial text-xs font-bold text-[#1F140E] line-clamp-1">{doc.name}</h4>
+                          <p className="text-[10px] text-[#856E64] uppercase font-bold">{String(doc.type || doc.category || "DOCUMENTO").replace("_", " ")}</p>
                         </div>
                       </div>
 
@@ -1042,7 +1042,7 @@ export default function ProjectManagementPage() {
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-xl bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-800 hover:bg-amber-900 hover:text-white transition"
+                        className="btn-secondary-tactile px-3 py-1.5 text-xs font-bold rounded-xl"
                       >
                         Abrir
                       </a>
@@ -1057,42 +1057,42 @@ export default function ProjectManagementPage() {
 
       {/* Modal Adicionar Etapa Customizada */}
       {isStageModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
-              <h3 className="font-heading text-base font-bold text-stone-900">Nova Etapa na Obra</h3>
-              <button onClick={() => setIsStageModalOpen(false)} className="text-stone-400 hover:text-stone-700">
-                ✕
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[rgba(45,25,15,0.08)] pb-3">
+              <h3 className="font-serif-editorial text-base font-bold text-[#1F140E]">Nova Etapa na Obra</h3>
+              <button onClick={() => setIsStageModalOpen(false)} className="text-[#856E64] hover:text-[#1F140E] p-1">
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateStage} className="mt-4 space-y-3.5">
+            <form onSubmit={handleCreateStage} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-stone-700">Nome da Etapa *</label>
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Nome da Etapa *</label>
                 <input
                   type="text"
                   required
                   placeholder="Ex: Piscina & Área Gourmet"
                   value={newStageName}
                   onChange={(e) => setNewStageName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700">Descrição (Opcional)</label>
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Descrição (Opcional)</label>
                 <input
                   type="text"
                   placeholder="Ex: Escavação, impermeabilização e instalação de pastilhas"
                   value={newStageDescription}
                   onChange={(e) => setNewStageDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700">
-                  Peso no Cálculo Ponderado (1 a 5) *
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">
+                  Peso no Cálculo Ponderado (1 a 10) *
                 </label>
                 <input
                   type="number"
@@ -1101,43 +1101,43 @@ export default function ProjectManagementPage() {
                   required
                   value={newStageWeight}
                   onChange={(e) => setNewStageWeight(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2.5 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Início Previsto</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Início Previsto</label>
                   <input
                     type="date"
                     value={newStageStartDate}
                     onChange={(e) => setNewStageStartDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-700">Término Previsto</label>
+                  <label className="block text-xs font-bold text-[#1F140E] mb-1">Término Previsto</label>
                   <input
                     type="date"
                     value={newStageEndDate}
                     onChange={(e) => setNewStageEndDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex justify-end gap-3 pt-3 border-t border-[rgba(45,25,15,0.08)]">
                 <button
                   type="button"
                   onClick={() => setIsStageModalOpen(false)}
-                  className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                  className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submittingStage}
-                  className="rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50"
+                  className="btn-tactile px-5 py-2 text-xs font-bold rounded-xl disabled:opacity-50"
                 >
                   {submittingStage ? "Adicionando..." : "Salvar Etapa"}
                 </button>
@@ -1147,33 +1147,33 @@ export default function ProjectManagementPage() {
         </div>
       )}
 
-      {/* Modal Customizado e Elegante de Exclusão de Etapa */}
+      {/* Modal Customizado de Exclusão de Etapa */}
       {stageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-[#faf8f5] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-950/10 text-amber-900 border border-amber-900/20">
-                <Trash2 className="h-5 w-5 stroke-[1.75]" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FDECEC] text-[#DC2626]">
+                <Trash2 className="h-5 w-5" />
               </div>
               <div className="flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Confirmar Ação
                 </span>
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-0.5">
+                <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E] mt-0.5">
                   Excluir Etapa da Obra?
                 </h3>
-                <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                  Você está prestes a remover a etapa <strong className="text-stone-900 font-bold">"{stageToDelete.name}"</strong> do cronograma. O progresso ponderado geral será recalculado automaticamente.
+                <p className="mt-2 text-xs text-[#5C453B] leading-relaxed">
+                  Você está prestes a remover a etapa <strong className="text-[#1F140E] font-bold">"{stageToDelete.name}"</strong> do cronograma. O progresso ponderado geral será recalculado automaticamente.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-stone-200/80 pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-[rgba(45,25,15,0.08)] pt-4">
               <button
                 type="button"
                 onClick={() => setStageToDelete(null)}
                 disabled={deletingStage}
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 shadow-sm disabled:opacity-50"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
               >
                 Cancelar
               </button>
@@ -1181,51 +1181,42 @@ export default function ProjectManagementPage() {
                 type="button"
                 onClick={confirmDeleteStage}
                 disabled={deletingStage}
-                className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/20 transition hover:bg-amber-800 disabled:opacity-50"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl text-[#DC2626]"
               >
-                {deletingStage ? (
-                  <>
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>Excluindo...</span>
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Sim, Excluir Etapa</span>
-                  </>
-                )}
+                {deletingStage ? "Excluindo..." : "Sim, Excluir Etapa"}
               </button>
             </div>
           </div>
         </div>
       )}
+
       {/* Modal Customizado de Exclusão de Relato do Diário */}
       {updateToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-[#faf8f5] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-950/10 text-amber-900 border border-amber-900/20">
-                <Trash2 className="h-5 w-5 stroke-[1.75]" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FDECEC] text-[#DC2626]">
+                <Trash2 className="h-5 w-5" />
               </div>
               <div className="flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C85A17]">
                   Confirmar Ação
                 </span>
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-0.5">
+                <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E] mt-0.5">
                   Excluir Relato do Diário?
                 </h3>
-                <p className="mt-2 text-xs text-stone-600 leading-relaxed">
-                  Tem certeza que deseja apagar o relato <strong className="text-stone-900 font-bold">"{updateToDelete.title}"</strong>? Ele será removido permanentemente do histórico e do portal do cliente.
+                <p className="mt-2 text-xs text-[#5C453B] leading-relaxed">
+                  Tem certeza que deseja apagar o relato <strong className="text-[#1F140E] font-bold">"{updateToDelete.title}"</strong>? Ele será removido permanentemente do histórico e do portal do cliente.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-stone-200/80 pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-[rgba(45,25,15,0.08)] pt-4">
               <button
                 type="button"
                 onClick={() => setUpdateToDelete(null)}
                 disabled={deletingUpdate}
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 shadow-sm disabled:opacity-50"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
               >
                 Cancelar
               </button>
@@ -1233,19 +1224,9 @@ export default function ProjectManagementPage() {
                 type="button"
                 onClick={confirmDeleteUpdate}
                 disabled={deletingUpdate}
-                className="flex items-center gap-2 rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white shadow-md shadow-amber-950/20 transition hover:bg-amber-800 disabled:opacity-50"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl text-[#DC2626]"
               >
-                {deletingUpdate ? (
-                  <>
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>Excluindo...</span>
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Sim, Excluir Relato</span>
-                  </>
-                )}
+                {deletingUpdate ? "Excluindo..." : "Sim, Excluir Relato"}
               </button>
             </div>
           </div>
@@ -1254,23 +1235,23 @@ export default function ProjectManagementPage() {
 
       {/* Modal Customizado de Edição de Relato do Diário */}
       {editingUpdate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[rgba(45,25,15,0.08)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17]">
                   <Edit className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-serif-editorial text-base font-bold text-stone-900">
+                  <h3 className="font-serif-editorial text-base font-bold text-[#1F140E]">
                     Editar Relato do Diário
                   </h3>
-                  <p className="text-[11px] text-stone-500">Atualize título, fotos ou visibilidade para o cliente</p>
+                  <p className="text-[11px] text-[#856E64]">Atualize título, fotos ou visibilidade para o cliente</p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingUpdate(null)}
-                className="text-stone-400 hover:text-stone-700 p-1"
+                className="text-[#856E64] hover:text-[#1F140E] p-1"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1278,32 +1259,32 @@ export default function ProjectManagementPage() {
 
             <form onSubmit={handleSaveEditUpdate} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-stone-700">Título do Relato *</label>
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Título do Relato *</label>
                 <input
                   type="text"
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2 text-xs text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700">Descrição Detalhada</label>
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Descrição Detalhada</label>
                 <textarea
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3.5 py-2 text-xs text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700">Vincular a uma Etapa</label>
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Vincular a uma Etapa</label>
                 <select
                   value={editStageId}
                   onChange={(e) => setEditStageId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 focus:border-amber-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(45,25,15,0.15)] bg-[#F7F3EE] px-3 py-2 text-xs font-bold text-[#1F140E] focus:border-[#C85A17] focus:outline-none"
                 >
                   <option value="">Geral / Sem etapa específica</option>
                   {project.stages?.map((stage: any) => (
@@ -1316,8 +1297,8 @@ export default function ProjectManagementPage() {
 
               {/* Upload / Gerenciamento de Fotos no Modo Edição */}
               <div>
-                <label className="block text-xs font-medium text-stone-700">Fotos do Relato</label>
-                <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-800/40 bg-amber-50/50 px-4 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100/60">
+                <label className="block text-xs font-bold text-[#1F140E] mb-1">Fotos do Relato</label>
+                <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(200,90,23,0.35)] bg-[#EDE4D8]/50 px-4 py-2.5 text-xs font-bold text-[#C85A17] transition hover:bg-[#EDE4D8]">
                   <ImageIcon className="h-4 w-4" />
                   <span>📸 Adicionar mais fotos</span>
                   <input
@@ -1332,12 +1313,12 @@ export default function ProjectManagementPage() {
                 {editPhotos.length > 0 && (
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {editPhotos.map((photoUrl, idx) => (
-                      <div key={idx} className="group relative h-16 w-full rounded-xl overflow-hidden border border-stone-300">
+                      <div key={idx} className="group relative h-16 w-full rounded-2xl overflow-hidden border border-[rgba(45,25,15,0.15)] shadow-sm">
                         <img src={photoUrl} alt="Preview" className="h-full w-full object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveEditImage(idx)}
-                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-stone-900/80 text-white text-[10px] transition hover:bg-rose-600"
+                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white text-[10px] transition hover:bg-[#DC2626]"
                         >
                           ✕
                         </button>
@@ -1353,25 +1334,25 @@ export default function ProjectManagementPage() {
                   id="editClientVisible"
                   checked={editVisibleToClient}
                   onChange={(e) => setEditVisibleToClient(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 text-amber-900 focus:ring-amber-800"
+                  className="h-4 w-4 rounded border-[rgba(45,25,15,0.2)] text-[#C85A17] focus:ring-[#C85A17]"
                 />
-                <label htmlFor="editClientVisible" className="text-xs text-stone-700">
+                <label htmlFor="editClientVisible" className="text-xs font-bold text-[#1F140E] cursor-pointer">
                   Visível no portal do cliente
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[rgba(45,25,15,0.08)]">
                 <button
                   type="button"
                   onClick={() => setEditingUpdate(null)}
-                  className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                  className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-xl bg-amber-900 px-5 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50"
+                  className="btn-tactile px-5 py-2 text-xs font-bold rounded-xl disabled:opacity-50"
                 >
                   {savingEdit ? "Salvando..." : "Salvar Alterações"}
                 </button>
@@ -1383,44 +1364,44 @@ export default function ProjectManagementPage() {
 
       {/* 🛡️ Modal de Confirmação: Regenerar Magic Link do Cliente */}
       {isRegenerateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm modal-overlay-fade">
+          <div className="card-surface modal-card-slide w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-900 border border-amber-200">
-                  <AlertTriangle className="h-5 w-5 text-amber-800" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE4D8] text-[#C85A17] border border-[rgba(200,90,23,0.3)]">
+                  <AlertTriangle className="h-5 w-5 text-[#C85A17]" />
                 </div>
                 <div>
-                  <h3 className="font-serif-editorial text-base font-bold text-stone-900">
+                  <h3 className="font-serif-editorial text-base font-bold text-[#1F140E]">
                     Regenerar Link do Cliente?
                   </h3>
-                  <p className="text-[11px] text-stone-500">Revogação imediata do link anterior</p>
+                  <p className="text-[11px] text-[#856E64]">Revogação imediata do link anterior</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsRegenerateModalOpen(false)}
-                className="text-stone-400 hover:text-stone-700 p-1"
+                className="text-[#856E64] hover:text-[#1F140E] p-1"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1.5 leading-relaxed">
-              <p className="font-semibold">⚠️ Atenção: Ação Irreversível</p>
+            <div className="rounded-2xl border border-[rgba(200,90,23,0.3)] bg-[#EDE4D8]/60 p-3.5 text-xs text-[#4A2411] space-y-1.5 leading-relaxed">
+              <p className="font-bold">⚠️ Atenção: Ação Irreversível</p>
               <p>
                 Ao gerar um novo link de acesso exclusivo, o link anterior compartilhado com{" "}
                 <strong>{project.clientName || "o cliente"}</strong> deixará de funcionar imediatamente.
               </p>
-              <p className="text-[11px] text-amber-900/80">
+              <p className="text-[11px] text-[#856E64]">
                 Recomendado caso o link tenha sido enviado para a pessoa errada ou vazado em grupos.
               </p>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-stone-100">
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-[rgba(45,25,15,0.08)]">
               <button
                 type="button"
                 onClick={() => setIsRegenerateModalOpen(false)}
-                className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                className="btn-secondary-tactile px-4 py-2 text-xs font-bold rounded-xl"
               >
                 Cancelar
               </button>
@@ -1428,7 +1409,7 @@ export default function ProjectManagementPage() {
                 type="button"
                 disabled={regeneratingToken}
                 onClick={handleRegenerateToken}
-                className="flex items-center gap-1.5 rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-50 shadow-md shadow-amber-950/15"
+                className="btn-tactile flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${regeneratingToken ? "animate-spin" : ""}`} />
                 <span>{regeneratingToken ? "Regenerando..." : "Sim, Gerar Novo Link"}</span>
