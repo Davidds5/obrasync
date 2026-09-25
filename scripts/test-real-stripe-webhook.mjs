@@ -30,10 +30,19 @@ console.log(`Webhook Secret: ${webhookSecret ? webhookSecret.substring(0, 10) + 
 
 async function runTests() {
   try {
-    // 1. Encontrar ou criar um Tenant no banco Neon
-    let tenant = await prisma.tenant.findFirst();
+    // 1. Encontrar ou criar um Tenant no banco Neon (com retry para cold start)
+    let tenant = null;
+    for (let i = 0; i < 5; i++) {
+      try {
+        tenant = await prisma.tenant.findFirst();
+        if (tenant) break;
+      } catch (err) {
+        console.log(`Aguardando banco Neon acordar (tentativa ${i + 1}/5)...`);
+        await new Promise(r => setTimeout(r, 2000));
+      }
+    }
     if (!tenant) {
-      console.error('Nenhum escritório/tenant encontrado no banco Neon.');
+      console.error('Nenhum escritório/tenant encontrado no banco Neon após tentativas.');
       return;
     }
 
