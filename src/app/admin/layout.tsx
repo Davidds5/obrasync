@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { requireSuperAdmin } from "@/lib/auth";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { AdminHeaderNav } from "./AdminHeaderNav";
 
 export const dynamic = "force-dynamic";
 
@@ -40,15 +39,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/dashboard"
-              className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#C85A17]" />
-              <span>Painel Geral</span>
-            </Link>
-          </div>
+          <AdminHeaderNav />
         </div>
       </header>
 

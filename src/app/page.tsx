@@ -37,20 +37,9 @@ export const metadata: Metadata = {
 
 /**
  * 🏛️ Página Raiz do ObraSync (Server Component)
- * - Se o visitante possui sessão ativa (obrasync_session válida), redireciona direto
- *   para o painel de controle (/admin para SUPER_ADMIN ou /dashboard para arquitetos).
- * - Se o visitante não está autenticado, renderiza a Landing Page de alta conversão.
+ * Renderiza sempre a Landing Page principal.
+ * O usuário clica em 'Entrar' e faz login com seu e-mail e senha para acessar seu respectivo painel.
  */
 export default async function Page() {
-  const user = await getCurrentUser();
-
-  if (user) {
-    if (user.role === "SUPER_ADMIN") {
-      redirect("/admin");
-    } else {
-      redirect("/dashboard");
-    }
-  }
-
   return <LandingClientWrapper />;
 }
