@@ -7,7 +7,7 @@ import { handleApiError } from "@/lib/api-response";
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_PDF_SIZE = 25 * 1024 * 1024; // 25MB
 
-type AllowedFileType = "jpeg" | "png" | "pdf";
+type AllowedFileType = "jpeg" | "png" | "webp" | "pdf";
 
 /**
  * Valida a assinatura real dos primeiros bytes do arquivo (Magic Bytes)
@@ -29,6 +29,21 @@ function detectMagicBytes(buffer: Buffer): AllowedFileType | null {
     buffer[3] === 0x47
   ) {
     return "png";
+  }
+
+  // WebP: RIFF (bytes 0-3) .... WEBP (bytes 8-11)
+  if (
+    buffer.length >= 12 &&
+    buffer[0] === 0x52 &&
+    buffer[1] === 0x49 &&
+    buffer[2] === 0x46 &&
+    buffer[3] === 0x46 &&
+    buffer[8] === 0x57 &&
+    buffer[9] === 0x45 &&
+    buffer[10] === 0x42 &&
+    buffer[11] === 0x50
+  ) {
+    return "webp";
   }
 
   // PDF: 25 50 44 46 (%PDF)
@@ -76,7 +91,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Formato de arquivo inválido ou não suportado. Apenas imagens JPEG, PNG ou documentos PDF reais são permitidos.",
+            "Formato de arquivo inválido ou não suportado. Apenas imagens JPEG, PNG, WEBP ou documentos PDF reais são permitidos.",
         },
         { status: 400 }
       );
