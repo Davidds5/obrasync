@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
 import { handleApiError } from "@/lib/api-response";
 import { parseImagesJson } from "@/lib/json-parser";
+import { updateProjectSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -73,31 +75,18 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const body = await req.json();
-    const {
-      name,
-      address,
-      clientName,
-      clientEmail,
-      clientPhone,
-      startDateExpected,
-      endDateExpected,
-      status,
-      coverImageUrl,
-      portalPin,
-      magicTokenExpiresAt,
-    } = body;
+    const rawBody = await req.json();
 
-    const existing = await prisma.project.findFirst({
-      where: { id, tenantId: context.tenant.id },
-    });
+    // 🛡️ Ação Especial: Regeneração Segura de Magic Link do Cliente (não requer validação dos outros campos)
+    if (rawBody.action === "regenerate_token") {
+      const existing = await prisma.project.findFirst({
+        where: { id, tenantId: context.tenant.id },
+      });
 
-    if (!existing) {
-      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
-    }
+      if (!existing) {
+        return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+      }
 
-    // 🛡️ Ação Especial: Regeneração Segura de Magic Link do Cliente
-    if (body.action === "regenerate_token") {
       const newMagicToken = crypto.randomUUID();
       const updatedProject = await prisma.project.update({
         where: { id },
@@ -112,13 +101,48 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       });
     }
 
+    const parseResult = updateProjectSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      return NextResponse.json(
+        { error: parseResult.error.issues[0]?.message || "Dados de atualização inválidos." },
+        { status: 400 }
+      );
+    }
+
+    const {
+      name,
+      address,
+      clientName,
+      clientEmail,
+      clientPhone,
+      startDateExpected,
+      endDateExpected,
+      status,
+      coverImageUrl,
+      portalPin,
+    } = parseResult.data;
+    const { magicTokenExpiresAt } = rawBody;
+
+    const existing = await prisma.project.findFirst({
+      where: { id, tenantId: context.tenant.id },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
+    let hashedPin: string | null | undefined = undefined;
+    if (portalPin !== undefined) {
+      hashedPin = portalPin ? await bcrypt.hash(String(portalPin).trim(), 10) : null;
+    }
+
     const dataToUpdate: Prisma.ProjectUpdateInput = {
       ...(name && { name }),
       ...(address !== undefined && { address }),
       ...(clientName !== undefined && { clientName }),
       ...(clientEmail !== undefined && { clientEmail }),
       ...(clientPhone !== undefined && { clientPhone }),
-      ...(portalPin !== undefined && { portalPin: portalPin ? String(portalPin).trim() : null }),
+      ...(portalPin !== undefined && { portalPin: hashedPin }),
       ...(magicTokenExpiresAt !== undefined && {
         magicTokenExpiresAt: magicTokenExpiresAt ? new Date(magicTokenExpiresAt) : null,
       }),

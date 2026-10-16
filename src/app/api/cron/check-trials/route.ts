@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { sendTenantStatusEmail } from "@/lib/email";
@@ -11,12 +12,32 @@ export const dynamic = "force-dynamic";
  * 1. Alerta D-5 (faltam 5 dias para expirar).
  * 2. Alerta D-1 (falta 1 dia para expirar).
  * 3. Expiração e corte de trial (marca EXPIRED e avisa por e-mail com link de reativação).
+ * 4. LGPD: Purge de logs de acesso (AccessLog) mais antigos que 90 dias.
  */
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || cronSecret.trim().length === 0) {
+    console.error("[Cron] CRON_SECRET não está configurado nas variáveis de ambiente.");
+    return NextResponse.json(
+      { error: "Serviço de cron indisponível: chave de segurança do servidor não configurada." },
+      { status: 500 }
+    );
+  }
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  const authHeader = req.headers.get("authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
+  }
+
+  const providedToken = authHeader.slice(7).trim();
+  const expectedSecretBuffer = Buffer.from(cronSecret.trim());
+  const providedTokenBuffer = Buffer.from(providedToken);
+
+  // Comparação em tempo constante para evitar Timing Attacks
+  if (
+    expectedSecretBuffer.length !== providedTokenBuffer.length ||
+    !crypto.timingSafeEqual(expectedSecretBuffer, providedTokenBuffer)
+  ) {
     return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
   }
 
@@ -116,13 +137,24 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // 4. LGPD: Retenção e Purge de access_logs mais antigos que 90 dias
+    const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+    const purgedLogs = await prismaAdmin.accessLog.deleteMany({
+      where: {
+        createdAt: {
+          lt: ninetyDaysAgo,
+        },
+      },
+    });
+
     return NextResponse.json({
       success: true,
-      message: "Régua de e-mails de trial e expiração processadas com sucesso.",
+      message: "Régua de e-mails de trial, expiração e expurgo LGPD processados com sucesso.",
       stats: {
         d5AlertsSent: d5Tenants.length,
         d1AlertsSent: d1Tenants.length,
         expiredCount: expiredTenantsList.length,
+        purgedAccessLogsCount: purgedLogs.count,
         executedAt: now.toISOString(),
       },
     });

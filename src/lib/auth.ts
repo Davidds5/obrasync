@@ -4,7 +4,11 @@ import { cookies } from "next/headers";
 import { TokenPayload, USER_ROLES } from "@/types";
 import prisma, { prismaAdmin } from "@/lib/prisma";
 
-const JWT_SECRET = process.env.JWT_SECRET || "obra-sync-secret-fallback";
+const rawJwtSecret = process.env.JWT_SECRET;
+if (!rawJwtSecret) {
+  throw new Error("FATAL: JWT_SECRET environment variable is not defined. The application cannot start securely.");
+}
+const JWT_SECRET: string = rawJwtSecret;
 const AUTH_COOKIE_NAME = "obrasync_session";
 
 export async function hashPassword(password: string): Promise<string> {
@@ -21,7 +25,7 @@ export function signToken(payload: TokenPayload): string {
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
+    return (jwt.verify(token, JWT_SECRET) as unknown) as TokenPayload;
   } catch {
     return null;
   }

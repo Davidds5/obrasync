@@ -5,6 +5,8 @@ import { calculateWeightedProgress, getDefaultStages } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/lib/api-response";
 
+import { createProjectSchema } from "@/lib/validations";
+
 interface StageInput {
   name: string;
   order?: number;
@@ -67,7 +69,16 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const rawBody = await req.json();
+    const parseResult = createProjectSchema.safeParse(rawBody);
+
+    if (!parseResult.success) {
+      return NextResponse.json(
+        { error: parseResult.error.issues[0]?.message || "Dados inválidos." },
+        { status: 400 }
+      );
+    }
+
     const {
       name,
       address,
@@ -78,11 +89,7 @@ export async function POST(req: NextRequest) {
       endDateExpected,
       coverImageUrl,
       stages: customStages,
-    } = body;
-
-    if (!name) {
-      return NextResponse.json({ error: "O nome da obra é obrigatório." }, { status: 400 });
-    }
+    } = parseResult.data;
 
     // Validação de Plano Free: limite de 1 obra ativa
     if (context.tenant.plan === "FREE") {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
+import bcrypt from "bcryptjs";
+import prisma, { prismaAdmin } from "@/lib/prisma";
 import { calculateWeightedProgress } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
@@ -68,12 +69,49 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   }
 
   // 🛡️ Validação de PIN de Proteção do Portal (se configurado pela arquiteta)
+  // Estratégia Híbrida: suporta hash bcrypt e texto puro legado com auto-upgrade instantâneo
   if (project.portalPin) {
     const providedPin = req.headers.get("x-portal-pin") || searchParams.get("pin");
-    if (!providedPin || providedPin.trim() !== project.portalPin.trim()) {
+    if (!providedPin) {
       return NextResponse.json(
         {
-          error: "PIN de acesso incorreto ou não fornecido.",
+          error: "PIN de acesso não fornecido.",
+          requiresPin: true,
+          projectName: project.name,
+          tenantName: project.tenant?.name,
+        },
+        { status: 401 }
+      );
+    }
+
+    const trimmedProvided = providedPin.trim();
+    const storedPin = project.portalPin.trim();
+    const isBcrypt = storedPin.startsWith("$2a$") || storedPin.startsWith("$2b$") || storedPin.startsWith("$2y$");
+
+    let isPinValid = false;
+    if (isBcrypt) {
+      isPinValid = await bcrypt.compare(trimmedProvided, storedPin);
+    } else {
+      // Texto puro legado: compara diretamente
+      isPinValid = trimmedProvided === storedPin;
+      // Se válido, faz o auto-upgrade transparente para hash bcrypt sem quebrar o cliente
+      if (isPinValid) {
+        try {
+          const hashed = await bcrypt.hash(trimmedProvided, 10);
+          await prismaAdmin.project.update({
+            where: { id: project.id },
+            data: { portalPin: hashed },
+          });
+        } catch (upgradeErr) {
+          console.warn("[Portal PIN] Erro ao realizar auto-upgrade para bcrypt:", upgradeErr);
+        }
+      }
+    }
+
+    if (!isPinValid) {
+      return NextResponse.json(
+        {
+          error: "PIN de acesso incorreto.",
           requiresPin: true,
           projectName: project.name,
           tenantName: project.tenant?.name,
