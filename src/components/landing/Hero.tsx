@@ -145,14 +145,14 @@ export function Hero({ onOpenRegister }: HeroProps) {
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <img
-                      src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80"
+                      src="/demo/vrf.jpg"
                       alt="Tubulações VRF"
-                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)]"
+                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)] shadow-sm"
                     />
                     <img
-                      src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80"
+                      src="/demo/teto.jpg"
                       alt="Acabamento de teto"
-                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)]"
+                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)] shadow-sm"
                     />
                   </div>
                 </div>
@@ -172,9 +172,9 @@ export function Hero({ onOpenRegister }: HeroProps) {
                   </div>
                   <div className="mt-3">
                     <img
-                      src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=600&q=80"
+                      src="/demo/bancada.jpg"
                       alt="Bancada instalada"
-                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)]"
+                      className="h-24 w-full rounded-xl object-cover border border-[rgba(45,25,15,0.1)] shadow-sm"
                     />
                   </div>
                 </div>
