@@ -26,8 +26,8 @@ export function Hero({ onOpenRegister }: HeroProps) {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[360px] bg-gradient-to-b from-stone-200/40 via-transparent to-transparent blur-3xl pointer-events-none -z-10" />
 
       {/* Selo Arquitetônico Sóbrio */}
-      <div className="inline-flex items-center gap-2 rounded-full border border-stone-200/90 bg-white/90 backdrop-blur-sm px-3.5 py-1 text-xs font-medium text-stone-700 shadow-xs mb-6">
-        <Compass className="h-3.5 w-3.5 text-[#786452]" />
+      <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/90 backdrop-blur-sm px-3.5 py-1 text-xs font-medium text-zinc-700 shadow-xs mb-6">
+        <Compass className="h-3.5 w-3.5 text-zinc-900" />
         <span>Plataforma de Gestão & Diário de Obras para Arquitetura</span>
       </div>
 
@@ -37,7 +37,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
       </h1>
 
       {/* Subtítulo Sóbrio e Preciso */}
-      <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-stone-600 leading-relaxed font-sans">
+      <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-zinc-600 leading-relaxed font-sans">
         Elimine a desordem do WhatsApp. Compartilhe com seus clientes uma revista digital exclusiva com fotos em alta definição, cronograma com pesos reais e relatórios executivos em PDF com sua logomarca.
       </p>
 
@@ -54,12 +54,12 @@ export function Hero({ onOpenRegister }: HeroProps) {
           href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
           className="btn-secondary-tactile w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold"
         >
-          <Eye className="h-4 w-4 text-stone-700" />
+          <Eye className="h-4 w-4 text-zinc-700" />
           <span>Explorar Demonstração ao Vivo</span>
         </Link>
       </div>
 
-      <p className="mt-4 text-[11px] text-stone-500 font-medium">
+      <p className="mt-4 text-[11px] text-zinc-500 font-medium">
         ✓ Sem cartão de crédito • 1 obra ativa inclusa grátis • Configuração em 60 segundos
       </p>
 
@@ -88,8 +88,8 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 onClick={() => setActiveShowcaseTab("diario")}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
                   activeShowcaseTab === "diario"
-                    ? "bg-white text-[#141416] shadow-xs"
-                    : "text-stone-600 hover:text-[#141416]"
+                    ? "bg-white text-zinc-900 shadow-xs"
+                    : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
                 Diário Fotográfico
@@ -98,8 +98,8 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 onClick={() => setActiveShowcaseTab("etapas")}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
                   activeShowcaseTab === "etapas"
-                    ? "bg-white text-[#141416] shadow-xs"
-                    : "text-stone-600 hover:text-[#141416]"
+                    ? "bg-white text-zinc-900 shadow-xs"
+                    : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
                 Cronograma
@@ -108,8 +108,8 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 onClick={() => setActiveShowcaseTab("relatorio")}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
                   activeShowcaseTab === "relatorio"
-                    ? "bg-white text-[#141416] shadow-xs"
-                    : "text-stone-600 hover:text-[#141416]"
+                    ? "bg-white text-zinc-900 shadow-xs"
+                    : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
                 Relatório PDF
@@ -121,7 +121,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
           {activeShowcaseTab === "diario" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                   Linha do Tempo de Visitas Técnicas
                 </span>
                 <span className="rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 border border-emerald-200">
@@ -130,16 +130,16 @@ export function Hero({ onOpenRegister }: HeroProps) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="interactive-card rounded-2xl border border-stone-200/70 bg-[#FBFBFA] p-4 flex flex-col justify-between">
+                <div className="interactive-card rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-4 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-stone-500">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-500">
                       <span>Ontem às 14:30</span>
-                      <span className="font-semibold text-[#786452]">Instalações & Climatização</span>
+                      <span className="font-semibold text-zinc-700">Instalações & Climatização</span>
                     </div>
-                    <h4 className="font-serif-editorial text-base font-bold text-[#141416]">
+                    <h4 className="font-serif-editorial text-base font-bold text-zinc-900">
                       Conclusão dos Dutos VRF no Living
                     </h4>
-                    <p className="text-xs text-stone-600 leading-relaxed">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
                       Toda a tubulação de cobre e drenos foram embutidos sem perfuração da alvenaria estrutural original.
                     </p>
                   </div>
@@ -147,26 +147,26 @@ export function Hero({ onOpenRegister }: HeroProps) {
                     <img
                       src="/demo/vrf.jpg"
                       alt="Tubulações VRF"
-                      className="h-24 w-full rounded-xl object-cover border border-stone-200 shadow-xs"
+                      className="h-24 w-full rounded-xl object-cover border border-zinc-200 shadow-xs"
                     />
                     <img
                       src="/demo/teto.jpg"
                       alt="Acabamento de teto"
-                      className="h-24 w-full rounded-xl object-cover border border-stone-200 shadow-xs"
+                      className="h-24 w-full rounded-xl object-cover border border-zinc-200 shadow-xs"
                     />
                   </div>
                 </div>
 
-                <div className="interactive-card rounded-2xl border border-stone-200/70 bg-[#FBFBFA] p-4 flex flex-col justify-between">
+                <div className="interactive-card rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-4 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-stone-500">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-500">
                       <span>Há 3 dias</span>
-                      <span className="font-semibold text-[#786452]">Marcenaria & Marmoraria</span>
+                      <span className="font-semibold text-zinc-700">Marcenaria & Marmoraria</span>
                     </div>
-                    <h4 className="font-serif-editorial text-base font-bold text-[#141416]">
+                    <h4 className="font-serif-editorial text-base font-bold text-zinc-900">
                       Instalação da Bancada de Quartzo
                     </h4>
-                    <p className="text-xs text-stone-600 leading-relaxed">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
                       Cortes em 45 graus impecáveis na ilha gourmet. Teste de vedação hidráulica 100% aprovado.
                     </p>
                   </div>
@@ -174,7 +174,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
                     <img
                       src="/demo/bancada.jpg"
                       alt="Bancada instalada"
-                      className="h-24 w-full rounded-xl object-cover border border-stone-200 shadow-xs"
+                      className="h-24 w-full rounded-xl object-cover border border-zinc-200 shadow-xs"
                     />
                   </div>
                 </div>
@@ -185,42 +185,42 @@ export function Hero({ onOpenRegister }: HeroProps) {
           {/* Aba 2: Cronograma */}
           {activeShowcaseTab === "etapas" && (
             <div className="space-y-3">
-              <div className="flex justify-between items-center text-xs font-bold text-[#141416]">
+              <div className="flex justify-between items-center text-xs font-bold text-zinc-900">
                 <span>Progresso Ponderado Real</span>
-                <span className="text-[#141416] font-mono text-sm font-bold">74% Concluído</span>
+                <span className="text-zinc-900 font-mono text-sm font-bold">74% Concluído</span>
               </div>
-              <div className="h-3 w-full rounded-full bg-stone-100 overflow-hidden border border-stone-200/60">
-                <div className="h-full bg-gradient-to-r from-[#18181B] to-[#786452] w-[74%] rounded-full" />
+              <div className="h-3 w-full rounded-full bg-zinc-100 overflow-hidden border border-zinc-200">
+                <div className="h-full bg-gradient-to-r from-[#18181B] to-zinc-600 w-[74%] rounded-full" />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                <div className="interactive-item rounded-xl border border-stone-200/70 bg-[#FBFBFA] p-3 flex items-center justify-between">
+                <div className="interactive-item rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#141416]">Demolições & Alvenaria</span>
-                    <p className="text-[10px] text-stone-500">Peso 4 • 100% Concluído</p>
+                    <span className="text-xs font-bold text-zinc-900">Demolições & Alvenaria</span>
+                    <p className="text-[10px] text-zinc-500">Peso 4 • 100% Concluído</p>
                   </div>
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 </div>
-                <div className="interactive-item rounded-xl border border-stone-200/70 bg-[#FBFBFA] p-3 flex items-center justify-between">
+                <div className="interactive-item rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#141416]">Instalações Hidráulicas</span>
-                    <p className="text-[10px] text-stone-500">Peso 3 • 100% Concluído</p>
+                    <span className="text-xs font-bold text-zinc-900">Instalações Hidráulicas</span>
+                    <p className="text-[10px] text-zinc-500">Peso 3 • 100% Concluído</p>
                   </div>
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 </div>
-                <div className="interactive-item rounded-xl border border-stone-200/70 bg-white p-3 flex items-center justify-between">
+                <div className="interactive-item rounded-xl border border-zinc-200/80 bg-white p-3 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#141416]">Marcenaria & Móveis Planejados</span>
-                    <p className="text-[10px] text-[#786452] font-bold">Peso 4 • 45% Concluído</p>
+                    <span className="text-xs font-bold text-zinc-900">Marcenaria & Móveis Planejados</span>
+                    <p className="text-[10px] text-zinc-700 font-bold">Peso 4 • 45% Concluído</p>
                   </div>
                   <Clock className="h-4 w-4 text-amber-600" />
                 </div>
-                <div className="interactive-item rounded-xl border border-stone-200/70 bg-white p-3 flex items-center justify-between">
+                <div className="interactive-item rounded-xl border border-zinc-200/80 bg-white p-3 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#141416]">Pintura & Acabamentos Finos</span>
-                    <p className="text-[10px] text-stone-500">Peso 2 • Aguardando Marcenaria</p>
+                    <span className="text-xs font-bold text-zinc-900">Pintura & Acabamentos Finos</span>
+                    <p className="text-[10px] text-zinc-500">Peso 2 • Aguardando Marcenaria</p>
                   </div>
-                  <span className="text-[10px] font-bold text-stone-500">Fase 5/6</span>
+                  <span className="text-[10px] font-bold text-zinc-500">Fase 5/6</span>
                 </div>
               </div>
             </div>

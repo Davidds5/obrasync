@@ -235,39 +235,39 @@ export default function ClientPortalPage() {
         </div>
 
         {/* Abas Estilo Feed Mobile-Friendly com Física Tátil */}
-        <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-stone-100 p-1.5 shadow-inner border border-stone-200/60">
+        <div className="mt-6 grid grid-cols-3 gap-1.5 rounded-2xl bg-zinc-100 p-1.5 border border-zinc-200">
           <button
             onClick={() => setActiveTab("feed")}
             className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "feed"
-                ? "bg-white text-[#1F140E] shadow-sm"
-                : "text-[#5C453B] hover:text-[#1F140E]"
+                ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/60"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            <span>📸 Diário</span>
-            <span className="opacity-80">({project.updates?.length || 0})</span>
+            <span>Diário</span>
+            <span className="opacity-80 font-mono">({project.updates?.length || 0})</span>
           </button>
           <button
             onClick={() => setActiveTab("stages")}
             className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "stages"
-                ? "bg-white text-[#1F140E] shadow-sm"
-                : "text-[#5C453B] hover:text-[#1F140E]"
+                ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/60"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            <span>📋 Etapas</span>
-            <span className="opacity-80">({project.stages?.length || 0})</span>
+            <span>Etapas</span>
+            <span className="opacity-80 font-mono">({project.stages?.length || 0})</span>
           </button>
           <button
             onClick={() => setActiveTab("documents")}
-            className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-xl py-2 px-1 text-[11px] sm:text-xs font-bold transition text-center ${
               activeTab === "documents"
-                ? "bg-amber-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/60"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            <span>📁 Plantas</span>
-            <span className="opacity-80">({project.documents?.length || 0})</span>
+            <span>Plantas</span>
+            <span className="opacity-80 font-mono">({project.documents?.length || 0})</span>
           </button>
         </div>
 

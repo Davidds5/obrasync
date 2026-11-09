@@ -31,7 +31,7 @@ export function AdminHeaderNav() {
         className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl"
         title="Voltar para a página inicial (Landing Page)"
       >
-        <ArrowLeft className="h-3.5 w-3.5 text-[#C85A17]" />
+        <ArrowLeft className="h-3.5 w-3.5 text-zinc-700" />
         <span>Página Inicial</span>
       </Link>
 
@@ -39,7 +39,7 @@ export function AdminHeaderNav() {
       <button
         onClick={handleLogout}
         disabled={loggingOut}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-[rgba(45,25,15,0.12)] bg-white text-[#856E64] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all duration-150 cursor-pointer disabled:opacity-50"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all duration-150 cursor-pointer disabled:opacity-50"
         title="Encerrar sessão"
       >
         <LogOut className="h-3.5 w-3.5" />

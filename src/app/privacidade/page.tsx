@@ -10,18 +10,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#292524] selection:bg-[#FDBA74] selection:text-[#7C2D12]">
+    <div className="min-h-screen bg-gradient-to-b from-white via-zinc-50 to-zinc-100 text-zinc-900 selection:bg-[#18181B] selection:text-white">
       {/* Topo / Header */}
-      <header className="border-b border-[rgba(45,25,15,0.08)] bg-white/80 backdrop-blur-md sticky top-0 z-30">
+      <header className="border-b border-zinc-200 bg-white/80 backdrop-blur-md sticky top-0 z-30">
         <div className="mx-auto max-w-4xl px-4 py-4 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#5C453B] hover:text-[#C85A17] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Voltar ao Início</span>
           </Link>
-          <span className="text-[11px] font-mono text-[#856E64] bg-[#F7F3EE] px-2.5 py-1 rounded-full border border-[rgba(45,25,15,0.08)]">
+          <span className="text-[11px] font-mono text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-full border border-zinc-200">
             Versão Vigente: {PRIVACY_POLICY_VERSION}
           </span>
         </div>
@@ -29,18 +29,18 @@ export default function PrivacyPolicyPage() {
 
       {/* Conteúdo Principal */}
       <main className="mx-auto max-w-4xl px-4 py-12">
-        <div className="rounded-2xl border border-[rgba(45,25,15,0.12)] bg-white p-8 sm:p-12 shadow-sm space-y-8">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-8 sm:p-12 shadow-sm space-y-8">
           
           {/* Título & Introdução */}
-          <div className="border-b border-[rgba(45,25,15,0.08)] pb-6">
-            <div className="flex items-center gap-2.5 text-[#C85A17] mb-2">
+          <div className="border-b border-zinc-200 pb-6">
+            <div className="flex items-center gap-2.5 text-zinc-900 mb-2">
               <ShieldCheck className="h-6 w-6" />
               <span className="text-xs font-bold uppercase tracking-wider">Privacidade & Proteção de Dados</span>
             </div>
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#1F140E]">
+            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold text-zinc-900">
               Política de Privacidade
             </h1>
-            <p className="mt-2 text-xs text-[#856E64]">
+            <p className="mt-2 text-xs text-zinc-500">
               Última atualização: 01 de novembro de 2026 • Em conformidade com a Lei Geral de Proteção de Dados (Lei Federal nº 13.709/2018 — LGPD).
             </p>
           </div>
@@ -58,15 +58,15 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 1 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E] flex items-center gap-2">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900] flex items-center gap-2">
               <span>1. Identificação do Controlador</span>
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               A plataforma <strong>ObraSync</strong> é operada e disponibilizada por <strong>{LEGAL_COMPANY_NAME}</strong>, inscrita no CNPJ sob o nº <strong>[REVISAR COM ADVOGADO: 00.000.000/0001-00]</strong>, com sede em <strong>[REVISAR COM ADVOGADO: Endereço completo da sede social]</strong>, doravante denominada simplesmente como &quot;Controlador&quot; ou &quot;ObraSync&quot;.
             </p>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               Para assuntos relacionados à privacidade e ao exercício de direitos dos titulares de dados, o Encarregado pelo Tratamento de Dados Pessoais (DPO) pode ser acionado diretamente pelo canal:{" "}
-              <a href={`mailto:${DPO_CONTACT_EMAIL}`} className="font-bold text-[#C85A17] underline">
+              <a href={`mailto:${DPO_CONTACT_EMAIL}`} className="font-bold text-[#18181B] underline">
                 {DPO_CONTACT_EMAIL}
               </a>.
             </p>
@@ -74,13 +74,13 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 2 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               2. Dados Coletados e Formas de Coleta
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               A coleta de dados restringe-se estritamente ao necessário para a prestação dos serviços contratados (princípio da necessidade e minimização da LGPD, Art. 6º, III):
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#5C453B]">
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[text-zinc-600]">
               <li>
                 <strong>Dados Cadastrais da Arquiteta/Equipe:</strong> Nome completo, endereço de e-mail corporativo, nome do escritório, senha criptografada (hash irreversible bcrypt com salt de 10 rounds), data e versão de aceite dos termos.
               </li>
@@ -98,18 +98,18 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 3 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               3. Finalidades e Bases Legais de Tratamento
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border border-[rgba(45,25,15,0.1)] rounded-lg">
-                <thead className="bg-[#F7F3EE] text-[#1F140E] font-bold">
+                <thead className="bg-[#F4F4F5] text-[text-zinc-900] font-bold">
                   <tr>
                     <th className="p-2.5 border-b border-[rgba(45,25,15,0.1)]">Finalidade</th>
                     <th className="p-2.5 border-b border-[rgba(45,25,15,0.1)]">Base Legal (LGPD)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(45,25,15,0.06)] text-[#5C453B]">
+                <tbody className="divide-y divide-[rgba(45,25,15,0.06)] text-[text-zinc-600]">
                   <tr>
                     <td className="p-2.5">Criação de conta, gestão de login, emissão de sessões autenticadas e suporte</td>
                     <td className="p-2.5 font-medium">Execução de Contrato (Art. 7º, V)</td>
@@ -133,13 +133,13 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 4 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               4. Compartilhamento com Subprocessadores de Dados
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               Para a operacionalização segura da infraestrutura em nuvem, o ObraSync compartilha dados com operadores terceirizados especializados, mantendo contratos com rigorosos padrões de segurança da informação:
             </p>
-            <ul className="list-disc pl-5 space-y-2 text-xs text-[#5C453B]">
+            <ul className="list-disc pl-5 space-y-2 text-xs text-[text-zinc-600]">
               <li>
                 <strong>Stripe Inc. (EUA/Global):</strong> Processador de pagamentos, cobrança e checkout seguro. O ObraSync não armazena dados de cartão de crédito em seus servidores.
               </li>
@@ -160,13 +160,13 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 5 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               5. Retenção, Descarte e Exclusão de Dados
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               Os dados pessoais são retidos apenas pelo período necessário ao cumprimento das finalidades pactuadas:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#5C453B]">
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-[text-zinc-600]">
               <li>
                 <strong>Logs de Acesso à Plataforma:</strong> Anonimizados na entrada e excluídos permanentemente por rotina automatizada a cada <strong>90 dias</strong> (retenção máxima).
               </li>
@@ -178,30 +178,30 @@ export default function PrivacyPolicyPage() {
 
           {/* Seção 6 */}
           <section className="space-y-3">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               6. Direitos do Titular de Dados
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               Em estrita conformidade com o Artigo 18 da LGPD, você tem direito a solicitar a qualquer momento:
             </p>
-            <ol className="list-decimal pl-5 space-y-1 text-xs text-[#5C453B]">
+            <ol className="list-decimal pl-5 space-y-1 text-xs text-[text-zinc-600]">
               <li>Confirmação da existência de tratamento e acesso aos dados pessoais;</li>
               <li>Correção de dados incompletos, inexatos ou desatualizados;</li>
               <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade;</li>
               <li>Portabilidade dos dados a outro fornecedor de serviço;</li>
               <li>Revogação do consentimento e eliminação completa dos dados pessoais tratados.</li>
             </ol>
-            <p className="text-xs text-[#5C453B]">
+            <p className="text-xs text-[text-zinc-600]">
               Para exercer qualquer destes direitos, basta enviar uma mensagem formal para <strong>{DPO_CONTACT_EMAIL}</strong>. As solicitações serão atendidas no prazo legal de até 15 (quinze) dias.
             </p>
           </section>
 
           {/* Seção 7 */}
           <section className="space-y-3 border-t border-[rgba(45,25,15,0.08)] pt-6">
-            <h2 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[text-zinc-900]">
               7. Foro de Eleição
             </h2>
-            <p className="text-xs leading-relaxed text-[#5C453B]">
+            <p className="text-xs leading-relaxed text-[text-zinc-600]">
               Esta Política é regida e interpretada exclusivamente segundo as leis da República Federativa do Brasil. Para a resolução de eventuais litígios oriundos deste instrumento, fica eleito o Foro da <strong>{LEGAL_JURISDICTION}</strong>, com renúncia expressa a qualquer outro, por mais privilegiado que seja.
             </p>
           </section>

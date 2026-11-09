@@ -25,11 +25,11 @@ export function AdminTenantsTable({
     <section className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-[#1F140E] flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-[#C85A17]" />
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
+            <Building2 className="h-5 w-5 text-zinc-800" />
             <span>Escritórios & Clientes Cadastrados</span>
           </h2>
-          <p className="text-xs text-[#856E64]">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
+          <p className="text-xs text-zinc-500">Gerencie planos, estenda períodos de teste ou bloqueie contas</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -37,7 +37,7 @@ export function AdminTenantsTable({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[rgba(45,25,15,0.15)] bg-white px-3 py-2 text-xs font-bold text-[#1F140E] focus:outline-none shadow-sm"
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 focus:outline-none shadow-xs"
           >
             <option value="">Todos os Status</option>
             <option value="TRIAL">Em Teste (Trial)</option>
@@ -49,11 +49,11 @@ export function AdminTenantsTable({
       </div>
 
       {/* Tabela de Escritórios (Desktop) / Cards (Mobile) */}
-      <div className="card-surface rounded-3xl overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-zinc-200/90">
         {/* VISUALIZAÇÃO MOBILE */}
-        <div className="divide-y divide-[rgba(45,25,15,0.08)] md:hidden">
+        <div className="divide-y divide-zinc-100 md:hidden">
           {tenants.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#856E64]">
+            <div className="py-8 text-center text-xs text-zinc-500">
               Nenhum escritório cadastrado.
             </div>
           ) : (
@@ -67,14 +67,14 @@ export function AdminTenantsTable({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <div
-                        className="h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-sm"
-                        style={{ backgroundColor: t.brandColor || "#C85A17" }}
+                        className="h-10 w-10 shrink-0 rounded-xl flex items-center justify-center font-bold text-sm text-white shadow-xs"
+                        style={{ backgroundColor: t.brandColor || "#18181B" }}
                       >
                         {t.name[0]}
                       </div>
                       <div>
-                        <p className="font-bold text-[#1F140E] text-sm leading-tight">{t.name}</p>
-                        <p className="text-xs text-[#856E64] mt-0.5">
+                        <p className="font-bold text-zinc-900 text-sm leading-tight">{t.name}</p>
+                        <p className="text-xs text-zinc-500 mt-0.5">
                           {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
                         </p>
                       </div>
@@ -87,13 +87,13 @@ export function AdminTenantsTable({
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                         t.isOnline
-                          ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
-                          : "bg-[#F7F3EE] text-[#856E64] border-[rgba(45,25,15,0.1)]"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-zinc-50 text-zinc-500 border-zinc-200"
                       }`}
                     >
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          t.isOnline ? "bg-[#15803D] animate-pulse" : "bg-stone-400"
+                          t.isOnline ? "bg-emerald-600 animate-pulse" : "bg-zinc-400"
                         }`}
                       />
                       {t.lastSeenText}
@@ -102,12 +102,12 @@ export function AdminTenantsTable({
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                         isBlocked
-                          ? "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
+                          ? "bg-rose-50 text-rose-700 border-rose-200"
                           : isPro
-                          ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : t.status === "EXPIRED"
-                          ? "bg-stone-100 text-stone-600 border-stone-300"
-                          : "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
+                          ? "bg-zinc-100 text-zinc-600 border-zinc-200"
+                          : "bg-zinc-100 text-zinc-800 border-zinc-200"
                       }`}
                     >
                       {isBlocked
@@ -121,32 +121,32 @@ export function AdminTenantsTable({
 
                     {/* Contador de Dias */}
                     {isPro ? (
-                      <span className="text-[11px] text-[#15803D] font-semibold bg-[#EBF7EE] px-2.5 py-1 rounded-full border border-[rgba(21,128,61,0.25)]">
+                      <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                         Assinatura Ativa
                       </span>
                     ) : t.daysRemainingTrial !== null ? (
                       <span
                         className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                           t.daysRemainingTrial > 5
-                            ? "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
-                            : "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
+                            ? "bg-zinc-100 text-zinc-800 border-zinc-200"
+                            : "bg-rose-50 text-rose-700 border-rose-200"
                         }`}
                       >
                         {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
                       </span>
                     ) : null}
 
-                    <span className="text-[11px] font-bold text-[#5C453B] bg-[#EDE4D8] px-2.5 py-1 rounded-full">
+                    <span className="text-[11px] font-bold text-zinc-700 bg-zinc-100 px-2.5 py-1 rounded-full border border-zinc-200">
                       {t.totalProjects} obra(s)
                     </span>
                   </div>
 
                   {/* Botões de Ação Mobile */}
-                  <div className="flex items-center gap-2 pt-2 border-t border-[rgba(45,25,15,0.08)]">
+                  <div className="flex items-center gap-2 pt-2 border-t border-zinc-100">
                     <button
                       onClick={() => onOpenConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                       disabled={actionLoading === `extend-${t.id}`}
-                      className="btn-secondary-tactile flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-xl text-[#C85A17]"
+                      className="btn-secondary-tactile flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-xl text-zinc-800"
                     >
                       <PlusCircle className="h-3.5 w-3.5" />
                       <span>+30 Dias</span>
@@ -167,7 +167,7 @@ export function AdminTenantsTable({
                       onClick={() => onOpenConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                       disabled={actionLoading === `block-${t.id}`}
                       className={`btn-secondary-tactile flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold ${
-                        isBlocked ? "text-[#1F140E]" : "text-[#DC2626]"
+                        isBlocked ? "text-zinc-900" : "text-rose-600 hover:bg-rose-50 border-rose-200"
                       }`}
                       title={isBlocked ? "Desbloquear" : "Bloquear"}
                     >
@@ -183,7 +183,7 @@ export function AdminTenantsTable({
         {/* VISUALIZAÇÃO DESKTOP */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-xs">
-            <thead className="border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE] text-[#856E64] uppercase tracking-wider font-bold">
+            <thead className="border-b border-zinc-200 bg-zinc-50/80 text-zinc-600 uppercase tracking-wider font-bold">
               <tr>
                 <th className="py-4 px-5">Escritório & Arquiteta</th>
                 <th className="py-4 px-5">Conexão / Atividade</th>
@@ -193,10 +193,10 @@ export function AdminTenantsTable({
                 <th className="py-4 px-5 text-right">Ações Rápidas</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(45,25,15,0.06)] text-[#1F140E]">
+            <tbody className="divide-y divide-zinc-100 text-zinc-900">
               {tenants.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#856E64]">
+                  <td colSpan={6} className="py-8 text-center text-zinc-500">
                     Nenhum escritório cadastrado.
                   </td>
                 </tr>
@@ -206,19 +206,19 @@ export function AdminTenantsTable({
                   const isPro = t.plan === "PRO" && t.status === "ACTIVE";
 
                   return (
-                    <tr key={t.id} className="hover:bg-[#FAF7F2] transition">
+                    <tr key={t.id} className="hover:bg-zinc-50/60 transition">
                       {/* Escritório & Arquiteta */}
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-3">
                           <div
-                            className="h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center font-bold text-sm text-white shadow-sm"
-                            style={{ backgroundColor: t.brandColor || "#C85A17" }}
+                            className="h-10 w-10 shrink-0 rounded-xl flex items-center justify-center font-bold text-sm text-white shadow-xs"
+                            style={{ backgroundColor: t.brandColor || "#18181B" }}
                           >
                             {t.name[0]}
                           </div>
                           <div>
-                            <p className="font-bold text-[#1F140E] text-sm">{t.name}</p>
-                            <p className="text-xs text-[#856E64]">
+                            <p className="font-bold text-zinc-900 text-sm">{t.name}</p>
+                            <p className="text-xs text-zinc-500">
                               {t.owner ? `${t.owner.name} (${t.owner.email})` : "Sem dono associado"}
                             </p>
                           </div>
@@ -231,13 +231,13 @@ export function AdminTenantsTable({
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                               t.isOnline
-                                ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
-                                : "bg-[#F7F3EE] text-[#856E64] border-[rgba(45,25,15,0.1)]"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-zinc-50 text-zinc-500 border-zinc-200"
                             }`}
                           >
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                t.isOnline ? "bg-[#15803D] animate-pulse" : "bg-stone-400"
+                                t.isOnline ? "bg-emerald-600 animate-pulse" : "bg-zinc-400"
                               }`}
                             />
                             {t.lastSeenText}
@@ -250,12 +250,12 @@ export function AdminTenantsTable({
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
                             isBlocked
-                              ? "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
                               : isPro
-                              ? "bg-[#EBF7EE] text-[#15803D] border-[rgba(21,128,61,0.25)]"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : t.status === "EXPIRED"
-                              ? "bg-stone-100 text-stone-600 border-stone-300"
-                              : "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
+                              ? "bg-zinc-100 text-zinc-600 border-zinc-200"
+                              : "bg-zinc-100 text-zinc-800 border-zinc-200"
                           }`}
                         >
                           {isBlocked
@@ -271,26 +271,26 @@ export function AdminTenantsTable({
                       {/* Período de Testes */}
                       <td className="py-4 px-5">
                         {isPro ? (
-                          <span className="text-xs text-[#15803D] font-bold">Assinatura Ativa</span>
+                          <span className="text-xs text-emerald-700 font-bold">Assinatura Ativa</span>
                         ) : t.daysRemainingTrial !== null ? (
                           <span
                             className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full border ${
                               t.daysRemainingTrial > 5
-                                ? "bg-[#EDE4D8] text-[#C85A17] border-[rgba(200,90,23,0.3)]"
-                                : "bg-[#FDECEC] text-[#DC2626] border-[rgba(220,38,38,0.25)]"
+                                ? "bg-zinc-100 text-zinc-800 border-zinc-200"
+                                : "bg-rose-50 text-rose-700 border-rose-200"
                             }`}
                           >
                             {t.daysRemainingTrial > 0 ? `${t.daysRemainingTrial} dias restantes` : "Expirou"}
                           </span>
                         ) : (
-                          <span className="text-xs text-[#856E64]">-</span>
+                          <span className="text-xs text-zinc-500">-</span>
                         )}
                       </td>
 
                       {/* Obras */}
                       <td className="py-4 px-5">
-                        <span className="font-bold text-[#1F140E]">{t.totalProjects}</span>
-                        <span className="text-[#856E64] ml-1">cadastrada(s)</span>
+                        <span className="font-bold text-zinc-900">{t.totalProjects}</span>
+                        <span className="text-zinc-500 ml-1">cadastrada(s)</span>
                       </td>
 
                       {/* Ações Rápidas */}
@@ -300,7 +300,7 @@ export function AdminTenantsTable({
                           <button
                             onClick={() => onOpenConfirmModal("EXTEND_TRIAL", t.id, t.name)}
                             disabled={actionLoading === `extend-${t.id}`}
-                            className="btn-secondary-tactile flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold rounded-xl text-[#C85A17]"
+                            className="btn-secondary-tactile flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold rounded-xl text-zinc-800"
                             title="Adicionar mais 30 dias de teste"
                           >
                             <PlusCircle className="h-3.5 w-3.5" />
@@ -325,7 +325,7 @@ export function AdminTenantsTable({
                             onClick={() => onOpenConfirmModal(isBlocked ? "UNBLOCK" : "BLOCK", t.id, t.name)}
                             disabled={actionLoading === `block-${t.id}`}
                             className={`btn-secondary-tactile flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold rounded-xl ${
-                              isBlocked ? "text-[#1F140E]" : "text-[#DC2626]"
+                              isBlocked ? "text-zinc-900" : "text-rose-600 hover:bg-rose-50 border-rose-200"
                             }`}
                             title={isBlocked ? "Desbloquear escritório" : "Bloquear escritório"}
                           >

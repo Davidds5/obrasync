@@ -50,19 +50,19 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-rose-200">
-        <div className="flex items-center justify-between border-b border-rose-100 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-zinc-200">
+        <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
           <div className="flex items-center gap-2 text-rose-600">
             <ShieldAlert className="h-5 w-5" />
-            <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+            <h3 className="font-serif-editorial text-lg font-bold text-zinc-900">
               Excluir Minha Conta (LGPD)
             </h3>
           </div>
           <button
             onClick={onClose}
             disabled={loading}
-            className="text-stone-400 hover:text-stone-700 p-1"
+            className="text-zinc-400 hover:text-zinc-700 p-1"
             aria-label="Fechar"
           >
             <X className="h-5 w-5" />
@@ -89,7 +89,7 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
 
         <form onSubmit={handleDelete} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-bold text-[#1F140E]">
+            <label className="block text-xs font-bold text-zinc-900">
               Confirme sua senha de acesso:
             </label>
             <input
@@ -97,14 +97,14 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
               placeholder="Sua senha atual"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs text-stone-900 focus:border-rose-500 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-rose-500 focus:outline-none"
             />
           </div>
 
-          <div className="text-center text-[11px] text-stone-400 font-medium">ou</div>
+          <div className="text-center text-[11px] text-zinc-400 font-medium">ou</div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1F140E]">
+            <label className="block text-xs font-bold text-zinc-900">
               Digite <span className="font-mono text-rose-600 font-black">EXCLUIR</span> para confirmar:
             </label>
             <input
@@ -112,7 +112,7 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
               placeholder="EXCLUIR"
               value={confirmationText}
               onChange={(e) => setConfirmationText(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs text-stone-900 focus:border-rose-500 focus:outline-none font-mono"
+              className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-rose-500 focus:outline-none font-mono"
             />
           </div>
 

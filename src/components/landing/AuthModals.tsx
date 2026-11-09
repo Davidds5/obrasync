@@ -107,17 +107,17 @@ export function AuthModals({
       {/* Modal: Login */}
       {isLoginOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4 backdrop-blur-sm modal-overlay-fade">
-          <div className="w-full max-w-md card-surface rounded-2xl p-6 shadow-2xl modal-card-slide bg-white">
-            <div className="flex items-center justify-between border-b border-[rgba(45,25,15,0.1)] pb-3">
+          <div className="w-full max-w-md rounded-2xl p-6 shadow-2xl modal-card-slide bg-white border border-zinc-200">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
               <div>
-                <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+                <h3 className="font-serif-editorial text-lg font-bold text-zinc-900">
                   Acessar Escritório
                 </h3>
-                <p className="text-[11px] text-[#856E64]">Entre com seu e-mail cadastrado</p>
+                <p className="text-[11px] text-zinc-500">Entre com seu e-mail cadastrado</p>
               </div>
               <button
                 onClick={onCloseLogin}
-                className="text-[#856E64] hover:text-[#1F140E] p-1"
+                className="text-zinc-400 hover:text-zinc-900 p-1"
                 aria-label="Fechar"
               >
                 <X className="h-5 w-5" />
@@ -132,26 +132,26 @@ export function AuthModals({
 
             <form onSubmit={handleLogin} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#1F140E]">E-mail</label>
+                <label className="block text-xs font-bold text-zinc-900">E-mail</label>
                 <input
                   type="email"
                   required
                   placeholder="seuemail@escritorio.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#141416]">Senha</label>
+                <label className="block text-xs font-bold text-zinc-900">Senha</label>
                 <input
                   type="password"
                   required
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
@@ -172,7 +172,7 @@ export function AuthModals({
                     setErrorMsg("");
                     onSwitchToRegister();
                   }}
-                  className="text-xs text-stone-600 hover:text-[#141416] font-medium"
+                  className="text-xs text-zinc-600 hover:text-zinc-900 font-medium"
                 >
                   Novo por aqui? <span className="font-bold underline">Criar conta gratuita</span>
                 </button>
@@ -184,18 +184,18 @@ export function AuthModals({
 
       {/* Modal: Registro */}
       {isRegisterOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4 backdrop-blur-sm modal-overlay-fade">
-          <div className="w-full max-w-md card-surface rounded-2xl p-6 shadow-2xl modal-card-slide bg-white">
-            <div className="flex items-center justify-between border-b border-[rgba(45,25,15,0.1)] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 p-4 backdrop-blur-sm modal-overlay-fade">
+          <div className="w-full max-w-md rounded-2xl p-6 shadow-2xl modal-card-slide bg-white border border-zinc-200">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
               <div>
-                <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
+                <h3 className="font-serif-editorial text-lg font-bold text-zinc-900">
                   Criar Conta no ObraSync
                 </h3>
-                <p className="text-[11px] text-[#856E64]">1 obra ativa inclusa no plano gratuito</p>
+                <p className="text-[11px] text-zinc-500">1 obra ativa inclusa no plano gratuito</p>
               </div>
               <button
                 onClick={onCloseRegister}
-                className="text-[#856E64] hover:text-[#1F140E] p-1"
+                className="text-zinc-400 hover:text-zinc-900 p-1"
                 aria-label="Fechar"
               >
                 <X className="h-5 w-5" />
@@ -210,7 +210,7 @@ export function AuthModals({
 
             <form onSubmit={handleRegister} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#1F140E]">
+                <label className="block text-xs font-bold text-zinc-900">
                   Nome do Escritório / Arquiteto
                 </label>
                 <input
@@ -219,43 +219,43 @@ export function AuthModals({
                   placeholder="Ex: Studio Rios Arquitetura"
                   value={officeName}
                   onChange={(e) => setOfficeName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#141416]">Seu Nome Completo</label>
+                <label className="block text-xs font-bold text-zinc-900">Seu Nome Completo</label>
                 <input
                   type="text"
                   required
                   placeholder="Ex: Mariana Rios"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#141416]">E-mail Profissional</label>
+                <label className="block text-xs font-bold text-zinc-900">E-mail Profissional</label>
                 <input
                   type="email"
                   required
                   placeholder="seuemail@escritorio.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#141416]">Senha de Acesso</label>
+                <label className="block text-xs font-bold text-zinc-900">Senha de Acesso</label>
                 <input
                   type="password"
                   required
                   placeholder="Mínimo 6 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-[#141416] placeholder-stone-400 focus:border-[#141416] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
@@ -267,17 +267,17 @@ export function AuthModals({
                   required
                   checked={acceptTerms}
                   onChange={(e) => setAcceptTerms(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-stone-300 text-[#18181B] focus:ring-[#18181B] cursor-pointer"
+                  className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-[#18181B] focus:ring-[#18181B] cursor-pointer"
                 />
                 <label
                   htmlFor="acceptTermsModal"
-                  className="text-[11px] text-stone-600 leading-snug cursor-pointer select-none"
+                  className="text-[11px] text-zinc-600 leading-snug cursor-pointer select-none"
                 >
                   Li e concordo com os{" "}
                   <Link
                     href="/termos"
                     target="_blank"
-                    className="font-bold underline text-[#141416] hover:text-[#786452]"
+                    className="font-bold underline text-zinc-900 hover:text-zinc-600"
                   >
                     Termos de Uso
                   </Link>{" "}
@@ -285,7 +285,7 @@ export function AuthModals({
                   <Link
                     href="/privacidade"
                     target="_blank"
-                    className="font-bold underline text-[#141416] hover:text-[#786452]"
+                    className="font-bold underline text-zinc-900 hover:text-zinc-600"
                   >
                     Política de Privacidade
                   </Link>{" "}
@@ -310,7 +310,7 @@ export function AuthModals({
                     setErrorMsg("");
                     onSwitchToLogin();
                   }}
-                  className="text-xs text-stone-600 hover:text-[#141416] font-medium"
+                  className="text-xs text-zinc-600 hover:text-zinc-900 font-medium"
                 >
                   Já tem conta criada? <span className="font-bold underline">Entrar no painel</span>
                 </button>

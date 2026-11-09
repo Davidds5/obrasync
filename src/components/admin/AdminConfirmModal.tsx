@@ -25,11 +25,11 @@ export function AdminConfirmModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm modal-overlay-fade">
-      <div className="card-surface modal-card-slide relative w-full max-w-md rounded-3xl p-6 space-y-4">
+      <div className="bg-white modal-card-slide relative w-full max-w-md rounded-2xl p-6 space-y-4 border border-zinc-200 shadow-2xl">
         {/* Botão Fechar */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-[#856E64] hover:text-[#1F140E]"
+          className="absolute top-5 right-5 text-zinc-400 hover:text-zinc-900"
         >
           <X className="h-5 w-5" />
         </button>
@@ -37,12 +37,12 @@ export function AdminConfirmModal({
         {/* Ícone e Título */}
         <div className="flex items-center gap-3">
           <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
               confirmButtonColor === "rose"
-                ? "bg-[#FDECEC] text-[#DC2626]"
+                ? "bg-rose-50 text-rose-600 border-rose-200"
                 : confirmButtonColor === "emerald"
-                ? "bg-[#EBF7EE] text-[#15803D]"
-                : "bg-[#EDE4D8] text-[#C85A17]"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-zinc-100 text-zinc-800 border-zinc-200"
             }`}
           >
             {confirmButtonColor === "rose" ? (
@@ -52,19 +52,19 @@ export function AdminConfirmModal({
             )}
           </div>
           <div>
-            <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E] leading-tight">
+            <h3 className="font-serif-editorial text-lg font-bold text-zinc-900 leading-tight">
               {title}
             </h3>
           </div>
         </div>
 
         {/* Descrição com Informações Claras */}
-        <p className="text-xs text-[#5C453B] leading-relaxed">
+        <p className="text-xs text-zinc-600 leading-relaxed">
           {description}
         </p>
 
         {/* Botões de Ação */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[rgba(45,25,15,0.08)]">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-100">
           <button
             type="button"
             onClick={onClose}
@@ -78,9 +78,9 @@ export function AdminConfirmModal({
             onClick={onConfirm}
             className={`px-4 py-2 text-xs font-bold rounded-xl shadow-md transition text-white ${
               confirmButtonColor === "rose"
-                ? "bg-[#DC2626] hover:bg-[#B91C1C]"
+                ? "bg-rose-600 hover:bg-rose-700"
                 : confirmButtonColor === "emerald"
-                ? "bg-[#15803D] hover:bg-[#166534]"
+                ? "bg-emerald-700 hover:bg-emerald-800"
                 : "btn-tactile"
             }`}
           >

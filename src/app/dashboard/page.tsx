@@ -56,9 +56,9 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F3EE] text-[#5C453B]">
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-zinc-500">
         <div className="flex items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#C85A17] border-t-transparent" />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
           <span className="font-bold text-xs">Carregando painel do escritório...</span>
         </div>
       </div>
@@ -66,7 +66,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen text-[#1F140E] antialiased selection:bg-[#C85A17] selection:text-white">
+    <div className="min-h-screen text-[#141416] antialiased selection:bg-[#18181B] selection:text-white bg-gradient-to-b from-[#FFFFFF] via-[#F4F4F6] via-35% to-[#ECECEE]">
       {/* 1. Header Modular */}
       <DashboardHeader
         tenant={tenant}
@@ -83,20 +83,25 @@ export default function DashboardPage() {
 
         {/* Listagem de Obras */}
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif-editorial text-xl font-bold text-[#1F140E]">
-              Obras e Reformas do Escritório
-            </h2>
-            <span className="text-xs text-[#856E64] font-medium">{projects.length} obra(s) no total</span>
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                Portfólio de Obras
+              </span>
+              <h2 className="font-serif-editorial text-xl font-bold text-zinc-900">
+                Obras e Reformas do Escritório
+              </h2>
+            </div>
+            <span className="text-xs text-zinc-500 font-medium">{projects.length} obra(s) no total</span>
           </div>
 
           {projects.length === 0 ? (
-            <div className="card-surface flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[rgba(45,25,15,0.18)] p-12 text-center">
-              <Building2 className="h-12 w-12 text-[#856E64]" />
-              <h3 className="font-serif-editorial mt-4 text-lg font-bold text-[#1F140E]">
+            <div className="bg-white flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-200 p-12 text-center shadow-xs">
+              <Building2 className="h-12 w-12 text-zinc-400" />
+              <h3 className="font-serif-editorial mt-4 text-lg font-bold text-zinc-900">
                 Nenhuma obra cadastrada ainda
               </h3>
-              <p className="mt-1 max-w-md text-xs text-[#5C453B]">
+              <p className="mt-1 max-w-md text-xs text-zinc-500">
                 Cadastre sua primeira obra para organizar o cronograma, registrar o diário com fotos e gerar o link
                 exclusivo para seu cliente.
               </p>
@@ -119,7 +124,7 @@ export default function DashboardPage() {
       </main>
 
       {/* 3. Rodapé LGPD do Painel */}
-      <footer className="mt-16 border-t border-[rgba(45,25,15,0.08)] py-8 text-center text-xs text-[#856E64]">
+      <footer className="mt-16 border-t border-zinc-200/80 py-8 text-center text-xs text-zinc-500">
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link href="/privacidade" className="hover:underline">Privacidade</Link>
           <span>•</span>
@@ -127,7 +132,7 @@ export default function DashboardPage() {
           <span>•</span>
           <button
             onClick={() => setIsDeleteModalOpen(true)}
-            className="text-stone-500 hover:text-rose-600 font-medium transition-colors"
+            className="text-zinc-500 hover:text-rose-600 font-medium transition-colors"
           >
             Excluir minha conta (LGPD)
           </button>
