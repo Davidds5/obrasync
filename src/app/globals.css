@@ -7,7 +7,7 @@
      PALETA ARQUITETÔNICA EDITORIAL — RIGOR, MINERALIDADE & SOBRIEDADE
      Inspirada em ateliês e estúdios contemporâneos de arquitetura (Vitra, Studio MK27, Dwell, Dezeen)
      ========================================================================== */
-  --background: #FBFBFA; /* Giz mineral claro, neutro e limpo */
+  --background: #F4F4F6; /* Cinza mineral / mármore suave */
   --foreground: #141416; /* Grafite arquitetônico profundo, legibilidade máxima */
   --surface: #FFFFFF;    /* Cartão linho / papel alvejado com contraste nítido */
   --surface-hover: #F8F8F6;
@@ -51,8 +51,11 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: radial-gradient(rgba(24, 24, 27, 0.035) 1px, transparent 0);
-  background-size: 24px 24px;
+  background-image: 
+    radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 25%, #EBEBEF 65%, #E2E2E7 100%);
+  background-size: 24px 24px, 100% 100%;
+  background-attachment: fixed;
 }
 
 .font-serif-editorial {

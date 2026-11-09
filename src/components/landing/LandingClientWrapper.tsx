@@ -5,7 +5,6 @@ import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { Features } from "./Features";
-import { TechStack } from "./TechStack";
 import { Testimonials } from "./Testimonials";
 import { Faq } from "./Faq";
 import { CtaFinal } from "./CtaFinal";
@@ -17,7 +16,7 @@ export function LandingClientWrapper() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   return (
-    <div className="min-h-screen text-[#141416] selection:bg-[#18181B] selection:text-white antialiased bg-[#FBFBFA]">
+    <div className="min-h-screen text-[#141416] selection:bg-[#18181B] selection:text-white antialiased bg-gradient-to-b from-[#FFFFFF] via-[#F4F4F6] via-35% to-[#ECECEE]">
       {/* 1. Navbar */}
       <Navbar
         onOpenLogin={() => setIsLoginOpen(true)}
@@ -30,22 +29,19 @@ export function LandingClientWrapper() {
       {/* 3. Como Funciona em 3 Passos */}
       <HowItWorks />
 
-      {/* 4. Features Principais */}
+      {/* 4. Recursos de Alto Padrão para Arquitetos */}
       <Features />
 
-      {/* 5. Engenharia & Tech Stack */}
-      <TechStack />
-
-      {/* 6. Casos de Sucesso & Depoimentos */}
+      {/* 5. Casos de Sucesso & Depoimentos */}
       <Testimonials />
 
-      {/* 7. FAQ em Accordion */}
+      {/* 6. FAQ em Accordion */}
       <Faq />
 
-      {/* 8. CTA Final */}
+      {/* 7. CTA Final */}
       <CtaFinal onOpenRegister={() => setIsRegisterOpen(true)} />
 
-      {/* 9. Footer */}
+      {/* 8. Footer */}
       <Footer />
 
       {/* 10. Modais de Autenticação */}

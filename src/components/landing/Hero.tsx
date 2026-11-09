@@ -67,9 +67,9 @@ export function Hero({ onOpenRegister }: HeroProps) {
           SHOWCASE INTERATIVO AO VIVO — O PRODUTO REAL EM SUAS MÃOS
           ========================================================================== */}
       <div className="mt-12 text-left">
-        <div className="card-surface rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-xl">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-[0_12px_40px_-8px_rgba(0,0,0,0.08)] border border-zinc-200/90">
           {/* Barra de Controle Superior do Showcase */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-200/70 pb-4 mb-6 gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-200/80 pb-4 mb-6 gap-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#18181B] text-white text-xs font-bold">
                 OS
@@ -78,12 +78,12 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 <h3 className="font-heading text-xs sm:text-sm font-bold text-[#141416]">
                   Studio Mariana Rios Arquitetura
                 </h3>
-                <p className="text-[10px] text-stone-500">Reforma Completa — Apto Jardins 340m²</p>
+                <p className="text-[10px] text-zinc-500">Reforma Completa — Apto Jardins 340m²</p>
               </div>
             </div>
 
             {/* Seletor Segmentado de Abas */}
-            <div className="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200/50">
+            <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/60">
               <button
                 onClick={() => setActiveShowcaseTab("diario")}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${

@@ -13,7 +13,7 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(24,24,27,0.08)] bg-[#FBFBFA]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
@@ -24,22 +24,19 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
             <span className="font-serif-editorial text-lg font-bold tracking-tight text-[#141416]">
               Obra<span className="text-[#786452] font-sans font-medium">Sync</span>
             </span>
-            <span className="block text-[10px] uppercase tracking-widest text-stone-500 font-bold font-sans-heading">
+            <span className="block text-[10px] uppercase tracking-widest text-zinc-500 font-bold font-sans-heading">
               Gestão & Diário de Obras
             </span>
           </div>
         </Link>
 
         {/* Links Âncoras Desktop */}
-        <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold text-stone-600">
+        <nav className="hidden lg:flex items-center gap-8 text-xs font-semibold text-zinc-600">
           <a href="#como-funciona" className="hover:text-[#141416] transition-colors">
             Como Funciona
           </a>
           <a href="#recursos" className="hover:text-[#141416] transition-colors">
             Recursos
-          </a>
-          <a href="#engenharia" className="hover:text-[#141416] transition-colors">
-            Engenharia & Stack
           </a>
           <a href="#faq" className="hover:text-[#141416] transition-colors">
             FAQ
@@ -89,8 +86,8 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
 
       {/* Menu Dropdown Mobile */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-[rgba(24,24,27,0.08)] bg-[#FBFBFA] px-4 py-4 space-y-3">
-          <nav className="flex flex-col space-y-2.5 text-xs font-semibold text-stone-600">
+        <div className="sm:hidden border-t border-zinc-200/80 bg-white px-4 py-4 space-y-3">
+          <nav className="flex flex-col space-y-2.5 text-xs font-semibold text-zinc-600">
             <a
               href="#como-funciona"
               onClick={() => setMobileMenuOpen(false)}
@@ -106,13 +103,6 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
               Recursos
             </a>
             <a
-              href="#engenharia"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-1 hover:text-[#141416]"
-            >
-              Engenharia & Stack
-            </a>
-            <a
               href="#faq"
               onClick={() => setMobileMenuOpen(false)}
               className="py-1 hover:text-[#141416]"
@@ -121,7 +111,7 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
             </a>
           </nav>
 
-          <div className="pt-3 border-t border-[rgba(24,24,27,0.08)] flex flex-col gap-2">
+          <div className="pt-3 border-t border-zinc-200/80 flex flex-col gap-2">
             <Link
               href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
               className="btn-secondary-tactile py-2 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5"

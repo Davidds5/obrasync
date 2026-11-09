@@ -22,9 +22,9 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-stone-200/80 bg-[#FBFBFA] py-12 text-xs text-stone-500">
+    <footer className="border-t border-zinc-200/80 bg-zinc-100/95 py-12 text-xs text-zinc-500">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-stone-200/60">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-zinc-200/80">
           {/* Coluna 1: Marca & Descrição */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
@@ -35,15 +35,15 @@ export function Footer() {
                 Obra<span className="text-[#786452] font-sans font-medium">Sync</span>
               </span>
             </div>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Plataforma SaaS Multi-Tenant criada para arquitetos e construtoras gerenciarem cronogramas com pesos reais e diário fotográfico transparente.
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              Plataforma SaaS de acompanhamento de obras criada para arquitetos e construtoras gerenciarem cronogramas com pesos reais e diário fotográfico transparente.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
                 href="https://github.com/Davidds5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-stone-500 hover:text-[#141416] transition-colors p-1"
+                className="text-zinc-500 hover:text-[#141416] transition-colors p-1"
                 aria-label="GitHub de David Silva"
               >
                 <GithubIcon className="h-4 w-4" />
@@ -52,7 +52,7 @@ export function Footer() {
                 href="https://www.linkedin.com/in/daviddsilvadev/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-stone-500 hover:text-[#141416] transition-colors p-1"
+                className="text-zinc-500 hover:text-[#141416] transition-colors p-1"
                 aria-label="LinkedIn de David Silva"
               >
                 <LinkedinIcon className="h-4 w-4" />
@@ -65,7 +65,7 @@ export function Footer() {
             <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#141416]">
               Navegação
             </h5>
-            <ul className="space-y-2 text-xs text-stone-600">
+            <ul className="space-y-2 text-xs text-zinc-600">
               <li>
                 <a href="#como-funciona" className="hover:text-[#141416] transition-colors">
                   Como Funciona
@@ -74,11 +74,6 @@ export function Footer() {
               <li>
                 <a href="#recursos" className="hover:text-[#141416] transition-colors">
                   Recursos
-                </a>
-              </li>
-              <li>
-                <a href="#engenharia" className="hover:text-[#141416] transition-colors">
-                  Engenharia & Stack
                 </a>
               </li>
               <li>
@@ -94,7 +89,7 @@ export function Footer() {
             <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#141416]">
               Demonstração
             </h5>
-            <ul className="space-y-2 text-xs text-stone-600">
+            <ul className="space-y-2 text-xs text-zinc-600">
               <li>
                 <Link
                   href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
@@ -114,11 +109,6 @@ export function Footer() {
                   <span>Relatório Executivo PDF</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
-              </li>
-              <li>
-                <span className="text-[11px] text-stone-400">
-                  Hospedagem: Render Cloud
-                </span>
               </li>
             </ul>
           </div>
