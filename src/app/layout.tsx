@@ -1,6 +1,9 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { GlobalBanner } from "@/components/GlobalBanner";
+import OfflineSyncBadge from "@/components/OfflineSyncBadge";
+import { CookieBanner } from "@/components/CookieBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -51,9 +54,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { GlobalBanner } from "@/components/GlobalBanner";
-import OfflineSyncBadge from "@/components/OfflineSyncBadge";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -69,6 +69,7 @@ export default function RootLayout({
         <OfflineSyncBadge />
         <GlobalBanner />
         {children}
+        <CookieBanner />
       </body>
     </html>
   );

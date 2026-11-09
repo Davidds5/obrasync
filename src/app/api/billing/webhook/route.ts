@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
  * 
  * Casos tratados:
  * 1. checkout.session.completed -> Ativação de plano PRO e associação de tenant
- * 2. invoice.payment_succeeded -> Renovação recorrente confirmada (status ACTIVE)
- * 3. invoice.payment_failed -> Falha/Atraso no pagamento (marca PAST_DUE para aviso prévio)
+ * 2. invoice.payment_succeeded -> Renovação recorrente confirmada (status ACTIVE, limpa pastDueSince)
+ * 3. invoice.payment_failed -> Falha/Atraso no pagamento (marca PAST_DUE com pastDueSince para tolerância de 7 dias)
  * 4. customer.subscription.updated -> Atualização de ciclo de vida da assinatura
  * 5. customer.subscription.deleted -> Cancelamento definitivo (status EXPIRED / bloqueio)
  */
@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
             data: {
               plan: "PRO",
               status: "ACTIVE",
+              pastDueSince: null,
               stripeCustomerId: (session.customer as string) || null,
               stripeSubscriptionId: (session.subscription as string) || null,
             },
@@ -103,6 +104,7 @@ export async function POST(req: NextRequest) {
             data: {
               plan: "PRO",
               status: "ACTIVE",
+              pastDueSince: null,
             },
           });
           console.log(`[Billing] Fatura paga para assinatura ${subscriptionId}. ${updated.count} tenant(s) renovado(s).`);
@@ -110,7 +112,7 @@ export async function POST(req: NextRequest) {
         break;
       }
 
-      // 3. Pagamento atrasado ou recusado (marca em atenção antes de bloqueio)
+      // 3. Pagamento atrasado ou recusado (marca PAST_DUE com tolerância de 7 dias)
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
         const invoiceData = invoice as unknown as { subscription?: string };
@@ -120,10 +122,11 @@ export async function POST(req: NextRequest) {
           const updated = await prismaAdmin.tenant.updateMany({
             where: { stripeSubscriptionId: subscriptionId },
             data: {
-              status: "PAST_DUE", // Em atenção por inadimplência
+              status: "PAST_DUE",
+              pastDueSince: new Date(),
             },
           });
-          console.warn(`[Billing Alerta] Falha no pagamento da fatura para assinatura ${subscriptionId}. Status alterado para PAST_DUE em ${updated.count} tenant(s).`);
+          console.warn(`[Billing Alerta] Falha no pagamento da fatura para assinatura ${subscriptionId}. Status alterado para PAST_DUE (graça 7 dias) em ${updated.count} tenant(s).`);
         }
         break;
       }
@@ -134,8 +137,10 @@ export async function POST(req: NextRequest) {
         const subStatus = subscription.status;
 
         let newTenantStatus = "ACTIVE";
+        let pastDueSince: Date | null = null;
         if (subStatus === "past_due" || subStatus === "unpaid") {
           newTenantStatus = "PAST_DUE";
+          pastDueSince = new Date();
         } else if (subStatus === "canceled" || subStatus === "incomplete_expired") {
           newTenantStatus = "EXPIRED";
         } else if (subStatus === "active" || subStatus === "trialing") {
@@ -146,6 +151,7 @@ export async function POST(req: NextRequest) {
           where: { stripeSubscriptionId: subscription.id },
           data: {
             status: newTenantStatus,
+            ...(newTenantStatus === "PAST_DUE" ? { pastDueSince } : { pastDueSince: null }),
           },
         });
         console.log(`[Billing] Assinatura ${subscription.id} atualizada para ${subStatus} -> Tenant status: ${newTenantStatus}`);

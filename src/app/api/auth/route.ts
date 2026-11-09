@@ -4,7 +4,9 @@ import { comparePassword, hashPassword, setSessionCookie, signToken } from "@/li
 import { USER_ROLES } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
-import { handleApiError } from "@/lib/api-response";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { authLoginSchema, authRegisterSchema } from "@/lib/validations";
+import { TERMS_VERSION } from "@/lib/legal";
 
 export async function POST(req: NextRequest) {
   // Limite estrito de 15 tentativas por minuto para login/cadastro (previne força bruta)
@@ -17,19 +19,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const { action } = body;
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido ou ausente." }, { status: 400 });
+    }
+
+    const { action } = rawBody;
 
     // AÇÃO 1: REGISTRO DE NOVO ESCRITÓRIO/ARQUITETA (ONBOARDING)
     if (action === "register") {
-      const { officeName, slug, name, email, password } = body;
-
-      if (!officeName || !name || !email || !password) {
-        return NextResponse.json(
-          { error: "Todos os campos obrigatórios devem ser preenchidos." },
-          { status: 400 }
-        );
+      const validation = validateBody(authRegisterSchema, rawBody);
+      if (!validation.success) {
+        return validation.errorResponse;
       }
+
+      const { officeName, slug, name, email, password } = validation.data;
 
       // Validar slug
       const cleanSlug = (slug || officeName)
@@ -44,7 +48,7 @@ export async function POST(req: NextRequest) {
 
       if (existingTenant) {
         return NextResponse.json(
-          { error: "Esse slug ou identificador de escritório já está em uso." },
+          { error: "Esse identificador de escritório (slug) já está em uso." },
           { status: 409 }
         );
       }
@@ -62,7 +66,7 @@ export async function POST(req: NextRequest) {
 
       const passwordHash = await hashPassword(password);
 
-      // Criar Tenant e Usuário Dono (Owner)
+      // Criar Tenant e Usuário Dono (Owner) com registro de aceite LGPD
       const tenant = await prisma.tenant.create({
         data: {
           name: officeName,
@@ -76,6 +80,8 @@ export async function POST(req: NextRequest) {
               passwordHash,
               role: USER_ROLES.OWNER,
               status: "ACTIVE",
+              termsAcceptedAt: new Date(),
+              termsVersion: TERMS_VERSION,
             },
           },
         },
@@ -114,6 +120,8 @@ export async function POST(req: NextRequest) {
           name: createdUser.name,
           email: createdUser.email,
           role: createdUser.role,
+          termsAcceptedAt: createdUser.termsAcceptedAt,
+          termsVersion: createdUser.termsVersion,
         },
         tenant: {
           id: tenant.id,
@@ -125,14 +133,12 @@ export async function POST(req: NextRequest) {
 
     // AÇÃO 2: LOGIN DA ARQUITETA / EQUIPE
     if (action === "login") {
-      const { email, password } = body;
-
-      if (!email || !password) {
-        return NextResponse.json(
-          { error: "Informe e-mail e senha." },
-          { status: 400 }
-        );
+      const validation = validateBody(authLoginSchema, rawBody);
+      if (!validation.success) {
+        return validation.errorResponse;
       }
+
+      const { email, password } = validation.data;
 
       const user = await prisma.user.findUnique({
         where: { email: email.toLowerCase().trim() },
@@ -214,7 +220,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ error: "Ação não suportada." }, { status: 400 });
+    return NextResponse.json({ error: "Ação não suportada. Escolha 'register' ou 'login'." }, { status: 400 });
   } catch (error: unknown) {
     return handleApiError(error, "Erro interno no servidor de autenticação.");
   }

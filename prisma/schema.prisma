@@ -16,9 +16,10 @@ model Tenant {
   name            String
   slug            String    @unique
   plan            String    @default("FREE") // FREE, PRO, ENTERPRISE
-  status          String    @default("TRIAL") // TRIAL, ACTIVE, BLOCKED, EXPIRED
+  status          String    @default("TRIAL") // TRIAL, ACTIVE, BLOCKED, EXPIRED, PAST_DUE
   trialStartedAt  DateTime  @default(now())
   trialEndsAt     DateTime?
+  pastDueSince    DateTime?
   brandColor      String?   @default("#0f172a")
   logoUrl         String?
   stripeCustomerId     String?
@@ -35,19 +36,21 @@ model Tenant {
 }
 
 model User {
-  id           String      @id @default(cuid())
-  tenantId     String?
-  name         String
-  email        String      @unique
-  passwordHash String?
-  role         String      @default("OWNER") // SUPER_ADMIN, OWNER, STAFF, CLIENT
-  status       String      @default("ACTIVE") // ACTIVE, INVITED, INACTIVE
-  tokenVersion Int         @default(0)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  id              String      @id @default(cuid())
+  tenantId        String?
+  name            String
+  email           String      @unique
+  passwordHash    String?
+  role            String      @default("OWNER") // SUPER_ADMIN, OWNER, STAFF, CLIENT
+  status          String      @default("ACTIVE") // ACTIVE, INVITED, INACTIVE
+  tokenVersion    Int         @default(0)
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
-  tenant       Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  updates      ProjectUpdate[]
+  tenant          Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updates         ProjectUpdate[]
 
   @@index([tenantId])
   @@map("users")
@@ -195,3 +198,14 @@ model PlatformBanner {
   @@map("platform_banners")
 }
 
+model PendingAssetCleanup {
+  id        String   @id @default(cuid())
+  publicId  String
+  assetType String   @default("image") // image, raw
+  attempts  Int      @default(0)
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pending_asset_cleanups")
+}

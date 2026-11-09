@@ -9,15 +9,17 @@ interface RateLimitStore {
   };
 }
 
-// Fallback em memória (para desenvolvimento local ou caso Upstash não esteja configurado)
+const isProduction = process.env.NODE_ENV === "production";
+
+// Fallback em memória (EXCLUSIVO para desenvolvimento local)
 const rateLimitMap: RateLimitStore = {};
 
-if (typeof setInterval !== "undefined") {
+if (!isProduction && typeof setInterval !== "undefined") {
   setInterval(() => {
     const now = Date.now();
-    for (const ip in rateLimitMap) {
-      if (rateLimitMap[ip].resetTime < now) {
-        delete rateLimitMap[ip];
+    for (const id in rateLimitMap) {
+      if (rateLimitMap[id].resetTime < now) {
+        delete rateLimitMap[id];
       }
     }
   }, 5 * 60 * 1000);
@@ -26,6 +28,12 @@ if (typeof setInterval !== "undefined") {
 // Inicializa cliente Upstash Redis se as variáveis existirem no ambiente
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+if (isProduction && (!redisUrl || !redisToken)) {
+  console.warn(
+    "[RateLimit WARNING] ⚠️ Upstash Redis NÃO está configurado em ambiente de produção (UPSTASH_REDIS_REST_URL ou UPSTASH_REDIS_REST_TOKEN ausente). O rate limiting distribuído está desativado e o fallback em memória está inativo em produção."
+  );
+}
 
 const redis =
   redisUrl && redisToken
@@ -38,10 +46,11 @@ const redis =
 export interface RateLimitOptions {
   limit?: number; // Máximo de requisições
   windowMs?: number; // Janela de tempo em milissegundos
+  key?: string; // Identificador customizado (ex: token + IP)
 }
 
 /**
- * Função de Rate Limiting Distribuído (Upstash Redis) com Fallback In-Memory Local
+ * Função de Rate Limiting Distribuído (Upstash Redis) com Fallback In-Memory em Dev
  */
 export async function checkRateLimit(
   req: NextRequest,
@@ -51,9 +60,14 @@ export async function checkRateLimit(
   const windowMs = options.windowMs || 60 * 1000;
   const windowSeconds = Math.max(1, Math.floor(windowMs / 1000));
 
-  // Obter IP do cliente via headers de proxy (Render, Cloudflare, AWS)
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  const ip = forwardedFor ? forwardedFor.split(",")[0].trim() : "anonymous-client";
+  // Identificador da requisição: usa chave customizada ou obtém IP do cliente
+  let identifier: string;
+  if (options.key) {
+    identifier = options.key;
+  } else {
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    identifier = forwardedFor ? forwardedFor.split(",")[0].trim() : "anonymous-client";
+  }
 
   // 1. Se Upstash Redis estiver configurado, usa rate limit distribuído multi-instâncias
   if (redis) {
@@ -65,23 +79,39 @@ export async function checkRateLimit(
         prefix: "@obrasync/ratelimit",
       });
 
-      const { success, remaining, reset } = await ratelimit.limit(ip);
+      const { success, remaining, reset } = await ratelimit.limit(identifier);
       return {
         allowed: success,
         remaining,
         resetTime: reset,
       };
     } catch (err) {
-      console.warn("[RateLimit] Falha temporária no Upstash Redis. Usando fallback in-memory:", err);
+      console.warn("[RateLimit] Falha temporária no Upstash Redis:", err);
+      if (isProduction) {
+        return {
+          allowed: true,
+          remaining: 1,
+          resetTime: Date.now() + windowMs,
+        };
+      }
     }
   }
 
-  // 2. Fallback In-Memory (quando sem Redis ou em oscilações)
+  // Em produção sem Upstash Redis, o fallback em memória não é utilizado
+  if (isProduction) {
+    return {
+      allowed: true,
+      remaining: limit,
+      resetTime: Date.now() + windowMs,
+    };
+  }
+
+  // 2. Fallback In-Memory (ativo exclusivamente em ambiente de desenvolvimento)
   const now = Date.now();
-  const record = rateLimitMap[ip];
+  const record = rateLimitMap[identifier];
 
   if (!record || record.resetTime < now) {
-    rateLimitMap[ip] = {
+    rateLimitMap[identifier] = {
       count: 1,
       resetTime: now + windowMs,
     };

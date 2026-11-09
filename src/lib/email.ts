@@ -1,6 +1,14 @@
 import { Resend } from "resend";
 
+const isProduction = process.env.NODE_ENV === "production";
 const resendApiKey = process.env.RESEND_API_KEY;
+
+if (isProduction && (!resendApiKey || resendApiKey.trim() === "")) {
+  console.error(
+    "[EmailService ERROR] ⚠️ RESEND_API_KEY ausente em ambiente de produção! O envio de e-mails transacionais (boas-vindas, alertas de trial e notificações aos clientes) está inoperante."
+  );
+}
+
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const FROM_EMAIL = process.env.EMAIL_FROM || "Diário de Obra <onboarding@resend.dev>";
 const SUPPORT_CONTACT = process.env.SUPPORT_CONTACT || "suporte@diariodeobra.com";
@@ -100,73 +108,73 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
             O período gratuito de avaliação do escritório <strong>${tenantName}</strong> se encerra em <strong>5 dias</strong> (${formattedDate}).
           </p>
           <div style="background-color: #fef3c7; border: 1px solid #fde68a; padding: 14px 18px; border-radius: 12px; margin: 20px 0; color: #92400e;">
-            Não deixe os links de acompanhamento dos seus clientes pararem! Assine o Plano PRO e continue com obras ilimitadas.
+            Para não interromper o acesso aos diários de obras compartilhados com seus clientes, considere assinar o Plano PRO.
           </div>
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${appUrl}/dashboard" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
-              Ativar Plano PRO Agora
+            <a href="${appUrl}/dashboard" style="background-color: #78350f; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              Ver Planos e Assinar
             </a>
           </div>
           <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
           <p style="font-size: 12px; color: #a8a29e; text-align: center;">
-            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
+            Diário de Obra • Plataforma de Gestão de Obras para Arquitetura
           </p>
         </div>
       `;
       break;
 
     case "TRIAL_EXPIRING_TOMORROW":
-      subject = `🚨 Último dia de teste: seu acesso expira amanhã!`;
+      subject = `🚨 Seu período de testes termina AMANHÃ no Diário de Obra`;
       html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
-          <h2 style="color: #b91c1c; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Aviso Urgente</h2>
+          <h2 style="color: #b45309; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Atenção ao Prazo</h2>
           <p style="font-size: 15px; line-height: 1.6;">${nameGreeting}</p>
           <p style="font-size: 15px; line-height: 1.6;">
-            Amanhã é o último dia do período de avaliação do escritório <strong>${tenantName}</strong>.
+            Amanhã é o último dia do período gratuito de testes do escritório <strong>${tenantName}</strong>.
           </p>
-          <div style="background-color: #fee2e2; border: 1px solid #fecaca; padding: 14px 18px; border-radius: 12px; margin: 20px 0; color: #991b1b; font-weight: 600;">
-            ⚠️ Após o encerramento, o acesso ao painel e a visualização das obras pelos seus clientes serão pausados.
-          </div>
+          <p style="font-size: 14px; line-height: 1.6; color: #57534e;">
+            Após amanhã, o acesso ao painel de gerenciamento e aos links públicos de acompanhamento de obras será pausado até a escolha de um plano.
+          </p>
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${appUrl}/dashboard" style="background-color: #059669; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
-              Garantir Plano PRO (R$ 97/mês)
+            <a href="${appUrl}/dashboard" style="background-color: #b45309; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+              Ativar Assinatura PRO Agora
             </a>
           </div>
           <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
           <p style="font-size: 12px; color: #a8a29e; text-align: center;">
-            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
+            Diário de Obra • Plataforma de Gestão de Obras para Arquitetura
           </p>
         </div>
       `;
       break;
 
     case "TRIAL_EXPIRED":
-      subject = `🔒 Período de testes encerrado — Reative seu acesso`;
+      subject = `⚠️ Período de testes encerrado — Reative seu Diário de Obra`;
       html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
-          <h2 style="color: #475569; font-size: 20px; margin-bottom: 12px;">Diário de Obra</h2>
+          <h2 style="color: #991b1b; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Teste Encerrado</h2>
           <p style="font-size: 15px; line-height: 1.6;">${nameGreeting}</p>
           <p style="font-size: 15px; line-height: 1.6;">
-            O período de 30 dias de avaliação gratuita do seu escritório <strong>${tenantName}</strong> foi concluído.
+            O período de avaliação gratuita do seu escritório <strong>${tenantName}</strong> expirou.
           </p>
-          <p style="font-size: 14px; line-height: 1.6; color: #475569;">
-            Todas as suas obras, fotos, etapas e documentos continuam salvos com total segurança no banco de dados. Para reativar o acesso de sua equipe e de seus clientes, basta assinar o Plano PRO.
+          <p style="font-size: 14px; line-height: 1.6; color: #57534e;">
+            Seus dados, fotos e obras cadastradas continuam 100% seguros e preservados. Para liberar o acesso imediatamente, basta ativar sua assinatura.
           </p>
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${appUrl}/dashboard" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
-              Reativar Acesso PRO
+            <a href="${appUrl}/dashboard" style="background-color: #0f172a; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">
+              Reativar Meu Acesso
             </a>
           </div>
           <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0;" />
           <p style="font-size: 12px; color: #a8a29e; text-align: center;">
-            Diário de Obra • Suporte: ${SUPPORT_CONTACT}
+            Diário de Obra • Plataforma de Gestão de Obras para Arquitetura
           </p>
         </div>
       `;
       break;
 
     case "BLOCKED":
-      subject = `⚠️ Aviso Importante: Acesso suspenso no Diário de Obra`;
+      subject = `⚠️ Notificação sobre o acesso à sua conta no Diário de Obra`;
       html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #292524; background-color: #faf8f5; border-radius: 16px; border: 1px solid #e7e5e4;">
           <h2 style="color: #991b1b; font-size: 20px; margin-bottom: 12px;">Diário de Obra • Aviso de Conta</h2>
@@ -186,12 +194,18 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
       break;
   }
 
-  // Se a chave RESEND_API_KEY não estiver configurada no .env, registra log sem quebrar
+  // Se a chave RESEND_API_KEY não estiver configurada no .env
   if (!resend) {
-    console.log(`\n📧 [EMAIL SIMULATION - RESEND NÃO CONFIGURADO]`);
-    console.log(`Para: ${recipientEmail}`);
-    console.log(`Assunto: ${subject}`);
-    console.log(`Evento: ${event}\n`);
+    if (isProduction) {
+      console.error(
+        `[EmailService ERROR] Falha no envio de e-mail (${event}) para ${recipientEmail}: RESEND_API_KEY não está configurada em produção.`
+      );
+    } else {
+      console.log(`\n📧 [EMAIL SIMULATION - RESEND NÃO CONFIGURADO]`);
+      console.log(`Para: ${recipientEmail}`);
+      console.log(`Assunto: ${subject}`);
+      console.log(`Evento: ${event}\n`);
+    }
     return;
   }
 
@@ -287,10 +301,16 @@ export async function sendClientNewUpdateNotification(params: ClientUpdateNotifi
   `;
 
   if (!resend) {
-    console.log(`\n📧 [SIMULAÇÃO DE E-MAIL AO CLIENTE]`);
-    console.log(`Para: ${clientEmail}`);
-    console.log(`Assunto: ${subject}`);
-    console.log(`Obra: ${projectName}\n`);
+    if (isProduction) {
+      console.error(
+        `[EmailService ERROR] Falha na notificação de atualização ao cliente (${clientEmail}): RESEND_API_KEY ausente em produção.`
+      );
+    } else {
+      console.log(`\n📧 [SIMULAÇÃO DE E-MAIL AO CLIENTE]`);
+      console.log(`Para: ${clientEmail}`);
+      console.log(`Assunto: ${subject}`);
+      console.log(`Obra: ${projectName}\n`);
+    }
     return;
   }
 
@@ -306,4 +326,3 @@ export async function sendClientNewUpdateNotification(params: ClientUpdateNotifi
     console.error(`[EmailService] Falha ao notificar cliente (${clientEmail}):`, error);
   }
 }
-

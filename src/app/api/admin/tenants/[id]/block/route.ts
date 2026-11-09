@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
 import { sendTenantStatusEmail } from "@/lib/email";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { adminBlockTenantSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,8 +25,13 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   const { id } = await params;
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const block = body.block !== undefined ? Boolean(body.block) : true;
+    const rawBody = await req.json().catch(() => ({}));
+    const validation = validateBody(adminBlockTenantSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { block } = validation.data;
 
     const tenant = await prismaAdmin.tenant.findUnique({
       where: { id },
@@ -91,11 +98,6 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[BlockTenant] Erro ao alterar status de bloqueio:", error);
-    return NextResponse.json(
-      { error: "Erro ao alterar status do escritório.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao alterar status de bloqueio do escritório.");
   }
 }

@@ -1,6 +1,59 @@
 # Changelog — ObraSync (Roadmap de Produção Concluído)
 
-Todas as 4 etapas planejadas foram rigorosamente implementadas, validadas e testadas contra o ambiente de produção.
+---
+
+## ⚖️ [2026-11-09] — FASE 5: Conformidade LGPD & Privacidade de Dados
+
+### 1. 📜 Políticas Públicas & Termos de Uso
+- **Páginas Oficiais:** Criadas as rotas públicas `/privacidade` e `/termos` em pt-BR estruturadas segundo a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), com seções de bases legais, finalidades, retenção, compartilhamento com operadores essenciais (Stripe, Cloudinary, Resend, Upstash) e canal de atendimento com Encarregado de Proteção de Dados (DPO).
+- **Controle Central de Versões:** Módulo `src/lib/legal.ts` centralizando `TERMS_VERSION`, `PRIVACY_POLICY_VERSION` e e-mail do DPO.
+- **Rastreabilidade no Cadastro:** Checkbox mandatório de aceite adicionado no modal de registro; gravação em banco das colunas `termsAcceptedAt TIMESTAMP(3)` e `termsVersion VARCHAR` (`prisma/migrations/20261109000000_add_lgpd_terms_and_pending_cleanup`).
+
+### 2. 🗑️ Direito ao Esquecimento / Exclusão Definitiva de Conta (`DELETE /api/account`)
+- **Regras Estritas de Cancelamento:**
+  - Se `OWNER`: Cancela a assinatura ativa no Stripe imediatamente (se falhar por outro motivo que não cancelamento prévio, a exclusão é abortada para proteger o cliente contra cobranças indevidas).
+  - Transação Prisma Atômica: Exclui em cascata o tenant, obras, diários, etapas, documentos, convites, usuários e logs do escritório.
+  - Pós-Commit Cloudinary: Varredura de fotos e plantas no Cloudinary para exclusão de assets; caso a API externa falhe temporariamente, registra pendência na tabela `PendingAssetCleanup` para tentativa posterior sem interromper o encerramento do cliente.
+  - Se colaborador (`STAFF`): Remove o usuário individual e desvincula a autoria dos relatos (`authorId = null`), preservando a integridade das obras do escritório.
+  - Revogação de Sessão: Limpeza imediata do cookie `token`.
+- **Interface Segura:** Componente `DeleteAccountModal.tsx` integrado ao painel do escritório com confirmação dupla (senha de acesso ou digitação de "EXCLUIR").
+
+### 3. 🛡️ Anonimização de IP & Expulgo de Logs (90 Dias)
+- **Função de Anonimização:** `anonymizeIp(ip)` em `src/lib/logger.ts` zerando o último octeto em IPv4 e mantendo apenas o prefixo de rede (/48) em IPv6.
+- **Armazenamento Seguro:** `logPlatformAccess` grava os IPs já devidamente anonimizados na tabela `AccessLog`.
+- **Expurgo Automático:** Rotina diária de expurgo de logs com mais de 90 dias integrada ao cron `/api/cron/check-trials` e disponibilizada no endpoint dedicado `/api/cron/purge-logs` protegido por `CRON_SECRET` com `timingSafeEqual`.
+- **Migração Retroativa:** Script executado `scripts/anonymize-existing-logs.js` sanitizando logs de acesso legados existentes no Neon.
+
+### 4. 🍪 Cookie Banner Informativo
+- Componente `src/components/CookieBanner.tsx` montado no `layout.tsx`, informando sobre o uso estritamente funcional/essencial de cookies de sessão, com persistência em `localStorage` e link direto para a Política de Privacidade.
+
+---
+
+## 🛡️ [2026-11-08] — FASE 4: Content Security Policy (CSP) & Validação Centralizada (Zod)
+
+### 1. 🌐 Content Security Policy
+- Configurado cabeçalho `Content-Security-Policy-Report-Only` em `next.config.ts` liberando origens essenciais: self, Cloudinary (`res.cloudinary.com`), Stripe (`*.stripe.com`), Upstash, Google Fonts e Unsplash.
+
+### 2. 🧩 Validação de Payloads com Zod & Tratamento Centralizado
+- Schemas rigorosos em `src/lib/validations.ts` cobrindo todas as rotas da API (`/api/auth`, `/api/projects`, `/api/projects/[id]`, `/updates`, `/stages`, `/documents`, `/billing/checkout`, `/admin/*`).
+- Validação estrita de `coverImageUrl` (apenas HTTPS e domínio autorizado `res.cloudinary.com`).
+- Tratamento uniforme de erros via `validateBody` e `handleValidationError` em `src/lib/api-response.ts`.
+
+---
+
+## 🔒 [2026-11-05] — Hardening de Segurança, Tolerância PAST_DUE e Criptografia de PINs
+
+### 1. ⏳ Período de Graça de 7 Dias para Inadimplência (PAST_DUE)
+- **Schema & Migration:** Adicionada a coluna `pastDueSince TIMESTAMP(3)` no modelo `Tenant` (`prisma/migrations/20261105000000_add_past_due_since`).
+- **Lógica de Tolerância:** Em `getTenantContext()` e `getCurrentUser()`, quando um escritório entra em `PAST_DUE`, é concedido um período de tolerância de 7 dias corridos para regularização do pagamento.
+- **Bloqueio Automático:** Após 7 dias transcorridos da data `pastDueSince`, o status é promovido automaticamente para `EXPIRED`, bloqueando o acesso ao painel e aos links públicos dos clientes.
+- **Webhook Stripe:** Eventos de falha na cobrança (`invoice.payment_failed`) registram a data de início da tolerância; pagamentos quitados (`invoice.payment_succeeded`) reativam o status para `ACTIVE` e limpam o marco temporal.
+
+### 2. 🔐 Criptografia de PIN de Obras (bcrypt) & Proteção Anti-Força Bruta
+- **Hash com Salt 10:** O campo `portalPin` é armazenado estritamente como hash `bcryptjs` na criação (`POST /api/projects`) e edição (`PATCH /api/projects/[id]`).
+- **Verificação no Portal:** Em `GET /api/client/portal/[token]`, a conferência do PIN utiliza `bcrypt.compare` com auto-upgrade transparente de registros legados.
+- **Migration de Dados:** Script `scripts/migrate-pins.js` para migração retroativa em lote de PINs pré-existentes.
+- **Rate Limiting Reforçado:** Implementado limitador estrito por Token + IP nas tentativas de PIN (máximo de 5 tentativas a cada 10 minutos com resposta HTTP 429).
 
 ---
 

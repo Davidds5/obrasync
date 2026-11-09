@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress } from "@/lib/progress";
-import { handleApiError } from "@/lib/api-response";
+import { handleApiError, validateBody } from "@/lib/api-response";
 import { parseImagesJson } from "@/lib/json-parser";
 import { updateProjectSchema } from "@/lib/validations";
 
@@ -33,14 +33,11 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       updates: {
         orderBy: { createdAt: "desc" },
         include: {
-          author: { select: { name: true } },
-          stage: { select: { name: true } },
+          author: { select: { name: true, email: true } },
+          stage: { select: { id: true, name: true } },
         },
       },
       documents: {
-        orderBy: { createdAt: "desc" },
-      },
-      invites: {
         orderBy: { createdAt: "desc" },
       },
     },
@@ -52,7 +49,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
 
   const progress = calculateWeightedProgress(project.stages);
 
-  const formattedUpdates = project.updates.map((up) => ({
+  const updatesFormatted = project.updates.map((up) => ({
     ...up,
     images: parseImagesJson(up.imagesJson),
   }));
@@ -60,8 +57,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   return NextResponse.json({
     project: {
       ...project,
-      updates: formattedUpdates,
       progress,
+      updates: updatesFormatted,
     },
   });
 }
@@ -75,9 +72,12 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const rawBody = await req.json();
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
+    }
 
-    // 🛡️ Ação Especial: Regeneração Segura de Magic Link do Cliente (não requer validação dos outros campos)
+    // 🛡️ Ação Especial: Regeneração Segura de Magic Link do Cliente
     if (rawBody.action === "regenerate_token") {
       const existing = await prisma.project.findFirst({
         where: { id, tenantId: context.tenant.id },
@@ -101,12 +101,9 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       });
     }
 
-    const parseResult = updateProjectSchema.safeParse(rawBody);
-    if (!parseResult.success) {
-      return NextResponse.json(
-        { error: parseResult.error.issues[0]?.message || "Dados de atualização inválidos." },
-        { status: 400 }
-      );
+    const validation = validateBody(updateProjectSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
     }
 
     const {
@@ -120,8 +117,8 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       status,
       coverImageUrl,
       portalPin,
-    } = parseResult.data;
-    const { magicTokenExpiresAt } = rawBody;
+      magicTokenExpiresAt,
+    } = validation.data;
 
     const existing = await prisma.project.findFirst({
       where: { id, tenantId: context.tenant.id },
@@ -153,33 +150,28 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         endDateExpected: endDateExpected ? new Date(endDateExpected) : null,
       }),
       ...(status && { status }),
-      ...(coverImageUrl && { coverImageUrl }),
+      ...(coverImageUrl !== undefined && { coverImageUrl: coverImageUrl || null }),
     };
 
     const updated = await prisma.project.update({
       where: { id },
       data: dataToUpdate,
       include: {
-        stages: { orderBy: { order: "asc" } },
+        stages: true,
       },
     });
-
-    const progress = calculateWeightedProgress(updated.stages);
 
     return NextResponse.json({
       success: true,
-      message: "Obra atualizada com sucesso.",
-      project: {
-        ...updated,
-        progress,
-      },
+      message: "Obra atualizada com sucesso!",
+      project: updated,
     });
   } catch (error: unknown) {
-    return handleApiError(error, "Erro ao atualizar obra.");
+    return handleApiError(error, "Erro ao atualizar dados da obra.");
   }
 }
 
-// DELETE /api/projects/[id] - Exclusão lógica (Soft Delete) da obra preservando histórico legal
+// DELETE /api/projects/[id] - Soft Delete de obra (preserva dados para auditoria)
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const { id } = await params;
   const context = await getTenantContext();
@@ -187,27 +179,29 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
-  const existing = await prisma.project.findFirst({
-    where: { id, tenantId: context.tenant.id },
-    select: { id: true },
-  });
-
-  if (!existing) {
-    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
-  }
-
   try {
+    const existing = await prisma.project.findFirst({
+      where: { id, tenantId: context.tenant.id },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
+    // 🛡️ Soft Delete: Marca deletedAt em vez de destruir dados de forma irrevogável
     await prisma.project.update({
-      where: { id: existing.id },
-      data: { deletedAt: new Date() },
+      where: { id },
+      data: {
+        deletedAt: new Date(),
+        status: "PAUSED",
+      },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Obra removida com sucesso (arquivada com segurança).",
+      message: "Obra arquivada com sucesso.",
     });
   } catch (error: unknown) {
     return handleApiError(error, "Erro ao remover obra.");
   }
 }
-

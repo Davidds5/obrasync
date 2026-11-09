@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
 import { sendTenantStatusEmail } from "@/lib/email";
+import { handleApiError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -10,10 +11,6 @@ interface RouteParams {
 /**
  * PATCH /api/admin/tenants/[id]/upgrade-to-pro
  * 💎 Transforma o escritório em PRO com status ACTIVE permanente.
- * 
- * 💡 NOTA DE INTEGRAÇÃO FUTURA:
- * Quando integrarmos gateway de pagamento (ex: Mercado Pago / Asaas / Stripe / Pix automático),
- * o webhook de confirmação de pagamento chamará esta mesma lógica de atualização.
  */
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
   const admin = await requireSuperAdmin();
@@ -71,11 +68,6 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[UpgradePro] Erro ao atualizar para PRO:", error);
-    return NextResponse.json(
-      { error: "Erro ao atualizar plano do escritório.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao atualizar plano do escritório.");
   }
 }

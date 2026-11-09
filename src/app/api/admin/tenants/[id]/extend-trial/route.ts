@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
 import { sendTenantStatusEmail } from "@/lib/email";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { adminExtendTrialSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,8 +25,13 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   const { id } = await params;
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const daysToAdd = Math.max(1, Number(body.days || 30));
+    const rawBody = await req.json().catch(() => ({}));
+    const validation = validateBody(adminExtendTrialSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { days: daysToAdd } = validation.data;
 
     const tenant = await prismaAdmin.tenant.findUnique({
       where: { id },
@@ -83,11 +90,6 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[ExtendTrial] Erro ao estender trial:", error);
-    return NextResponse.json(
-      { error: "Erro ao estender período de testes.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao estender período de testes.");
   }
 }

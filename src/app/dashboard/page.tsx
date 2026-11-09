@@ -16,7 +16,9 @@ import {
   MessageCircle,
   X,
   Sparkles,
+  ShieldAlert,
 } from "lucide-react";
+import { DeleteAccountModal } from "@/components/DeleteAccountModal";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -24,6 +26,9 @@ export default function DashboardPage() {
   const [tenant, setTenant] = useState<any>(null);
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // Modal Exclusão de Conta (LGPD)
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Modal Nova Obra
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -147,6 +152,13 @@ export default function DashboardPage() {
             >
               <Plus className="h-4 w-4" />
               <span>Nova Obra</span>
+            </button>
+            <button
+              onClick={() => setIsDeleteModalOpen(true)}
+              title="Gerenciar / Excluir Conta (LGPD)"
+              className="btn-secondary-tactile flex h-9 w-9 items-center justify-center rounded-xl text-rose-500 hover:text-rose-700"
+            >
+              <ShieldAlert className="h-4 w-4" />
             </button>
             <button
               onClick={handleLogout}
@@ -500,6 +512,29 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Rodapé LGPD do Painel */}
+      <footer className="mt-16 border-t border-[rgba(45,25,15,0.08)] py-8 text-center text-xs text-[#856E64]">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href="/privacidade" className="hover:underline">Privacidade</Link>
+          <span>•</span>
+          <Link href="/termos" className="hover:underline">Termos de Uso</Link>
+          <span>•</span>
+          <button
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="text-stone-500 hover:text-rose-600 font-medium transition-colors"
+          >
+            Excluir minha conta (LGPD)
+          </button>
+        </div>
+      </footer>
+
+      {/* Modal Exclusão de Conta (LGPD) */}
+      <DeleteAccountModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        isOwner={user?.role === "OWNER"}
+      />
     </div>
   );
 }

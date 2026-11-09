@@ -3,9 +3,10 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { handleApiError } from "@/lib/api-response";
+import { handleApiError, validateBody } from "@/lib/api-response";
 import { parseImagesJson } from "@/lib/json-parser";
 import { sendClientNewUpdateNotification } from "@/lib/email";
+import { createProjectUpdateSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -89,17 +90,19 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const body = await req.json();
-    const { title, description, stageId, images, photos, visibleToClient } = body;
-
-    if (!title || !description) {
-      return NextResponse.json(
-        { error: "Título e descrição da atualização são obrigatórios." },
-        { status: 400 }
-      );
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
 
-    const photosList = Array.isArray(images) ? images : Array.isArray(photos) ? photos : [];
+    const validation = validateBody(createProjectUpdateSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { title, description, stageId, images, photos, visibleToClient } = validation.data;
+
+    const photosList = Array.isArray(images) && images.length > 0 ? images : Array.isArray(photos) ? photos : [];
     const imagesJson = JSON.stringify(photosList);
 
     const update = await prisma.projectUpdate.create({
@@ -138,7 +141,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       success: true,
       update: {
         ...update,
-        images: Array.isArray(images) ? images : [],
+        images: photosList,
       },
     });
   } catch (error: unknown) {

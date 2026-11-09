@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Compass, ExternalLink } from "lucide-react";
+import { Compass, ExternalLink, ShieldCheck } from "lucide-react";
+import { DPO_CONTACT_EMAIL } from "@/lib/legal";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -25,7 +26,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[rgba(45,25,15,0.08)]">
           {/* Coluna 1: Marca & Descrição */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#C85A17] text-[#FAF6F0] shadow-sm">
                 <Compass className="h-4 w-4" />
@@ -34,8 +35,8 @@ export function Footer() {
                 Obra<span className="text-[#C85A17]">Sync</span>
               </span>
             </div>
-            <p className="text-xs text-[#5C453B] max-w-sm leading-relaxed">
-              Plataforma SaaS Multi-Tenant criada para arquitetos, engenheiros e construtoras gerenciarem cronogramas com pesos reais e encantarem clientes com um diário fotográfico sem fricção.
+            <p className="text-xs text-[#5C453B] leading-relaxed">
+              Plataforma SaaS Multi-Tenant criada para arquitetos e construtoras gerenciarem cronogramas com pesos reais e diário fotográfico transparente.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -81,11 +82,6 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#depoimentos" className="hover:text-[#C85A17] transition-colors">
-                  Depoimentos
-                </a>
-              </li>
-              <li>
                 <a href="#faq" className="hover:text-[#C85A17] transition-colors">
                   FAQ
                 </a>
@@ -115,14 +111,40 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-[#C85A17] transition-colors flex items-center gap-1"
                 >
-                  <span>Relatório Executivo em PDF</span>
+                  <span>Relatório Executivo PDF</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
               <li>
                 <span className="text-[11px] text-[#856E64]">
-                  Deploy: Render Cloud
+                  Hospedagem: Render Cloud
                 </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Coluna 4: Privacidade & Legal (LGPD) */}
+          <div className="space-y-2.5">
+            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#1F140E] flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#C85A17]" />
+              <span>Privacidade & LGPD</span>
+            </h5>
+            <ul className="space-y-2 text-xs text-[#5C453B]">
+              <li>
+                <Link href="/privacidade" className="hover:text-[#C85A17] transition-colors">
+                  Política de Privacidade
+                </Link>
+              </li>
+              <li>
+                <Link href="/termos" className="hover:text-[#C85A17] transition-colors">
+                  Termos de Uso
+                </Link>
+              </li>
+              <li className="text-[11px] text-[#856E64] pt-1 leading-snug">
+                Encarregado (DPO):<br />
+                <a href={`mailto:${DPO_CONTACT_EMAIL}`} className="underline hover:text-[#C85A17]">
+                  {DPO_CONTACT_EMAIL}
+                </a>
               </li>
             </ul>
           </div>
@@ -131,9 +153,16 @@ export function Footer() {
         {/* Linha Final de Copyright */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#856E64]">
           <p>© {currentYear} ObraSync. Desenvolvido por David Silva (@Davidds5).</p>
-          <p className="flex items-center gap-2">
-            <span>Arquitetura Next.js 16 • React 19 • PostgreSQL</span>
-          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacidade" className="hover:text-[#C85A17] transition-colors underline">
+              Privacidade
+            </Link>
+            <Link href="/termos" className="hover:text-[#C85A17] transition-colors underline">
+              Termos
+            </Link>
+            <span>•</span>
+            <span>Next.js 16 • React 19 • PostgreSQL</span>
+          </div>
         </div>
       </div>
     </footer>

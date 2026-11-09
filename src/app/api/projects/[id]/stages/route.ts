@@ -3,7 +3,8 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { STAGE_STATUS } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { handleApiError } from "@/lib/api-response";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { createStageSchema, updateStageSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -36,20 +37,25 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const body = await req.json();
-    const { name, weight, dateExpectedStart, dateExpectedEnd } = body;
-
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Nome da etapa é obrigatório." }, { status: 400 });
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
+
+    const validation = validateBody(createStageSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { name, weight, dateExpectedStart, dateExpectedEnd } = validation.data;
 
     const nextOrder = project.stages.length + 1;
 
     const stage = await prisma.stage.create({
       data: {
         projectId,
-        name: name.trim(),
-        weight: weight ? Number(weight) : 1,
+        name,
+        weight,
         order: nextOrder,
         status: STAGE_STATUS.NOT_STARTED,
         completionPercent: 0,
@@ -81,12 +87,17 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const body = await req.json();
-    const { stageId, status, completionPercent, name, weight, dateExpectedEnd } = body;
-
-    if (!stageId) {
-      return NextResponse.json({ error: "ID da etapa é obrigatório." }, { status: 400 });
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
+
+    const validation = validateBody(updateStageSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { stageId, status, completionPercent, name, weight, dateExpectedEnd } = validation.data;
 
     const existingStage = await prisma.stage.findFirst({
       where: { id: stageId, projectId },
@@ -108,8 +119,8 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     const updatedStage = await prisma.stage.update({
       where: { id: stageId },
       data: {
-        ...(name && { name: name.trim() }),
-        ...(weight !== undefined && { weight: Math.max(1, Number(weight)) }),
+        ...(name && { name }),
+        ...(weight !== undefined && { weight }),
         ...(status && { status }),
         completionPercent: newCompletionPercent,
         ...(dateExpectedEnd !== undefined && {

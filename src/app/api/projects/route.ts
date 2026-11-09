@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { calculateWeightedProgress, getDefaultStages } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { handleApiError } from "@/lib/api-response";
-
+import { handleApiError, validateBody } from "@/lib/api-response";
 import { createProjectSchema } from "@/lib/validations";
 
 interface StageInput {
@@ -49,16 +49,19 @@ export async function GET() {
     };
   });
 
-  return NextResponse.json({ projects: formattedProjects });
+  return NextResponse.json({
+    projects: formattedProjects,
+    total: projects.length,
+  });
 }
 
-// POST /api/projects - Cria uma nova obra com etapas padrão ou customizadas
+// POST /api/projects - Cria nova obra para o tenant com cálculo de cronograma automático
 export async function POST(req: NextRequest) {
-  // 🛡️ Limite de 20 criações de obras por minuto por IP
+  // Limite de 20 criações por minuto por IP para proteção de abuse
   const rate = await checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Muitas tentativas de criação de obras. Aguarde 1 minuto antes de tentar novamente." },
+      { error: "Limite de criação excedido. Aguarde alguns instantes." },
       { status: 429 }
     );
   }
@@ -69,14 +72,14 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const rawBody = await req.json();
-    const parseResult = createProjectSchema.safeParse(rawBody);
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
+    }
 
-    if (!parseResult.success) {
-      return NextResponse.json(
-        { error: parseResult.error.issues[0]?.message || "Dados inválidos." },
-        { status: 400 }
-      );
+    const validation = validateBody(createProjectSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
     }
 
     const {
@@ -88,8 +91,9 @@ export async function POST(req: NextRequest) {
       startDateExpected,
       endDateExpected,
       coverImageUrl,
+      portalPin,
       stages: customStages,
-    } = parseResult.data;
+    } = validation.data;
 
     // Validação de Plano Free: limite de 1 obra ativa
     if (context.tenant.plan === "FREE") {
@@ -137,6 +141,8 @@ export async function POST(req: NextRequest) {
             };
           });
 
+    const hashedPin = portalPin ? await bcrypt.hash(portalPin.trim(), 10) : null;
+
     const project = await prisma.project.create({
       data: {
         tenantId: context.tenant.id,
@@ -147,9 +153,8 @@ export async function POST(req: NextRequest) {
         clientPhone,
         startDateExpected: start,
         endDateExpected: end,
-        coverImageUrl:
-          coverImageUrl ||
-          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+        portalPin: hashedPin,
+        coverImageUrl: coverImageUrl || null,
         stages: {
           create: stagesToCreate.map((stage: StageInput, index: number) => ({
             name: stage.name,

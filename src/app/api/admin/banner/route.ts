@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { adminBannerSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
@@ -43,17 +45,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    const { message, type } = body;
-
-    if (!message || !message.trim()) {
-      return NextResponse.json(
-        { error: "A mensagem do aviso é obrigatória." },
-        { status: 400 }
-      );
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
 
-    const bannerType = ["INFO", "AVISO", "URGENTE"].includes(type) ? type : "INFO";
+    const validation = validateBody(adminBannerSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { message, type } = validation.data;
 
     // Desativa todos os banners anteriores
     await prismaAdmin.platformBanner.updateMany({
@@ -64,8 +66,8 @@ export async function POST(req: NextRequest) {
     // Cria o novo banner ativo
     const newBanner = await prismaAdmin.platformBanner.create({
       data: {
-        message: message.trim(),
-        type: bannerType,
+        message,
+        type,
         active: true,
       },
     });
@@ -76,12 +78,7 @@ export async function POST(req: NextRequest) {
       banner: newBanner,
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[CreateBanner] Erro ao publicar banner:", error);
-    return NextResponse.json(
-      { error: "Erro ao publicar banner de aviso.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao publicar banner de aviso.");
   }
 }
 
@@ -109,11 +106,6 @@ export async function DELETE() {
       message: "Banner global desativado com sucesso.",
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    console.error("[DeleteBanner] Erro ao desativar banner:", error);
-    return NextResponse.json(
-      { error: "Erro ao desativar banner.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao desativar banner.");
   }
 }

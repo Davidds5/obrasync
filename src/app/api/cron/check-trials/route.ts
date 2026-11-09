@@ -19,8 +19,8 @@ export async function GET(req: NextRequest) {
   if (!cronSecret || cronSecret.trim().length === 0) {
     console.error("[Cron] CRON_SECRET não está configurado nas variáveis de ambiente.");
     return NextResponse.json(
-      { error: "Serviço de cron indisponível: chave de segurança do servidor não configurada." },
-      { status: 500 }
+      { error: "Acesso não autorizado ao cron: chave de segurança não configurada." },
+      { status: 401 }
     );
   }
 

@@ -13,7 +13,7 @@ interface RouteParams {
 
 // GET /api/client/portal/[token] - Acesso sem atrito do cliente final via Magic Link / Token
 export async function GET(req: NextRequest, { params }: RouteParams) {
-  // Limite de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
+  // Limite global de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
   const rate = await checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
@@ -45,6 +45,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
           logoUrl: true,
           status: true,
           trialEndsAt: true,
+          pastDueSince: true,
         },
       },
       stages: {
@@ -69,7 +70,6 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   }
 
   // 🛡️ Validação de PIN de Proteção do Portal (se configurado pela arquiteta)
-  // Estratégia Híbrida: suporta hash bcrypt e texto puro legado com auto-upgrade instantâneo
   if (project.portalPin) {
     const providedPin = req.headers.get("x-portal-pin") || searchParams.get("pin");
     if (!providedPin) {
@@ -84,6 +84,29 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
+    // Rate limit específico por token + IP nas tentativas de PIN (máx. 5 por 10 min)
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "anonymous-client";
+    const pinRateKey = `pin_attempt:${token}:${clientIp}`;
+
+    const pinRate = await checkRateLimit(req, {
+      limit: 5,
+      windowMs: 10 * 60 * 1000, // 10 minutos
+      key: pinRateKey,
+    });
+
+    if (!pinRate.allowed) {
+      return NextResponse.json(
+        {
+          error: "Limite de tentativas de PIN excedido (máx. 5 tentativas por 10 min). Por segurança, aguarde antes de tentar novamente.",
+          requiresPin: true,
+          projectName: project.name,
+          tenantName: project.tenant?.name,
+        },
+        { status: 429 }
+      );
+    }
+
     const trimmedProvided = providedPin.trim();
     const storedPin = project.portalPin.trim();
     const isBcrypt = storedPin.startsWith("$2a$") || storedPin.startsWith("$2b$") || storedPin.startsWith("$2y$");
@@ -92,9 +115,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     if (isBcrypt) {
       isPinValid = await bcrypt.compare(trimmedProvided, storedPin);
     } else {
-      // Texto puro legado: compara diretamente
+      // Suporte a texto puro legado com auto-upgrade transparente para hash bcrypt
       isPinValid = trimmedProvided === storedPin;
-      // Se válido, faz o auto-upgrade transparente para hash bcrypt sem quebrar o cliente
       if (isPinValid) {
         try {
           const hashed = await bcrypt.hash(trimmedProvided, 10);
@@ -128,6 +150,18 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         { error: "O portal deste projeto está temporariamente suspenso pela administração." },
         { status: 403 }
       );
+    }
+
+    // 🛡️ Tratamento de PAST_DUE com tolerância de 7 dias
+    if (project.tenant.status === "PAST_DUE") {
+      const pastDueSince = project.tenant.pastDueSince ? new Date(project.tenant.pastDueSince) : new Date();
+      const gracePeriodMs = 7 * 24 * 60 * 60 * 1000;
+      if (Date.now() - pastDueSince.getTime() > gracePeriodMs) {
+        return NextResponse.json(
+          { error: "O portal deste projeto está temporariamente suspenso por encerramento da assinatura do escritório." },
+          { status: 403 }
+        );
+      }
     }
 
     const isExpired =
@@ -189,8 +223,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     isSystemEvent: up.isSystemEvent,
   }));
 
-  // Sanitização de Dados Pessoais (LGPD Art. 6 e 18):
-  // Oculta endereço exato/número residencial e limita ao primeiro nome em links públicos
+  // Sanitização de Dados Pessoais (LGPD Art. 6 e 18)
   const sanitizedClientName = sanitizeClientName(project.clientName);
   const sanitizedAddress = sanitizePublicAddress(project.address);
 
@@ -242,8 +275,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     },
   });
 
-  // ⚡ Cache de Borda Inteligente (Edge / CDN Caching com SWR):
-  // Se o portal possuir PIN, mantém private. Caso contrário, ativa cache CDN de 30s + 120s SWR
+  // ⚡ Cache de Borda Inteligente (Edge / CDN Caching com SWR)
   if (project.portalPin) {
     response.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
     response.headers.set("Pragma", "no-cache");

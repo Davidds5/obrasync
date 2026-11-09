@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { createDocumentSchema } from "@/lib/validations";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -53,15 +55,17 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const body = await req.json();
-    const { name, type, fileUrl, fileSize } = body;
-
-    if (!name || !fileUrl) {
-      return NextResponse.json(
-        { error: "Nome e URL do arquivo são obrigatórios." },
-        { status: 400 }
-      );
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
     }
+
+    const validation = validateBody(createDocumentSchema, rawBody);
+    if (!validation.success) {
+      return validation.errorResponse;
+    }
+
+    const { name, type, fileUrl, fileSize } = validation.data;
 
     const document = await prisma.document.create({
       data: {
@@ -87,11 +91,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ success: true, document });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json(
-      { error: "Erro ao anexar documento.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao anexar documento.");
   }
 }
 
@@ -142,11 +142,6 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       message: "Documento e arquivo na nuvem excluídos com sucesso.",
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
-    return NextResponse.json(
-      { error: "Erro ao excluir documento.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao excluir documento.");
   }
 }
-

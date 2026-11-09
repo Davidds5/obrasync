@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { X } from "lucide-react";
 
 interface AuthModalsProps {
@@ -28,6 +29,7 @@ export function AuthModals({
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [officeName, setOfficeName] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -66,11 +68,24 @@ export function AuthModals({
     setLoading(true);
     setErrorMsg("");
 
+    if (!acceptTerms) {
+      setErrorMsg("Você deve concordar com os Termos de Uso e a Política de Privacidade para prosseguir.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "register", officeName, name, email, password }),
+        body: JSON.stringify({
+          action: "register",
+          officeName,
+          name,
+          email,
+          password,
+          acceptTerms: true,
+        }),
       });
       const data = await res.json();
 
@@ -98,7 +113,7 @@ export function AuthModals({
                 <h3 className="font-serif-editorial text-lg font-bold text-[#1F140E]">
                   Acessar Escritório
                 </h3>
-                <p className="text-[11px] text-[#856E64]">Entre no seu painel de gestão de obras</p>
+                <p className="text-[11px] text-[#856E64]">Entre com seu e-mail cadastrado</p>
               </div>
               <button
                 onClick={onCloseLogin}
@@ -115,33 +130,29 @@ export function AuthModals({
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="mt-4 space-y-3.5">
+            <form onSubmit={handleLogin} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#1F140E]">E-mail Profissional</label>
-                <div className="relative mt-1">
-                  <input
-                    type="email"
-                    required
-                    placeholder="mariana@studiorios.com.br"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-[rgba(45,25,15,0.18)] bg-white px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
-                  />
-                </div>
+                <label className="block text-xs font-bold text-[#1F140E]">E-mail</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="seuemail@escritorio.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[rgba(45,25,15,0.18)] bg-white px-3.5 py-2 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#1F140E]">Senha</label>
-                <div className="relative mt-1">
-                  <input
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-[rgba(45,25,15,0.18)] bg-white px-3.5 py-2.5 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
-                  />
-                </div>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[rgba(45,25,15,0.18)] bg-white px-3.5 py-2 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
+                />
               </div>
 
               <div className="pt-2">
@@ -150,11 +161,10 @@ export function AuthModals({
                   disabled={loading}
                   className="btn-tactile w-full rounded-xl py-2.5 text-xs font-bold shadow-md disabled:opacity-50"
                 >
-                  {loading ? "Entrando no painel..." : "Entrar no Painel"}
+                  {loading ? "Entrando..." : "Acessar Meu Painel"}
                 </button>
               </div>
 
-              {/* Botão de alternância para Registro */}
               <div className="text-center pt-1">
                 <button
                   type="button"
@@ -164,16 +174,8 @@ export function AuthModals({
                   }}
                   className="text-xs text-[#5C453B] hover:text-[#C85A17] font-medium"
                 >
-                  Ainda não tem conta? <span className="font-bold underline">Cadastre seu escritório</span>
+                  Novo por aqui? <span className="font-bold underline">Criar conta gratuita</span>
                 </button>
-              </div>
-
-              {/* Credenciais de Teste para Recrutadores */}
-              <div className="mt-3 text-center text-[11px] text-[#856E64] border-t border-[rgba(45,25,15,0.08)] pt-3 bg-[#FAF7F2] -mx-6 -mb-6 p-4 rounded-b-2xl">
-                <span className="block font-medium">Acesso rápido para demonstração / testes:</span>
-                <span className="font-mono text-[#C85A17] font-bold block mt-0.5">
-                  mariana@studiorios.com.br / senha123
-                </span>
               </div>
             </form>
           </div>
@@ -255,6 +257,40 @@ export function AuthModals({
                   onChange={(e) => setPassword(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[rgba(45,25,15,0.18)] bg-white px-3.5 py-2 text-xs text-[#1F140E] placeholder-[#856E64] focus:border-[#C85A17] focus:outline-none"
                 />
+              </div>
+
+              {/* Checkbox LGPD Obrigatório */}
+              <div className="flex items-start gap-2.5 pt-1">
+                <input
+                  id="acceptTermsModal"
+                  type="checkbox"
+                  required
+                  checked={acceptTerms}
+                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-stone-300 text-[#C85A17] focus:ring-[#C85A17] cursor-pointer"
+                />
+                <label
+                  htmlFor="acceptTermsModal"
+                  className="text-[11px] text-[#5C453B] leading-snug cursor-pointer select-none"
+                >
+                  Li e concordo com os{" "}
+                  <Link
+                    href="/termos"
+                    target="_blank"
+                    className="font-bold underline text-[#1F140E] hover:text-[#C85A17]"
+                  >
+                    Termos de Uso
+                  </Link>{" "}
+                  e a{" "}
+                  <Link
+                    href="/privacidade"
+                    target="_blank"
+                    className="font-bold underline text-[#1F140E] hover:text-[#C85A17]"
+                  >
+                    Política de Privacidade
+                  </Link>{" "}
+                  da plataforma.
+                </label>
               </div>
 
               <div className="pt-2">

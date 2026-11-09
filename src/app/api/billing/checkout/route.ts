@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { prismaAdmin } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { handleApiError } from "@/lib/api-response";
+import { handleApiError, validateBody } from "@/lib/api-response";
+import { billingCheckoutSchema } from "@/lib/validations";
 
 // POST /api/billing/checkout - Cria sessão de checkout no Stripe para assinatura do Plano PRO
 export async function POST(req: NextRequest) {
@@ -18,6 +19,12 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user || !user.tenantId) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  const rawBody = await req.json().catch(() => ({}));
+  const validation = validateBody(billingCheckoutSchema, rawBody);
+  if (!validation.success) {
+    return validation.errorResponse;
   }
 
   const tenant = await prismaAdmin.tenant.findUnique({
@@ -35,7 +42,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const origin = req.headers.get("origin") || "https://obrasync.onrender.com";
+  const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_APP_URL || "https://obrasync.onrender.com";
 
   if (!stripe) {
     return NextResponse.json({
@@ -73,8 +80,8 @@ export async function POST(req: NextRequest) {
           quantity: 1,
         },
       ],
-      success_url: `${origin}/dashboard?subscription=success`,
-      cancel_url: `${origin}/dashboard?subscription=cancelled`,
+      success_url: `${origin}/dashboard?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/dashboard?payment=cancelled`,
     });
 
     return NextResponse.json({
@@ -83,6 +90,6 @@ export async function POST(req: NextRequest) {
       sessionId: session.id,
     });
   } catch (error: unknown) {
-    return handleApiError(error, "Erro ao gerar checkout de assinatura.");
+    return handleApiError(error, "Erro ao criar sessão de pagamento no Stripe.");
   }
 }
