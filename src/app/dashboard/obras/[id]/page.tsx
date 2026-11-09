@@ -482,35 +482,35 @@ export default function ProjectManagementPage() {
   }
 
   return (
-    <div className="min-h-screen text-[#1F140E] antialiased selection:bg-[#C85A17] selection:text-white">
+    <div className="min-h-screen text-[#141416] antialiased selection:bg-[#18181B] selection:text-white bg-[#FBFBFA]">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#C85A17] px-5 py-3 text-xs font-bold text-[#FAF6F0] shadow-xl modal-card-slide">
-          <CheckCircle2 className="h-4 w-4" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#18181B] px-5 py-3 text-xs font-bold text-white shadow-xl modal-card-slide">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
-      <header className="border-b border-[rgba(45,25,15,0.12)] bg-[#F7F3EE]/95 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+      <header className="border-b border-stone-200/80 bg-[#FBFBFA]/95 backdrop-blur-md sticky top-0 z-30 shadow-xs">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-3.5">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
               className="btn-secondary-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
             >
-              <ArrowLeft className="h-4 w-4 text-[#856E64]" />
+              <ArrowLeft className="h-4 w-4 text-stone-600" />
             </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-serif-editorial text-sm sm:text-base font-bold text-[#1F140E] truncate max-w-[200px] sm:max-w-md">
+                <h1 className="font-serif-editorial text-sm sm:text-base font-bold text-[#141416] truncate max-w-[200px] sm:max-w-md">
                   {project.name}
                 </h1>
-                <span className="rounded-full bg-[#EDE4D8] px-2 py-0.5 text-[10px] font-bold text-[#C85A17] border border-[rgba(200,90,23,0.25)] shrink-0">
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-700 border border-stone-200 shrink-0">
                   {project.progress?.percentage || 0}% Concluído
                 </span>
               </div>
-              <p className="text-[11px] text-[#856E64] truncate">{project.address || "Sem endereço"}</p>
+              <p className="text-[11px] text-stone-500 truncate">{project.address || "Sem endereço"}</p>
             </div>
           </div>
 
@@ -521,12 +521,12 @@ export default function ProjectManagementPage() {
               className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl disabled:opacity-50 shrink-0"
               title="Exportar Relatório Executivo em PDF com fotos e etapas"
             >
-              <FileDown className="h-3.5 w-3.5 text-[#C85A17]" />
+              <FileDown className="h-3.5 w-3.5 text-stone-700" />
               <span>{generatingPdf ? "Gerando..." : "Relatório PDF"}</span>
             </button>
             <button
               onClick={openWhatsApp}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition shrink-0"
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition shrink-0"
               title="Compartilhar no WhatsApp"
             >
               <MessageCircle className="h-3.5 w-3.5" />
@@ -536,7 +536,7 @@ export default function ProjectManagementPage() {
               onClick={copyClientLink}
               className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl shrink-0"
             >
-              <Share2 className="h-3.5 w-3.5 text-[#856E64]" />
+              <Share2 className="h-3.5 w-3.5 text-stone-600" />
               <span>Copiar Link</span>
             </button>
             <button
@@ -544,7 +544,7 @@ export default function ProjectManagementPage() {
               className="btn-secondary-tactile flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl shrink-0"
               title="Regenerar link de acesso do cliente caso tenha vazado"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#856E64]" />
+              <RefreshCw className="h-3.5 w-3.5 text-stone-600" />
               <span>Regenerar</span>
             </button>
             <Link
@@ -561,15 +561,15 @@ export default function ProjectManagementPage() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
         {/* Banner do Projeto com Progresso Ponderado */}
-        <div className="card-surface mb-8 rounded-3xl p-6 shadow-sm">
+        <div className="card-surface mb-8 rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#C85A17]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#786452]">
                 Resumo da Obra
               </span>
-              <h2 className="font-serif-editorial text-2xl font-bold text-[#1F140E]">{project.name}</h2>
-              <p className="text-xs text-[#5C453B]">
-                Cliente: <strong className="text-[#1F140E]">{project.clientName || "Não informado"}</strong> • Início:{" "}
+              <h2 className="font-serif-editorial text-2xl font-bold text-[#141416]">{project.name}</h2>
+              <p className="text-xs text-stone-600">
+                Cliente: <strong className="text-[#141416]">{project.clientName || "Não informado"}</strong> • Início:{" "}
                 {project.startDateExpected
                   ? new Date(project.startDateExpected).toLocaleDateString("pt-BR")
                   : "A definir"}{" "}
@@ -581,17 +581,17 @@ export default function ProjectManagementPage() {
             </div>
 
             <div className="w-full md:w-80">
-              <div className="flex justify-between text-xs mb-2 font-bold text-[#1F140E]">
+              <div className="flex justify-between text-xs mb-2 font-bold text-[#141416]">
                 <span>Progresso Ponderado Real</span>
-                <span className="text-[#C85A17] font-mono">{project.progress?.percentage || 0}%</span>
+                <span className="text-[#141416] font-mono">{project.progress?.percentage || 0}%</span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-[#EDE4D8]">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100 border border-stone-200/60">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#C85A17] to-[#A25265] transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#18181B] to-[#786452] transition-all duration-500"
                   style={{ width: `${project.progress?.percentage || 0}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-[#856E64] text-right font-medium">
+              <p className="mt-2 text-[11px] text-stone-500 text-right font-medium">
                 {project.progress?.completedStages || 0} de {project.progress?.totalStages || 0} fases concluídas
               </p>
             </div>

@@ -1,4 +1,4 @@
-import { Cpu } from "lucide-react";
+import { Cpu, ArrowUpRight } from "lucide-react";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -18,30 +18,29 @@ function LinkedinIcon({ className }: { className?: string }) {
 
 export function TechStack() {
   const technologies = [
-    { name: "Next.js 16", category: "Fullstack Framework", desc: "App Router, Server Components & Route Handlers" },
-    { name: "React 19", category: "Frontend UI", desc: "Hooks modernos, streaming SSR e física tátil" },
-    { name: "TypeScript 5", category: "Tipagem Estrita", desc: "Zero 'any', interfaces completas e segurança" },
-    { name: "Prisma ORM", category: "Camada de Dados", desc: "Modelagem relacional, migrations e segurança SQL" },
+    { name: "Next.js 16 (App Router)", category: "Frontend & Fullstack", desc: "React 19, Server Components e Turbopack" },
+    { name: "TypeScript 5", category: "Tipagem Estrita", desc: "Validação estática de ponta a ponta e zero any" },
+    { name: "Prisma 5.22", category: "ORM & Schema", desc: "Client Extensions e isolamento por tenantId" },
     { name: "PostgreSQL / Neon", category: "Banco de Dados", desc: "Armazenamento relacional com isolamento multi-tenant" },
     { name: "JWT Stateless", category: "Autenticação", desc: "Cookies HTTP-Only, tokens revogáveis e BCrypt" },
     { name: "Cloudinary", category: "Armazenamento", desc: "Upload e otimização de fotos das vistorias" },
     { name: "@react-pdf/renderer", category: "Geração de Documentos", desc: "PDFs executivos renderizados no servidor" },
     { name: "Upstash Redis", category: "Performance & Infra", desc: "Rate limiting e proteção contra abuso de APIs" },
-    { name: "Tailwind CSS", category: "Design System", desc: "Paleta terrosa arquitetônica e tokens refinados" },
+    { name: "Tailwind CSS", category: "Design System", desc: "Paleta editorial arquitetônica e física tátil" },
   ];
 
   return (
-    <section id="engenharia" className="border-t border-[rgba(45,25,15,0.1)] bg-[#FAF7F2] py-20 scroll-mt-16">
+    <section id="engenharia" className="border-t border-stone-200/80 bg-stone-50/50 py-20 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(200,90,23,0.3)] bg-white px-3.5 py-1 text-xs font-bold text-[#C85A17] shadow-sm mb-4">
-            <Cpu className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 py-1 text-xs font-medium text-stone-700 shadow-xs mb-4">
+            <Cpu className="h-3.5 w-3.5 text-[#786452]" />
             <span>Engenharia de Software & Arquitetura</span>
           </div>
-          <h2 className="font-serif-editorial text-2xl sm:text-4xl font-normal tracking-tight text-[#1F140E]">
+          <h2 className="font-serif-editorial text-2xl sm:text-4xl font-normal tracking-tight text-[#141416]">
             Construído por quem entende de código limpo, escalabilidade e produto.
           </h2>
-          <p className="mt-3 text-xs sm:text-sm text-[#5C453B] leading-relaxed">
+          <p className="mt-3 text-xs sm:text-sm text-stone-600 leading-relaxed">
             O ObraSync foi projetado como um SaaS Multi-Tenant de alto rigor arquitetural, combinando a performance do Next.js 16 com isolamento corporativo de dados, segurança em camadas e resiliência offline.
           </p>
         </div>
@@ -51,16 +50,16 @@ export function TechStack() {
           {technologies.map((tech, idx) => (
             <div
               key={idx}
-              className="interactive-card card-surface rounded-xl p-4 flex flex-col justify-between bg-white border border-[rgba(45,25,15,0.1)]"
+              className="interactive-card card-surface rounded-xl p-4 flex flex-col justify-between bg-white border border-stone-200/80"
             >
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#C85A17]">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
                   {tech.category}
                 </span>
-                <h4 className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#1F140E]">
+                <h4 className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#141416]">
                   {tech.name}
                 </h4>
-                <p className="mt-1.5 text-[11px] text-[#5C453B] leading-snug">
+                <p className="mt-1.5 text-[11px] text-stone-500 leading-snug">
                   {tech.desc}
                 </p>
               </div>
@@ -69,45 +68,46 @@ export function TechStack() {
         </div>
 
         {/* Card do Desenvolvedor / Contato para Recrutadores */}
-        <div className="mt-10 card-surface rounded-2xl sm:rounded-3xl p-6 sm:p-8 bg-white border border-[rgba(45,25,15,0.12)] shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="mt-10 card-surface rounded-2xl sm:rounded-3xl p-6 sm:p-8 bg-white border border-stone-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#1F140E] text-[#FAF6F0] font-serif-editorial text-2xl font-bold shadow-sm">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#18181B] text-white font-serif-editorial text-2xl font-bold shadow-xs">
               DS
             </div>
             <div>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h3 className="font-serif-editorial text-xl font-bold text-[#1F140E]">
+                <h3 className="font-serif-editorial text-xl font-bold text-[#141416]">
                   David Silva
                 </h3>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 border border-emerald-300">
-                  Fullstack Developer (Java / Next.js / TypeScript)
+                <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-200">
+                  Full Stack Engineer
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-[#5C453B] max-w-xl leading-relaxed">
-                Desenvolvedor focado em arquiteturas resilientes, microsserviços e produtos SaaS. Criador do ObraSync e de soluções com foco em design tátil e excelência de engenharia.
+              <p className="mt-1 text-xs text-stone-500 max-w-lg leading-relaxed">
+                Especialista em ecossistemas Next.js 16, TypeScript, Spring Boot 3 e sistemas multi-tenant. Desenvolvedor e arquiteto de software responsável pela concepção, segurança e engenharia do ObraSync.
               </p>
             </div>
           </div>
 
-          {/* Links Sociais / Portfólio */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href="https://github.com/Davidds5"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-secondary-tactile flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold"
+              className="btn-secondary-tactile flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold"
             >
               <GithubIcon className="h-4 w-4" />
               <span>GitHub</span>
+              <ArrowUpRight className="h-3 w-3 text-stone-400" />
             </a>
             <a
-              href="https://www.linkedin.com/in/david-silva-17b2882bb"
+              href="https://www.linkedin.com/in/daviddsilvadev/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-tactile flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-md"
+              className="btn-tactile flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm"
             >
               <LinkedinIcon className="h-4 w-4" />
               <span>LinkedIn</span>
+              <ArrowUpRight className="h-3 w-3 text-stone-300" />
             </a>
           </div>
         </div>

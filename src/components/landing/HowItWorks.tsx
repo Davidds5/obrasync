@@ -26,16 +26,16 @@ export function HowItWorks() {
   ];
 
   return (
-    <section id="como-funciona" className="border-t border-[rgba(45,25,15,0.1)] bg-[#FAF7F2] py-20 scroll-mt-16">
+    <section id="como-funciona" className="border-t border-stone-200/80 bg-stone-50/50 py-20 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#856E64] font-bold font-sans-heading">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-bold font-sans-heading">
             Metodologia em 3 Passos
           </span>
-          <h2 className="font-serif-editorial mt-3 text-2xl sm:text-4xl font-normal tracking-tight text-[#1F140E]">
+          <h2 className="font-serif-editorial mt-3 text-2xl sm:text-4xl font-normal tracking-tight text-[#141416]">
             Como o ObraSync transforma a relação com seus clientes.
           </h2>
-          <p className="mt-3 text-xs sm:text-sm text-[#5C453B]">
+          <p className="mt-3 text-xs sm:text-sm text-stone-600">
             Processo ágil desenhado especificamente para o ritmo dinâmico de escritórios de arquitetura e visitas de campo.
           </p>
         </div>
@@ -46,27 +46,27 @@ export function HowItWorks() {
             return (
               <div
                 key={step.number}
-                className="interactive-card card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative"
+                className="interactive-card card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative border border-stone-200/80"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C85A17]/10 text-[#C85A17]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-[#141416] border border-stone-200/60">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="font-mono text-2xl font-bold text-[rgba(45,25,15,0.18)]">
+                    <span className="font-mono text-2xl font-bold text-stone-300">
                       {step.number}
                     </span>
                   </div>
 
-                  <h3 className="font-serif-editorial text-xl font-bold text-[#1F140E]">
+                  <h3 className="font-serif-editorial text-xl font-bold text-[#141416]">
                     {step.title}
                   </h3>
-                  <p className="mt-2.5 text-xs text-[#5C453B] leading-relaxed">
+                  <p className="mt-2.5 text-xs text-stone-600 leading-relaxed">
                     {step.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-[rgba(45,25,15,0.08)] flex items-center text-[11px] font-bold text-[#C85A17]">
+                <div className="mt-6 pt-3 border-t border-stone-100 flex items-center text-[11px] font-semibold text-stone-500">
                   Passo {step.number} de 03
                 </div>
               </div>

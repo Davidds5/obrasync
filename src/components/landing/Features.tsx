@@ -54,16 +54,16 @@ export function Features() {
   ];
 
   return (
-    <section id="recursos" className="border-t border-[rgba(45,25,15,0.1)] bg-white py-20 scroll-mt-16">
+    <section id="recursos" className="border-t border-stone-200/80 bg-white py-20 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#856E64] font-bold font-sans-heading">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-bold font-sans-heading">
             Recursos Construídos para a Realidade da Obra
           </span>
-          <h2 className="font-serif-editorial mt-3 text-2xl sm:text-4xl font-normal tracking-tight text-[#1F140E]">
+          <h2 className="font-serif-editorial mt-3 text-2xl sm:text-4xl font-normal tracking-tight text-[#141416]">
             Engenharia robusta por trás de uma experiência elegante.
           </h2>
-          <p className="mt-3 text-xs sm:text-sm text-[#5C453B]">
+          <p className="mt-3 text-xs sm:text-sm text-stone-600">
             Ferramentas pensadas para o arquiteto ter autoridade técnica e o cliente ter tranquilidade absoluta.
           </p>
         </div>
@@ -74,29 +74,24 @@ export function Features() {
             return (
               <div
                 key={idx}
-                className="interactive-card card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
+                className="interactive-card card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-stone-200/80"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C85A17]/10 text-[#C85A17]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-[#141416] border border-stone-200/60">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="rounded-full bg-[#F7F3EE] border border-[rgba(45,25,15,0.1)] px-2.5 py-0.5 text-[10px] font-bold text-[#856E64]">
+                    <span className="rounded-full bg-stone-50 border border-stone-200/80 px-2.5 py-0.5 text-[10px] font-bold text-stone-500">
                       {feature.tag}
                     </span>
                   </div>
 
-                  <h3 className="font-serif-editorial text-lg sm:text-xl font-bold text-[#1F140E]">
+                  <h3 className="font-serif-editorial text-lg sm:text-xl font-bold text-[#141416]">
                     {feature.title}
                   </h3>
-                  <p className="mt-2.5 text-xs text-[#5C453B] leading-relaxed">
+                  <p className="mt-2.5 text-xs text-stone-600 leading-relaxed">
                     {feature.description}
                   </p>
-                </div>
-
-                <div className="mt-6 pt-3 border-t border-[rgba(45,25,15,0.08)] text-[11px] font-bold text-[#C85A17] flex items-center justify-between">
-                  <span>Funcionalidade Ativa</span>
-                  <span>✓</span>
                 </div>
               </div>
             );

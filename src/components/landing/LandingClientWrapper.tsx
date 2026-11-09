@@ -17,7 +17,7 @@ export function LandingClientWrapper() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   return (
-    <div className="min-h-screen text-[#1F140E] selection:bg-[#C85A17] selection:text-white antialiased bg-[#F7F3EE]">
+    <div className="min-h-screen text-[#141416] selection:bg-[#18181B] selection:text-white antialiased bg-[#FBFBFA]">
       {/* 1. Navbar */}
       <Navbar
         onOpenLogin={() => setIsLoginOpen(true)}

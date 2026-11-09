@@ -22,20 +22,20 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[rgba(45,25,15,0.12)] bg-[#F7F3EE] py-12 text-xs text-[#856E64]">
+    <footer className="border-t border-stone-200/80 bg-[#FBFBFA] py-12 text-xs text-stone-500">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[rgba(45,25,15,0.08)]">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-stone-200/60">
           {/* Coluna 1: Marca & Descrição */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#C85A17] text-[#FAF6F0] shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#18181B] text-white shadow-xs">
                 <Compass className="h-4 w-4" />
               </div>
-              <span className="font-serif-editorial text-lg font-bold tracking-tight text-[#1F140E]">
-                Obra<span className="text-[#C85A17]">Sync</span>
+              <span className="font-serif-editorial text-lg font-bold tracking-tight text-[#141416]">
+                Obra<span className="text-[#786452] font-sans font-medium">Sync</span>
               </span>
             </div>
-            <p className="text-xs text-[#5C453B] leading-relaxed">
+            <p className="text-xs text-stone-600 leading-relaxed">
               Plataforma SaaS Multi-Tenant criada para arquitetos e construtoras gerenciarem cronogramas com pesos reais e diário fotográfico transparente.
             </p>
             <div className="flex items-center gap-3 pt-2">
@@ -43,16 +43,16 @@ export function Footer() {
                 href="https://github.com/Davidds5"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5C453B] hover:text-[#C85A17] transition-colors p-1"
+                className="text-stone-500 hover:text-[#141416] transition-colors p-1"
                 aria-label="GitHub de David Silva"
               >
                 <GithubIcon className="h-4 w-4" />
               </a>
               <a
-                href="https://www.linkedin.com/in/david-silva-17b2882bb"
+                href="https://www.linkedin.com/in/daviddsilvadev/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5C453B] hover:text-[#C85A17] transition-colors p-1"
+                className="text-stone-500 hover:text-[#141416] transition-colors p-1"
                 aria-label="LinkedIn de David Silva"
               >
                 <LinkedinIcon className="h-4 w-4" />
@@ -62,27 +62,27 @@ export function Footer() {
 
           {/* Coluna 2: Navegação Rápida */}
           <div className="space-y-2.5">
-            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#1F140E]">
+            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#141416]">
               Navegação
             </h5>
-            <ul className="space-y-2 text-xs text-[#5C453B]">
+            <ul className="space-y-2 text-xs text-stone-600">
               <li>
-                <a href="#como-funciona" className="hover:text-[#C85A17] transition-colors">
+                <a href="#como-funciona" className="hover:text-[#141416] transition-colors">
                   Como Funciona
                 </a>
               </li>
               <li>
-                <a href="#recursos" className="hover:text-[#C85A17] transition-colors">
+                <a href="#recursos" className="hover:text-[#141416] transition-colors">
                   Recursos
                 </a>
               </li>
               <li>
-                <a href="#engenharia" className="hover:text-[#C85A17] transition-colors">
+                <a href="#engenharia" className="hover:text-[#141416] transition-colors">
                   Engenharia & Stack
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-[#C85A17] transition-colors">
+                <a href="#faq" className="hover:text-[#141416] transition-colors">
                   FAQ
                 </a>
               </li>
@@ -91,14 +91,14 @@ export function Footer() {
 
           {/* Coluna 3: Demonstração & Recursos */}
           <div className="space-y-2.5">
-            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#1F140E]">
+            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#141416]">
               Demonstração
             </h5>
-            <ul className="space-y-2 text-xs text-[#5C453B]">
+            <ul className="space-y-2 text-xs text-stone-600">
               <li>
                 <Link
                   href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
-                  className="hover:text-[#C85A17] transition-colors flex items-center gap-1"
+                  className="hover:text-[#141416] transition-colors flex items-center gap-1"
                 >
                   <span>Portal do Cliente Demo</span>
                   <ExternalLink className="h-3 w-3" />
@@ -109,14 +109,14 @@ export function Footer() {
                   href="/api/demo/pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#C85A17] transition-colors flex items-center gap-1"
+                  className="hover:text-[#141416] transition-colors flex items-center gap-1"
                 >
                   <span>Relatório Executivo PDF</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
               <li>
-                <span className="text-[11px] text-[#856E64]">
+                <span className="text-[11px] text-stone-400">
                   Hospedagem: Render Cloud
                 </span>
               </li>
@@ -125,24 +125,24 @@ export function Footer() {
 
           {/* Coluna 4: Privacidade & Legal (LGPD) */}
           <div className="space-y-2.5">
-            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#1F140E] flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#C85A17]" />
+            <h5 className="font-heading text-xs font-bold uppercase tracking-wider text-[#141416] flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#786452]" />
               <span>Privacidade & LGPD</span>
             </h5>
-            <ul className="space-y-2 text-xs text-[#5C453B]">
+            <ul className="space-y-2 text-xs text-stone-600">
               <li>
-                <Link href="/privacidade" className="hover:text-[#C85A17] transition-colors">
+                <Link href="/privacidade" className="hover:text-[#141416] transition-colors">
                   Política de Privacidade
                 </Link>
               </li>
               <li>
-                <Link href="/termos" className="hover:text-[#C85A17] transition-colors">
+                <Link href="/termos" className="hover:text-[#141416] transition-colors">
                   Termos de Uso
                 </Link>
               </li>
-              <li className="text-[11px] text-[#856E64] pt-1 leading-snug">
+              <li className="text-[11px] text-stone-500 pt-1 leading-snug">
                 Encarregado (DPO):<br />
-                <a href={`mailto:${DPO_CONTACT_EMAIL}`} className="underline hover:text-[#C85A17]">
+                <a href={`mailto:${DPO_CONTACT_EMAIL}`} className="underline hover:text-[#141416]">
                   {DPO_CONTACT_EMAIL}
                 </a>
               </li>
@@ -151,13 +151,13 @@ export function Footer() {
         </div>
 
         {/* Linha Final de Copyright */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#856E64]">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
           <p>© {currentYear} ObraSync. Desenvolvido por David Silva (@Davidds5).</p>
           <div className="flex items-center gap-4">
-            <Link href="/privacidade" className="hover:text-[#C85A17] transition-colors underline">
+            <Link href="/privacidade" className="hover:text-[#141416] transition-colors underline">
               Privacidade
             </Link>
-            <Link href="/termos" className="hover:text-[#C85A17] transition-colors underline">
+            <Link href="/termos" className="hover:text-[#141416] transition-colors underline">
               Termos
             </Link>
             <span>•</span>
