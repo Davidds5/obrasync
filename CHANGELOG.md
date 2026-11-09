@@ -2,6 +2,34 @@
 
 ---
 
+## 🏆 [2026-11-09] — FASE 6: Qualidade, Modularização de Componentes & Suíte de Testes Automatizados
+
+### 1. 🧩 Decomposição e Modularização de Componentes
+- **Dashboard do Escritório (`src/app/dashboard/page.tsx`):** Reduzido de 540 linhas para 134 linhas orquestradoras, extraindo:
+  - `src/components/dashboard/DashboardHeader.tsx`: Identidade do escritório, plano, saudação e ações rápidas.
+  - `src/components/dashboard/DashboardStats.tsx`: Painel de métricas táteis de progresso ponderado e contagem de obras.
+  - `src/components/dashboard/ProjectCard.tsx`: Card individual da obra com capa, barra de progresso, alertas de atraso e links de WhatsApp/Portal.
+  - `src/components/dashboard/CreateProjectModal.tsx`: Modal desacoplado de cadastro de nova obra com validação e feedback.
+- **Painel Super Admin (`src/app/admin/page.tsx`):** Reduzido de 875 linhas para 268 linhas orquestradoras, extraindo:
+  - `src/components/admin/AdminMetrics.tsx`: 4 cards de métricas globais consolidadas com atualização sob demanda.
+  - `src/components/admin/AdminTenantsTable.tsx`: Tabela responsiva com filtros de status, visualização desktop/mobile e ações rápidas.
+  - `src/components/admin/AdminBannerManager.tsx`: Gerenciador de comunicados e alertas em tempo real.
+  - `src/components/admin/AdminConfirmModal.tsx`: Modal seguro de dupla confirmação para ações administrativas sensíveis.
+
+### 2. 📢 Desativação de Depoimentos Fictícios
+- **Substituição Consciente:** Limpeza dos dados fictícios em `src/data/testimonials.ts`, mantendo a tipagem e desativando a renderização na landing page até a coleta e autorização formal de depoimentos reais de arquitetos em produção.
+- **Remoção de Âncoras:** Removidos os links de `#depoimentos` na `Navbar.tsx` (desktop e mobile).
+
+### 3. 🧪 Suíte de Testes Automatizados Nativa (`npm test`)
+- Implementada suíte completa em `tests/` executada via test runner nativo do Node.js (`node:test` e `node:assert`), com 21 asserções críticas e 100% de aprovação:
+  - `tests/auth-jwt.test.js`: Validação de rejeição de `JWT_SECRET` ausente ou menor que 32 caracteres; assinatura e verificação íntegras com chave forte.
+  - `tests/cron-security.test.js`: Bloqueio 401 de chamadas sem token ou inválidas via `crypto.timingSafeEqual` resistente a ataques de timing.
+  - `tests/pin-hash.test.js`: Criptografia com salt 10 (bcrypt), comparação segura, compatibilidade reversa com legados e bloqueio de força bruta após 5 tentativas de PIN.
+  - `tests/past-due-grace.test.js`: Tolerância de 7 dias para escritórios em `PAST_DUE` e bloqueio automático (`EXPIRED`) após transcorrido o período.
+  - `tests/tenant-isolation.test.js`: Isolamento estrito de consultas concorrentes e proibição de vazamento de dados entre diferentes escritórios (`runWithTenant`).
+
+---
+
 ## ⚖️ [2026-11-09] — FASE 5: Conformidade LGPD & Privacidade de Dados
 
 ### 1. 📜 Políticas Públicas & Termos de Uso

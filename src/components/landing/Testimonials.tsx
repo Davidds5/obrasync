@@ -2,6 +2,10 @@ import { Star } from "lucide-react";
 import { testimonials } from "@/data/testimonials";
 
 export function Testimonials() {
+  if (!testimonials || testimonials.length === 0) {
+    return null;
+  }
+
   return (
     <section id="depoimentos" className="border-t border-[rgba(45,25,15,0.1)] bg-white py-20 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">

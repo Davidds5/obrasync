@@ -41,9 +41,6 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
           <a href="#engenharia" className="hover:text-[#C85A17] transition-colors">
             Engenharia & Stack
           </a>
-          <a href="#depoimentos" className="hover:text-[#C85A17] transition-colors">
-            Depoimentos
-          </a>
           <a href="#faq" className="hover:text-[#C85A17] transition-colors">
             FAQ
           </a>
@@ -114,13 +111,6 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
               className="py-1 hover:text-[#C85A17]"
             >
               Engenharia & Stack
-            </a>
-            <a
-              href="#depoimentos"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-1 hover:text-[#C85A17]"
-            >
-              Depoimentos
             </a>
             <a
               href="#faq"
