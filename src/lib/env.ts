@@ -6,13 +6,15 @@
 const requiredProductionEnvVars = [
   "JWT_SECRET",
   "DATABASE_URL",
-  "CRON_SECRET",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
 ] as const;
 
 export function validateEnv() {
   const isProduction = process.env.NODE_ENV === "production";
+  const isBuildPhase =
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build";
   const missing: string[] = [];
 
   for (const key of requiredProductionEnvVars) {
@@ -22,9 +24,18 @@ export function validateEnv() {
     }
   }
 
+  // Alerta operacional caso CRON_SECRET não esteja configurado
+  if (!process.env.CRON_SECRET || process.env.CRON_SECRET.trim() === "") {
+    if (!isBuildPhase) {
+      console.warn(
+        `[ENV WARNING] CRON_SECRET não configurado. Rotas de cron estarão desativadas por segurança até que o segredo seja definido.`
+      );
+    }
+  }
+
   const jwtSecret = process.env.JWT_SECRET;
   if (jwtSecret && jwtSecret.length < 32) {
-    if (isProduction) {
+    if (isProduction && !isBuildPhase) {
       throw new Error(
         `[FATAL ENV] JWT_SECRET deve conter no mínimo 32 caracteres para garantir a segurança da criptografia em produção.`
       );
@@ -35,12 +46,20 @@ export function validateEnv() {
     }
   }
 
-  if (isProduction && missing.length > 0) {
-    throw new Error(
-      `[FATAL ENV ERROR] As seguintes variáveis de ambiente obrigatórias estão ausentes em produção:\n  - ${missing.join(
-        "\n  - "
-      )}\nPor favor configure-as antes de iniciar a aplicação.`
-    );
+  if (missing.length > 0) {
+    if (isBuildPhase) {
+      console.warn(
+        `[ENV WARNING - BUILD PHASE] Algumas variáveis de ambiente não foram detectadas durante a compilação:\n  - ${missing.join(
+          "\n  - "
+        )}\nCertifique-se de configurá-las no painel do seu host (ex: Vercel) para execução em produção.`
+      );
+    } else if (isProduction) {
+      throw new Error(
+        `[FATAL ENV ERROR] As seguintes variáveis de ambiente obrigatórias estão ausentes em produção:\n  - ${missing.join(
+          "\n  - "
+        )}\nPor favor configure-as antes de iniciar a aplicação.`
+      );
+    }
   }
 }
 
