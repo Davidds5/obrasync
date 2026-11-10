@@ -1,10 +1,10 @@
 async function main() {
   console.log("=================================================");
   console.log("🔍 TESTE REAL: VERIFICAÇÃO DO WEBHOOK NO RENDER");
-  console.log("URL Alvo: https://obrasync-bf1t.onrender.com/api/billing/webhook");
+  console.log("URL Alvo: https://obrasync-delta.vercel.app/api/billing/webhook");
   console.log("=================================================\n");
 
-  const targetUrl = "https://obrasync-bf1t.onrender.com/api/billing/webhook";
+  const targetUrl = "https://obrasync-delta.vercel.app/api/billing/webhook";
 
   // Teste 1: Envio sem assinatura / payload inválido
   console.log("⚡ [Teste 1] Enviando requisição sem assinatura stripe-signature...");

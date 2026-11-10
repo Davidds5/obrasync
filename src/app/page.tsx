@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: "ObraSync — O Padrão Ouro para Escritórios de Arquitetura",
     description:
       "Elimine a desordem do WhatsApp. Compartilhe com seus clientes uma revista digital exclusiva da obra, cronograma com pesos reais e relatórios em PDF com sua logomarca.",
-    url: "https://obrasync-bf1t.onrender.com",
+    url: "https://obrasync-delta.vercel.app",
     siteName: "ObraSync",
     locale: "pt_BR",
     type: "website",

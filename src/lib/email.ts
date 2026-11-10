@@ -52,7 +52,7 @@ export async function sendTenantStatusEmail(params: TenantEmailParams) {
     ? new Date(extraData.newTrialEndsAt).toLocaleDateString("pt-BR")
     : "Data estendida";
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync.onrender.com";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync-delta.vercel.app";
 
   switch (event) {
     case "TRIAL_EXTENDED":
@@ -251,7 +251,7 @@ export async function sendClientNewUpdateNotification(params: ClientUpdateNotifi
 
   if (!clientEmail) return;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync-bf1t.onrender.com";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://obrasync-delta.vercel.app";
   const portalUrl = `${appUrl}/acompanhar/${magicToken}`;
 
   const subject = `Novo relato da sua obra: ${updateTitle} • ${tenantName}`;

@@ -21,7 +21,7 @@ export const options = {
   },
 };
 
-const BASE_URL = __ENV.BASE_URL || 'https://obrasync-bf1t.onrender.com';
+const BASE_URL = __ENV.BASE_URL || 'https://obrasync-delta.vercel.app';
 const MAGIC_TOKEN = __ENV.MAGIC_TOKEN || 'coloque-o-token-aqui';
 
 export default function () {

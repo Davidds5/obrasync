@@ -10,8 +10,8 @@
 
 | Recurso | Link |
 | :--- | :--- |
-| 🚀 **Aplicação em Produção** | [obrasync-bf1t.onrender.com](https://obrasync-bf1t.onrender.com) |
-| 📱 **Portal do Cliente (Demo)** | [Acompanhar Obra](https://obrasync-bf1t.onrender.com/acompanhar/demo) |
+| 🚀 **Aplicação em Produção** | [obrasync-delta.vercel.app](https://obrasync-delta.vercel.app) |
+| 📱 **Portal do Cliente (Demo)** | [Acompanhar Obra](https://obrasync-delta.vercel.app/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e) |
 | 💻 **Repositório GitHub** | [github.com/Davidds5/obrasync](https://github.com/Davidds5/obrasync) |
 
 ---
@@ -34,9 +34,9 @@
 | **Framework Fullstack** | [Next.js 16](https://nextjs.org/) (App Router, Server Components & Route Handlers) |
 | **Frontend & UI** | [React 19](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Lucide React](https://lucide.dev/) |
 | **Linguagem** | [TypeScript 5](https://www.typescriptlang.org/) |
-| **ORM & Banco de Dados** | [Prisma ORM](https://www.prisma.io/) + SQLite (Dev) / PostgreSQL (Prod) |
+| **ORM & Banco de Dados** | [Prisma ORM](https://www.prisma.io/) + Neon Serverless PostgreSQL |
 | **Segurança & Auth** | JWT (`jsonwebtoken`) + BCrypt (`bcryptjs`) |
-| **Deploy & Hosting** | [Render](https://render.com/) |
+| **Deploy & Hosting** | [Vercel](https://vercel.com/) |
 
 ---
 
@@ -82,16 +82,22 @@ npm install
 ```
 
 ### 4. Configurar Variáveis de Ambiente
-Crie um arquivo `.env` na raiz do projeto com:
-```env
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="sua-chave-secreta-jwt"
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
+Copie o arquivo `.env.example` para `.env`:
+```bash
+cp .env.example .env
 ```
 
-### 5. Inicializar o Banco de Dados (Prisma)
+Gere segredos criptográficos com `openssl rand -hex 32` para `JWT_SECRET` e `CRON_SECRET`:
 ```bash
-npx prisma db push
+openssl rand -hex 32
+```
+
+Configure `DATABASE_URL` e `DIRECT_URL` apontando para sua instância PostgreSQL (ex: Neon). Caso deseje popular o Super Admin inicial no primeiro seed, defina `SEED_ADMIN_PASSWORD` (mínimo de 12 caracteres).
+
+### 5. Executar Migrações e Seed
+```bash
+npx prisma migrate deploy
+node prisma/seed.js
 ```
 
 ### 6. Iniciar o Servidor de Desenvolvimento

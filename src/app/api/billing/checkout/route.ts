@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_APP_URL || "https://obrasync.onrender.com";
+  const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_APP_URL || "https://obrasync-delta.vercel.app";
 
   if (!stripe) {
     return NextResponse.json({

@@ -22,7 +22,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://obrasync-bf1t.onrender.com"),
+  metadataBase: new URL("https://obrasync-delta.vercel.app"),
   title: "Diário de Obra | Acompanhamento de Obras para Arquitetura",
   description:
     "A plataforma elegante e transparente para arquitetos e escritórios compartilharem o progresso de suas obras com os clientes.",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Diário de Obra | Acompanhamento em Tempo Real",
     description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
-    url: "https://obrasync-bf1t.onrender.com",
+    url: "https://obrasync-delta.vercel.app",
     siteName: "Diário de Obra",
     images: [
       {

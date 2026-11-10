@@ -22,7 +22,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
 
 const prisma = new PrismaClient();
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-const RENDER_WEBHOOK_URL = 'https://obrasync-bf1t.onrender.com/api/billing/webhook';
+const RENDER_WEBHOOK_URL = 'https://obrasync-delta.vercel.app/api/billing/webhook';
 
 console.log('--- TESTE DE WEBHOOK STRIPE COM ASSINATURA REAL ---');
 console.log(`Endpoint: ${RENDER_WEBHOOK_URL}`);

@@ -2,6 +2,25 @@
 
 ---
 
+## 🔒 [2026-11-10] — Hardening de Segurança, Deploy Vercel & Proteção de Credenciais
+
+### 1. 🛡️ Eliminação de Credenciais Fixas no Seed (`prisma/seed.js`)
+- **Super Admin Seguro:** Remoção da senha fixa legada (`admin123`). O seed agora lê a credencial de `process.env.SEED_ADMIN_PASSWORD` (com validação de no mínimo 12 caracteres). Caso a variável não esteja definida, a criação é ignorada com aviso de segurança. Além disso, o seed nunca altera ou sobrescreve a senha de um super admin já existente no banco.
+- **Conta Demo da Mariana Blindada em Produção:** A senha de desenvolvimento (`senha123`) foi restrita exclusivamente para ambientes de desenvolvimento/teste (`NODE_ENV !== "production"`). Em produção, o seed gera uma chave aleatória criptograficamente forte (`crypto.randomBytes(32)`), impedindo autenticações indevidas na conta demo, enquanto o portal público (`/acompanhar/...`) e o relatório executivo em PDF (`/api/demo/pdf`) permanecem totalmente abertos e funcionais.
+
+### 2. ⚡ Migrações com Falha Rápida (Fail-Fast) no Build
+- **Tolerância Zero no Deploy:** Removido o bypass silencioso `|| true` do script `build` no `package.json` (`prisma migrate deploy`). Se houver qualquer inconsistência ou erro em uma migração do Prisma, o processo de build falha de imediato na Vercel.
+- **Conexão Direta Garantida:** Verificado o datasource do `prisma/schema.prisma` utilizando `directUrl = env("DIRECT_URL")` para migrações confiáveis no Neon PostgreSQL sem interferência de pools connection-limited.
+
+### 3. ⏰ Vercel Cron & Validação Rigorosa de Segredos
+- **Configuração Declarativa (`vercel.json`):** Adicionado arquivo com os jobs de verificação diária de trials (`/api/cron/check-trials`) às 03:00 UTC e expurgo de logs com mais de 90 dias (`/api/cron/purge-logs`) às 04:00 UTC.
+- **Hardening de CRON_SECRET (`src/lib/env.ts`):** Validação em runtime exigindo no mínimo 32 caracteres quando a chave for informada. Documentado no `.env.example` e no `README.md` o comando de geração recomendado (`openssl rand -hex 32`).
+
+### 4. 🌐 Migração de Referências de Hospedagem (Render ➔ Vercel)
+- Substituídas todas as menções e URLs legadas do Render nos metadados da aplicação (`layout.tsx`, `page.tsx`), nos templates de envio de e-mails (`email.ts`), rotas de checkout do Stripe, documentação do `README.md` e rodapé.
+
+---
+
 ## 🏆 [2026-11-09] — FASE 6: Qualidade, Modularização de Componentes & Suíte de Testes Automatizados
 
 ### 1. 🧩 Decomposição e Modularização de Componentes

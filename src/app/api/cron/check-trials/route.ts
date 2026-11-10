@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/cron/check-trials
- * ⏰ Cron job de execução diária (Render Cron / GitHub Actions / Vercel Cron).
+ * ⏰ Cron job de execução diária (Vercel Cron / GitHub Actions).
  * 1. Alerta D-5 (faltam 5 dias para expirar).
  * 2. Alerta D-1 (falta 1 dia para expirar).
  * 3. Expiração e corte de trial (marca EXPIRED e avisa por e-mail com link de reativação).

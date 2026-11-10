@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/health
- * 💓 Endpoint ultrarrápido de monitoramento e liveness probe (Render / UptimeRobot / BetterStack)
- * Previne cold start no plano free do Render e atesta integridade de conexão com o banco Neon.
+ * 💓 Endpoint ultrarrápido de monitoramento e liveness probe (UptimeRobot / BetterStack / Vercel)
+ * Atesta integridade e latência de conexão com o banco Neon PostgreSQL.
  */
 export async function GET() {
   const startTime = Date.now();

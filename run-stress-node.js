@@ -5,7 +5,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 const CONFIG = {
-  baseUrl: process.env.BASE_URL || "https://obrasync-bf1t.onrender.com",
+  baseUrl: process.env.BASE_URL || "https://obrasync-delta.vercel.app",
   token: process.env.MAGIC_TOKEN || "",
   concurrencySteps: [10, 50, 200, 500, 1000],
 };

@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 const prisma = new PrismaClient();
 
@@ -20,43 +21,70 @@ async function main() {
   });
 
   // 2. Criar ou Atualizar Usuário Demo Mariana (Sem apagar outros usuários!)
-  const passwordHash = await bcrypt.hash("senha123", 10);
-  const user = await prisma.user.upsert({
+  // A senha "senha123" só é utilizada fora de produção. Em produção, gera senha aleatória inalcançável.
+  const isProduction = process.env.NODE_ENV === "production";
+  const marianaPassword = isProduction
+    ? crypto.randomBytes(32).toString("hex")
+    : "senha123";
+  const passwordHash = await bcrypt.hash(marianaPassword, 10);
+
+  const existingMariana = await prisma.user.findUnique({
     where: { email: "mariana@studiorios.com.br" },
-    update: {
-      passwordHash,
-      role: "OWNER",
-      status: "ACTIVE",
-    },
-    create: {
-      tenantId: tenant.id,
-      name: "Mariana Rios",
-      email: "mariana@studiorios.com.br",
-      passwordHash,
-      role: "OWNER",
-      status: "ACTIVE",
-    },
   });
 
-  // 👑 2.1 Criar ou Atualizar Super Admin Oficial (David Silva)
-  const adminPasswordHash = await bcrypt.hash("admin123", 10);
-  await prisma.user.upsert({
+  if (existingMariana) {
+    if (isProduction) {
+      await prisma.user.update({
+        where: { email: "mariana@studiorios.com.br" },
+        data: {
+          passwordHash,
+          role: "OWNER",
+          status: "ACTIVE",
+        },
+      });
+    }
+  } else {
+    await prisma.user.create({
+      data: {
+        tenantId: tenant.id,
+        name: "Mariana Rios",
+        email: "mariana@studiorios.com.br",
+        passwordHash,
+        role: "OWNER",
+        status: "ACTIVE",
+      },
+    });
+  }
+
+  // 👑 2.1 Criar Super Admin Oficial (David Silva)
+  // O seed NUNCA sobrescreve a senha de um super admin já existente.
+  const existingAdmin = await prisma.user.findUnique({
     where: { email: "david@diariodeobra.com" },
-    update: {
-      passwordHash: adminPasswordHash,
-      role: "SUPER_ADMIN",
-      tenantId: null,
-      status: "ACTIVE",
-    },
-    create: {
-      name: "David Silva (Dono)",
-      email: "david@diariodeobra.com",
-      passwordHash: adminPasswordHash,
-      role: "SUPER_ADMIN",
-      tenantId: null,
-      status: "ACTIVE",
-    },
   });
+
+  if (existingAdmin) {
+    console.log("ℹ️ Super admin (david@diariodeobra.com) já existe. Senha preservada (não sobrescrita).");
+  } else {
+    const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!seedAdminPassword || seedAdminPassword.trim().length < 12) {
+      console.warn(
+        "⚠️ [SEED WARNING] SEED_ADMIN_PASSWORD ausente ou menor que 12 caracteres. Super admin inicial NÃO foi criado por segurança."
+      );
+    } else {
+      const adminPasswordHash = await bcrypt.hash(seedAdminPassword.trim(), 10);
+      await prisma.user.create({
+        data: {
+          name: "David Silva (Dono)",
+          email: "david@diariodeobra.com",
+          passwordHash: adminPasswordHash,
+          role: "SUPER_ADMIN",
+          tenantId: null,
+          status: "ACTIVE",
+        },
+      });
+      console.log("👑 Super admin inicial criado com sucesso a partir de SEED_ADMIN_PASSWORD.");
+    }
+  }
 
   // 3. Obra de Demonstração (Cria apenas se não existir)
   const existingProject = await prisma.project.findFirst({

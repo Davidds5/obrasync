@@ -24,13 +24,32 @@ export function validateEnv() {
     }
   }
 
-  // Alerta operacional caso CRON_SECRET não esteja configurado
-  if (!process.env.CRON_SECRET || process.env.CRON_SECRET.trim() === "") {
+  // Alerta operacional caso CRON_SECRET não esteja configurado ou tenha menos de 32 caracteres
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || cronSecret.trim() === "") {
     if (!isBuildPhase) {
       console.warn(
         `[ENV WARNING] CRON_SECRET não configurado. Rotas de cron estarão desativadas por segurança até que o segredo seja definido.`
       );
     }
+  } else if (cronSecret.length < 32) {
+    if (isProduction && !isBuildPhase) {
+      throw new Error(
+        `[FATAL ENV] CRON_SECRET deve conter no mínimo 32 caracteres para garantir a segurança em produção.`
+      );
+    } else {
+      console.warn(
+        `[ENV WARNING] CRON_SECRET possui menos de 32 caracteres. Recomenda-se gerar com: openssl rand -hex 32`
+      );
+    }
+  }
+
+  // Validação opcional de SEED_ADMIN_PASSWORD
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (seedAdminPassword && seedAdminPassword.trim().length < 12) {
+    console.warn(
+      `[ENV WARNING] SEED_ADMIN_PASSWORD possui menos de 12 caracteres. Recomenda-se uma senha com no mínimo 12 caracteres.`
+    );
   }
 
   const jwtSecret = process.env.JWT_SECRET;
@@ -72,6 +91,7 @@ export const env = {
   DIRECT_URL: process.env.DIRECT_URL || "",
   JWT_SECRET: process.env.JWT_SECRET || "",
   CRON_SECRET: process.env.CRON_SECRET || "",
+  SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || "",
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "",
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || "",
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",

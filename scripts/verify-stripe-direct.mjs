@@ -20,9 +20,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
 });
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-const RENDER_WEBHOOK_URL = 'https://obrasync-bf1t.onrender.com/api/billing/webhook';
+const RENDER_WEBHOOK_URL = 'https://obrasync-delta.vercel.app/api/billing/webhook';
 
-console.log('=== TESTE DE VALIDAÇÃO CRIPTOGRÁFICA STRIPE NO RENDER ===');
+console.log('=== TESTE DE VALIDAÇÃO CRIPTOGRÁFICA STRIPE NA VERCEL ===');
 console.log(`Endpoint: ${RENDER_WEBHOOK_URL}`);
 console.log(`Webhook Secret: ${webhookSecret ? webhookSecret.substring(0, 10) + '...' : 'NÃO CONFIGURADO'}`);
 
