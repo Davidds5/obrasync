@@ -65,7 +65,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#0f172a" />
       </head>
-      <body className="min-h-screen bg-[#faf8f5] text-stone-800 selection:bg-amber-800 selection:text-white font-sans">
+      <body className="min-h-screen bg-[#FAFAFA] text-[#171717] selection:bg-[#171717] selection:text-white font-sans antialiased">
         <OfflineSyncBadge />
         <GlobalBanner />
         {children}

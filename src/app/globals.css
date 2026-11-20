@@ -3,57 +3,45 @@
 @tailwind utilities;
 
 :root {
-    /* ==========================================================================
-     PALETA ARQUITETÔNICA EDITORIAL — RIGOR, MINERALIDADE & SOBRIEDADE
-     Inspirada em ateliês e estúdios contemporâneos de arquitetura (Vitra, Studio MK27, Dwell, Dezeen)
+  /* ==========================================================================
+     PALETA DE CORES EDITORIAL E MINIMALISTA — OBRASYNC
+     Inspirada em produtos SaaS modernos para arquitetura e construção
      ========================================================================== */
-  --background: #F4F4F6; /* Cinza mineral / mármore suave */
-  --foreground: #141416; /* Grafite arquitetônico profundo, legibilidade máxima */
-  --surface: #FFFFFF;    /* Cartão linho / papel alvejado com contraste nítido */
-  --surface-hover: #F8F8F6;
-  --surface-subtle: #F0EFEA;
-  --border: rgba(20, 20, 22, 0.08);
-  --border-focus: rgba(24, 24, 27, 0.4);
+  --background: #FAFAFA;       /* Fundo principal: branco levemente acinzentado */
+  --surface: #FFFFFF;          /* Superfícies: branco puro */
+  --surface-hover: #F8FAFC;    /* Hover sutil em superfícies */
+  --surface-subtle: #F1F5F9;   /* Detalhes e fundos secundários sutis */
   
-  --text-primary: #141416;  /* Títulos e números de alto impacto */
-  --text-muted: #52525B;    /* Descrições e parágrafos estruturados */
-  --text-faint: #71717A;    /* Metadados, datas e legendas */
+  --foreground: #171717;       /* Texto principal: preto quase absoluto */
+  --text-primary: #171717;
+  --text-secondary: #64748B;   /* Texto secundário: cinza azulado discreto */
+  --text-faint: #94A3B8;       /* Legendas e metadados finos */
+  
+  --border: #E5E7EB;           /* Bordas: cinza muito claro */
+  --border-subtle: #F1F5F9;
+  --border-focus: #171717;
+  
+  /* Indicadores positivos suaves e discretos */
+  --status-positive: #10B981;
+  --status-positive-bg: #ECFDF5;
+  --status-positive-text: #047857;
+  --status-positive-border: #A7F3D0;
+  
+  /* Status neutros e discretos */
+  --status-warning-bg: #FFFBEB;
+  --status-warning-text: #B45309;
+  --status-warning-border: #FDE68A;
 
-    --text-primary: #141416;
-    /* Títulos e números de alto impacto */
-    --text-muted: #52525B;
-    /* Descrições e parágrafos estruturados */
-    --text-faint: #71717A;
-    /* Metadados, datas e legendas */
-
-    /* STATUS FUNCIONAL SÓBRIO */
-    --status-positive: #166534;
-    /* Verde esmeralda profundo */
-    --status-warning: #B45309;
-    /* Âmbar neutro */
-    --status-negative: #B91C1C;
-    /* Vermelho sóbrio */
-
-    /* TONS DE MARCA: MATTE CARBON NOIR & BRONZE ARQUITETÔNICO */
-    --brand-primary: #18181B;
-    /* Carbon Black fosco — elegante e imponente */
-    --brand-primary-hover: #27272A;
-    --brand-contrast: #FFFFFF;
-    --brand-accent: #786452;
-    /* Bronze mineral / latão escovado sutil */
-    --brand-accent-hover: #614F40;
-    --brand-deep: #121214;
-    --brand-gradient-from: #18181B;
-    --brand-gradient-to: #52525B;
-    --btn-shadow: #09090B;
-    --brand-tint: rgba(24, 24, 27, 0.05);
-    --brand-border: rgba(24, 24, 27, 0.16);
+  /* Elementos de destaque e marca */
+  --brand-primary: #171717;
+  --brand-primary-hover: #262626;
+  --brand-contrast: #FFFFFF;
 }
 
 html,
 body {
-    max-width: 100%;
-    overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -63,183 +51,163 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: 
-    radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0),
-    linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 25%, #EBEBEF 65%, #E2E2E7 100%);
-  background-size: 24px 24px, 100% 100%;
-  background-attachment: fixed;
 }
 
+/* Tipografia Editorial */
 .font-serif-editorial {
-    font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-serif), Georgia, serif;
 }
 
 .font-sans-heading {
-    font-family: var(--font-sans-heading), sans-serif;
+  font-family: var(--font-sans-heading), var(--font-inter), sans-serif;
 }
 
 /* Números tabulares para precisão arquitetônica e cronogramas */
 .font-mono,
 .tabular-nums {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
-/* Scrollbar refinada */
+/* Scrollbar minimalista */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #FBFBFA;
+  background: #FAFAFA;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #D4D4D8;
-    border-radius: 9999px;
+  background: #E5E7EB;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #A1A1AA;
+  background: #CBD5E1;
 }
 
-/* Cards com contraste marcante, borda nítida e sombra esculpida */
+/* Superfícies e Cards com bordas finas e sombras muito discretas */
 .card-surface {
-    background-color: #FFFFFF;
-    border: 1px solid rgba(24, 24, 27, 0.08);
-    box-shadow: 0 2px 14px -2px rgba(24, 24, 27, 0.04);
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
 }
 
 .card-surface:hover {
-    border-color: rgba(24, 24, 27, 0.16);
-    box-shadow: 0 4px 20px -2px rgba(24, 24, 27, 0.07);
+  border-color: #D1D5DB;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
 }
 
 .card-surface-muted {
-    background-color: #F4F4F5;
-    border: 1px solid rgba(24, 24, 27, 0.08);
+  background-color: #FAFAFA;
+  border: 1px solid #E5E7EB;
 }
 
 /* ==========================================================================
-   SISTEMA DE MICROINTERAÇÕES E FÍSICA TÁTIL ARQUITETÔNICA
+   SISTEMA DE COMPONENTES E TRANSIÇÕES REFINADAS
    ========================================================================== */
 
-/* 1. CARDS CLICÁVEIS: Elevação e sombra elástica sem reflow */
+/* Cards clicáveis com elevação sutil */
 .interactive-card {
-    transform: translateZ(0);
-    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 180ms ease-out;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease-out;
 }
 
 .interactive-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -4px rgba(24, 24, 27, 0.08);
-    border-color: rgba(24, 24, 27, 0.2);
+  transform: translateY(-2px);
+  border-color: #D1D5DB;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.04);
 }
 
 .interactive-card:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 8px -2px rgba(24, 24, 27, 0.05);
+  transform: translateY(0);
 }
 
-/* 2. ITENS DE LISTA / DIÁRIO: Deslocamento lateral elegante */
+/* Itens de lista e cronograma */
 .interactive-item {
-    transform: translateZ(0);
-    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 150ms ease-out,
-        box-shadow 150ms ease-out;
+  transition: background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    transform 140ms ease-out;
 }
 
 .interactive-item:hover {
-    transform: translateX(3px);
-    background-color: #F8F8F6;
-    box-shadow: 0 2px 8px -2px rgba(24, 24, 27, 0.04);
+  background-color: #F8FAFC;
+  border-color: #D1D5DB;
 }
 
-.interactive-item:active {
-    transform: translateX(1px);
-}
-
-/* 3. BOTÕES TÁTEIS: Carbon Black Arquitetônico Imponente com Relevo Físico */
+/* Botão Principal: Preto quase absoluto (#171717) com texto branco */
 .btn-tactile {
-    transform: translateY(0);
-    background-color: #18181B;
-    color: #FFFFFF;
-    box-shadow: 0 3px 0 #09090B;
-    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
-        background-color 120ms ease-out;
+  background-color: #171717;
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-tactile:hover {
-    transform: translateY(-2px);
-    background-color: #27272A;
-    box-shadow: 0 5px 0 #09090B;
+  background-color: #262626;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
 }
 
 .btn-tactile:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #09090B;
+  transform: translateY(0);
+  background-color: #000000;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
-/* 4. BOTÃO SECUNDÁRIO / CHIPS TÁTEIS: Superfície Limpa Mineral */
+/* Botão Secundário: Branco (#FFFFFF) com borda cinza clara (#E5E7EB) e texto #171717 */
 .btn-secondary-tactile {
-    transform: translateY(0);
-    background-color: #FFFFFF;
-    color: #18181B;
-    border: 1px solid rgba(24, 24, 27, 0.14);
-    box-shadow: 0 2px 0 rgba(24, 24, 27, 0.08);
-    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 120ms ease-out,
-        background-color 120ms ease-out,
-        color 120ms ease-out;
+  background-color: #FFFFFF;
+  color: #171717;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-secondary-tactile:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 0 rgba(24, 24, 27, 0.12);
-    border-color: #18181B;
-    background-color: #FAFAFA;
-    color: #18181B;
+  background-color: #F8FAFC;
+  border-color: #D1D5DB;
+  color: #171717;
+  box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.05);
+  transform: translateY(-1px);
 }
 
 .btn-secondary-tactile:active {
-    transform: translateY(1px);
-    box-shadow: 0 0 0 rgba(24, 24, 27, 0.08);
+  transform: translateY(0);
+  background-color: #F1F5F9;
 }
 
-/* 5. ENTRADA DE MODAIS COM FADE + SLIDE */
+/* Animações suaves de entrada para modais */
 @keyframes overlayFadeIn {
-    from {
-        opacity: 0;
-        backdrop-filter: blur(0px);
-    }
-
-    to {
-        opacity: 1;
-        backdrop-filter: blur(4px);
-    }
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(4px);
+  }
 }
 
 @keyframes modalSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .modal-overlay-fade {
-    animation: overlayFadeIn 180ms ease-out forwards;
+  animation: overlayFadeIn 180ms ease-out forwards;
 }
 
 .modal-card-slide {
-    animation: modalSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

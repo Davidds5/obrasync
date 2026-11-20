@@ -7,7 +7,7 @@ export function HowItWorks() {
       icon: ClipboardList,
       title: "Cadastre a Obra & Cronograma",
       description:
-        "Defina as etapas construtivas atribuindo pesos reais para cada fase (ex: fundação, alvenaria, instalações, acabamentos). O cálculo ponderado evita percentuais mentirosos.",
+        "Defina as etapas construtivas atribuindo pesos reais para cada fase (ex: fundação, alvenaria, instalações, acabamentos). O cálculo ponderado evita percentuais distorcidos.",
     },
     {
       number: "02",
@@ -21,58 +21,62 @@ export function HowItWorks() {
       icon: Send,
       title: "Compartilhe o Magic Link",
       description:
-        "Envie o link exclusivo pelo WhatsApp. O proprietário abre no celular instantaneamente, sem precisar baixar app nem memorizar senhas, vendo a evolução com orgulho e clareza.",
+        "Envie o link exclusivo pelo WhatsApp. O proprietário abre no celular instantaneamente, sem precisar baixar aplicativo nem memorizar senhas, acompanhando tudo com orgulho e clareza.",
     },
   ];
 
   return (
-    <section id="como-funciona" className="border-t border-zinc-200/80 bg-gradient-to-b from-transparent via-zinc-100/50 to-zinc-100/80 py-20 scroll-mt-16">
+    <section id="como-funciona" className="border-t border-[#E5E7EB] bg-[#FAFAFA] py-20 sm:py-24 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        
+        {/* Cabeçalho da Seção */}
         <div className="text-center max-w-2xl mx-auto">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-zinc-500 font-bold font-sans-heading">
+          <span className="text-xs uppercase tracking-wider text-[#64748B] font-semibold">
             Metodologia em 3 Passos
           </span>
-          <h2 className="font-serif-editorial mt-3 text-2xl sm:text-4xl font-normal tracking-tight text-[#141416]">
+          <h2 className="font-serif-editorial mt-3 text-3xl sm:text-4xl font-normal tracking-tight text-[#171717]">
             Como o ObraSync transforma a relação com seus clientes.
           </h2>
-          <p className="mt-3 text-xs sm:text-sm text-zinc-600">
+          <p className="mt-3 text-sm text-[#64748B] leading-relaxed">
             Processo ágil desenhado especificamente para o ritmo dinâmico de escritórios de arquitetura e visitas de campo.
           </p>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* Grade de Passos */}
+        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {steps.map((step) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.number}
-                className="interactive-card bg-white rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative border border-zinc-200/90 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.05)]"
+                className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:border-neutral-300 transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-[#141416] border border-zinc-200/80">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1F5F9] text-[#171717] border border-[#E5E7EB]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="font-mono text-2xl font-bold text-zinc-300">
+                    <span className="font-mono text-xl font-bold text-[#94A3B8]">
                       {step.number}
                     </span>
                   </div>
 
-                  <h3 className="font-serif-editorial text-xl font-bold text-[#141416]">
+                  <h3 className="font-serif-editorial text-lg font-semibold text-[#171717]">
                     {step.title}
                   </h3>
-                  <p className="mt-2.5 text-xs text-zinc-600 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-[#64748B] leading-relaxed">
                     {step.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-zinc-100 flex items-center text-[11px] font-semibold text-zinc-500">
+                <div className="mt-6 pt-3 border-t border-[#F1F5F9] flex items-center text-xs font-medium text-[#64748B]">
                   Passo {step.number} de 03
                 </div>
               </div>
             );
           })}
         </div>
+
       </div>
     </section>
   );
