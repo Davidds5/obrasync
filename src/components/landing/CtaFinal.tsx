@@ -41,7 +41,7 @@ export function CtaFinal({ onOpenRegister }: CtaFinalProps) {
         </div>
 
         <p className="mt-5 text-xs text-[#64748B]">
-          1 obra ativa inclusa no plano gratuito • Cancele quando quiser • Acesso imediato
+          Sem cartão de crédito • 1 obra ativa inclusa grátis • Configuração em 60 segundos
         </p>
 
       </div>

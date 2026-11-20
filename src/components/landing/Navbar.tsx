@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Compass, Eye, Menu, X } from "lucide-react";
+import { Compass, Menu, X } from "lucide-react";
 
 interface NavbarProps {
   onOpenLogin: () => void;
@@ -16,8 +16,11 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
     <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#171717] text-white shadow-xs transition-colors group-hover:bg-neutral-800">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2 rounded-lg"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181B] text-white shadow-xs transition-colors group-hover:bg-neutral-800">
             <Compass className="h-4.5 w-4.5 text-white" />
           </div>
           <div className="flex flex-col">
@@ -30,48 +33,35 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
           </div>
         </Link>
 
-        {/* Links Centrais Desktop */}
+        {/* Links Centrais Desktop: Recursos e FAQ */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#64748B]">
           <a
-            href="#como-funciona"
-            className="hover:text-[#171717] transition-colors"
-          >
-            Como Funciona
-          </a>
-          <a
             href="#recursos"
-            className="hover:text-[#171717] transition-colors"
+            className="hover:text-[#171717] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded"
           >
             Recursos
           </a>
           <a
             href="#faq"
-            className="hover:text-[#171717] transition-colors"
+            className="hover:text-[#171717] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded"
           >
             FAQ
           </a>
         </nav>
 
-        {/* Ações Desktop */}
-        <div className="hidden sm:flex items-center gap-3">
-          <Link
-            href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
-            className="btn-secondary-tactile px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5"
-          >
-            <Eye className="h-3.5 w-3.5 text-[#64748B]" />
-            <span>Portal Demo</span>
-          </Link>
+        {/* Ações Desktop: Entrar em texto e Começar Grátis em botão carbono */}
+        <div className="hidden sm:flex items-center gap-5">
           <button
             onClick={onOpenLogin}
-            className="px-3.5 py-2 rounded-lg text-xs font-medium text-[#171717] hover:bg-[#F8FAFC] transition-colors"
+            className="text-xs font-semibold text-[#171717] hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded px-1.5 py-1"
           >
             Entrar
           </button>
           <button
             onClick={onOpenRegister}
-            className="btn-tactile px-4 py-2 rounded-lg text-xs font-medium shadow-xs"
+            className="btn-tactile px-4 py-2 rounded-xl text-xs font-semibold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
           >
-            Começar Grátis
+            Começar grátis
           </button>
         </div>
 
@@ -79,13 +69,13 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
         <div className="flex sm:hidden items-center gap-2">
           <button
             onClick={onOpenRegister}
-            className="btn-tactile px-3 py-1.5 rounded-lg text-xs font-medium"
+            className="btn-tactile px-3 py-1.5 rounded-lg text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
           >
             Cadastrar
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 text-[#171717] hover:bg-[#F8FAFC] rounded-lg transition-colors"
+            className="p-1.5 text-[#171717] hover:bg-[#F8FAFC] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
             aria-label="Abrir menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -97,13 +87,6 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
       {mobileMenuOpen && (
         <div className="sm:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-3">
           <nav className="flex flex-col space-y-2 text-sm font-medium text-[#64748B]">
-            <a
-              href="#como-funciona"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-1 hover:text-[#171717]"
-            >
-              Como Funciona
-            </a>
             <a
               href="#recursos"
               onClick={() => setMobileMenuOpen(false)}
@@ -121,21 +104,23 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
           </nav>
 
           <div className="pt-3 border-t border-[#E5E7EB] flex flex-col gap-2">
-            <Link
-              href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
-              className="btn-secondary-tactile py-2 rounded-lg text-xs font-medium text-center flex items-center justify-center gap-1.5"
-            >
-              <Eye className="h-4 w-4 text-[#64748B]" />
-              <span>Ver Portal Demo</span>
-            </Link>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenLogin();
               }}
-              className="btn-secondary-tactile py-2 rounded-lg text-xs font-medium text-center"
+              className="py-2 text-xs font-semibold text-[#171717] hover:bg-[#F8FAFC] rounded-lg text-center"
             >
               Entrar
+            </button>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenRegister();
+              }}
+              className="btn-tactile py-2 rounded-xl text-xs font-semibold text-center"
+            >
+              Começar grátis
             </button>
           </div>
         </div>

@@ -2,6 +2,27 @@
 
 ---
 
+## 🎨 [2026-11-20] — Refinamento Editorial do Hero & Cabeçalho da Landing Page
+
+### 1. 📐 Layout em Duas Colunas & Largura Equilibrada
+- **Hero Bicolunar:** Reestruturado o Hero de layout centralizado para grid de 2 colunas no desktop (texto à esquerda em 7 colunas e prévia do produto à direita em 5 colunas), alinhados verticalmente ao centro, e coluna única vertical no mobile.
+- **Largura e Respiro:** Largura máxima alinhada à da Navbar (`max-w-7xl px-4 sm:px-6`) com espaçamento vertical generoso e limpo (`py-14 sm:py-20 lg:py-24`).
+
+### 2. ✍️ Redação Direta & Ações Objetivas
+- **Título & Subtítulo:** Título serifado em até 2 linhas (*"Seu cliente acompanha a obra por um link."*) com subtítulo em contraste legível AA (*"Fotos por ambiente, cronograma com peso real e relatório em PDF com a sua marca. Sem grupo de WhatsApp."*). Removido o selo em pílula do topo.
+- **Chamadas de Ação:** Botão primário *"Criar conta grátis"* em carbono `#18181B` e ação secundária em formato de link textual com seta (*"Ver portal de exemplo"* apontando para o portal demo).
+- **CTA Final:** Informação de ausência de cartão de crédito e configuração em 60s realocada para a proximidade do botão final da página (`CtaFinal.tsx`).
+
+### 3. 🖼️ Prévia do Produto (Card Realista)
+- **Eliminação de Mockups Artificiais:** Removidos a moldura com bolinhas de janela e a barra de URL falsa.
+- **Card Minimalista:** Card com borda suave e cantos arredondados contendo foto de vistoria real com `next/image` (`/demo/bancada.jpg`), nome da obra do portal demo (*Reforma Completa - Apto Jardins 340m²*), barra de progresso fina (74% concluído) e listagem de 2 etapas ponderadas (uma concluída com check e uma em andamento com status).
+
+### 4. 🧭 Navbar Simplificada
+- **Navegação Enxuta:** Links centrais simplificados para *Recursos* e *FAQ*.
+- **Ações:** Botão *Entrar* em link de texto com alto contraste e botão *Começar grátis* em carbono `#18181B`. Remoção do link repetido para o portal demo.
+
+---
+
 ## 🔒 [2026-11-10] — Hardening de Segurança, Deploy Vercel & Proteção de Credenciais
 
 ### 1. 🛡️ Eliminação de Credenciais Fixas no Seed (`prisma/seed.js`)
