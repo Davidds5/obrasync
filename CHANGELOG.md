@@ -2,6 +2,27 @@
 
 ---
 
+## 🧹 [2026-11-21] — Otimização e Enxugamento da Landing Page
+
+### 1. ⚡ Fusão de "Como funciona" e "Recursos" (`id="recursos"`)
+- **Seção Unificada:** Fusão dos fluxos em uma seção única com título editorial *"Do canteiro ao cliente em 3 passos"*.
+- **Estrutura Visual:** Grid bicolunar no desktop com lista de 3 passos numerados simples à esquerda e imagem real da obra à direita (`/demo/teto.jpg`) com `next/image` e sem layout shift; coluna única no mobile.
+- **Micro-Recursos Discretos:** Linha sutil de rodapé para *"Cronograma com peso real"* e *"Relatório em PDF com a sua marca"*, eliminando cards e rótulos redundantes.
+
+### 2. ❓ FAQ Conciso em Sentence Case
+- **Redução e Síntese:** Mantidas 4 perguntas essenciais com respostas de no máximo 3 linhas.
+- **Padronização:** Removidos subtítulos e etiquetas; títulos em sentence case sem ponto final (*"Perguntas frequentes"*).
+
+### 3. 🎯 CTA Final Objetivo
+- **Fechamento Direto:** Título em 1 linha (*"Comece com a sua próxima obra"*) e botão primário único (*"Criar conta grátis"*).
+- **Linha de Apoio Única:** *"Sem cartão de crédito. 1 obra ativa grátis."* concentrada exclusivamente no fechamento.
+
+### 4. 🧭 Rodapé e Metadados Limpos
+- **Rodapé Minimalista:** Removidas menções a tecnologias, links de redes e coluna de navegação repetida; preservados logo, link para o portal de exemplo, links legais (Privacidade, Termos e DPO) e copyright simples (*"© 2026 ObraSync"*).
+- **Metadados:** `theme-color` alterado para `#18181B` em `layout.tsx`; título e OpenGraph unificados para *"ObraSync — Diário de obras para arquitetos"*, com descrições sem jargões corporativos.
+
+---
+
 ## 🎨 [2026-11-20] — Refinamento Editorial do Hero & Cabeçalho da Landing Page
 
 ### 1. 📐 Layout em Duas Colunas & Largura Equilibrada

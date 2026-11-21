@@ -23,24 +23,25 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://obrasync-delta.vercel.app"),
-  title: "Diário de Obra | Acompanhamento de Obras para Arquitetura",
+  title: "ObraSync — Diário de obras para arquitetos",
   description:
-    "A plataforma elegante e transparente para arquitetos e escritórios compartilharem o progresso de suas obras com os clientes.",
+    "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
   icons: {
     icon: "/icon.jpg",
     apple: "/apple-icon.jpg",
   },
   openGraph: {
-    title: "Diário de Obra | Acompanhamento em Tempo Real",
-    description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
+    title: "ObraSync — Diário de obras para arquitetos",
+    description:
+      "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
     url: "https://obrasync-delta.vercel.app",
-    siteName: "Diário de Obra",
+    siteName: "ObraSync",
     images: [
       {
         url: "/opengraph-image.jpg",
         width: 1024,
         height: 1024,
-        alt: "Diário de Obra - Arquitetura de Alto Padrão",
+        alt: "ObraSync - Diário de obras para arquitetos",
       },
     ],
     locale: "pt_BR",
@@ -48,8 +49,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Diário de Obra | Acompanhamento em Tempo Real",
-    description: "Acompanhe a evolução da sua reforma com fotos diárias, cronograma ponderado e plantas.",
+    title: "ObraSync — Diário de obras para arquitetos",
+    description:
+      "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
     images: ["/opengraph-image.jpg"],
   },
 };
@@ -63,7 +65,7 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable} ${playfair.variable} antialiased`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0f172a" />
+        <meta name="theme-color" content="#18181B" />
       </head>
       <body className="min-h-screen bg-[#FAFAFA] text-[#171717] selection:bg-[#171717] selection:text-white font-sans antialiased">
         <OfflineSyncBadge />

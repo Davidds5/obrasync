@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
 import { LandingClientWrapper } from "@/components/landing/LandingClientWrapper";
 
 export const metadata: Metadata = {
-  title: "ObraSync — Gestão & Diário de Obras para Escritórios de Arquitetura",
+  title: "ObraSync — Diário de obras para arquitetos",
   description:
-    "SaaS Multi-Tenant de acompanhamento de obras com cálculo de progresso ponderado real, diário fotográfico de visitas técnicas, relatórios executivos em PDF e portal do cliente via Magic Link sem senha.",
+    "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
   keywords: [
     "gestão de obras",
     "diário de obras",
@@ -14,14 +12,12 @@ export const metadata: Metadata = {
     "engenharia civil",
     "relatório de obra pdf",
     "magic link",
-    "progresso ponderado",
-    "saas multi-tenant",
+    "cronograma ponderado",
   ],
-  authors: [{ name: "David Silva", url: "https://github.com/Davidds5" }],
   openGraph: {
-    title: "ObraSync — O Padrão Ouro para Escritórios de Arquitetura",
+    title: "ObraSync — Diário de obras para arquitetos",
     description:
-      "Elimine a desordem do WhatsApp. Compartilhe com seus clientes uma revista digital exclusiva da obra, cronograma com pesos reais e relatórios em PDF com sua logomarca.",
+      "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
     url: "https://obrasync-delta.vercel.app",
     siteName: "ObraSync",
     locale: "pt_BR",
@@ -29,16 +25,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ObraSync — Gestão & Diário de Obras",
+    title: "ObraSync — Diário de obras para arquitetos",
     description:
-      "Acompanhamento de obras com a elegância e o rigor que seu escritório exige.",
+      "Acompanhamento de obras com fotos por ambiente, cronograma com peso real e relatórios executivos em PDF com a sua marca.",
   },
 };
 
 /**
  * 🏛️ Página Raiz do ObraSync (Server Component)
  * Renderiza sempre a Landing Page principal.
- * O usuário clica em 'Entrar' e faz login com seu e-mail e senha para acessar seu respectivo painel.
  */
 export default async function Page() {
   return <LandingClientWrapper />;

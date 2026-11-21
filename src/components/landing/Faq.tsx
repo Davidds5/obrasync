@@ -15,27 +15,22 @@ export function Faq() {
     {
       question: "Como funciona o cálculo de progresso ponderado da obra?",
       answer:
-        "Diferente de sistemas que calculam uma média simples (onde pintar uma parede conta o mesmo que executar as fundações), no ObraSync cada etapa construtiva recebe um peso relativo (de 1 a 5). O avanço total é a soma do progresso ponderado de todas as fases, refletindo com honestidade matemática a complexidade real da obra.",
+        "Cada etapa construtiva recebe um peso relativo de 1 a 5 de acordo com a sua complexidade real. O avanço total é a soma proporcional das fases, evitando percentuais irreais.",
     },
     {
-      question: "O cliente final precisa baixar algum aplicativo ou criar login e senha?",
+      question: "O cliente precisa baixar aplicativo ou criar senha?",
       answer:
-        "Não. Desenvolvemos o sistema com foco em zero atrito. O proprietário recebe um Magic Link seguro por WhatsApp ou e-mail. Ao clicar, o navegador do celular abre uma revista digital moderna com fotos em alta definição, cronograma e relatórios, sem necessidade de cadastros ou downloads de apps.",
+        "Não. O proprietário recebe um link exclusivo por WhatsApp ou e-mail e acessa o diário da obra direto no navegador do smartphone, sem necessidade de cadastro ou aplicativo.",
     },
     {
-      question: "O sistema funciona no canteiro de obras mesmo sem sinal de celular?",
+      question: "O sistema funciona no canteiro sem sinal de internet?",
       answer:
-        "Sim. O ObraSync armazena as fotos e notas de vistoria localmente no seu dispositivo. Mesmo em subsolos ou áreas remotas com instabilidade de rede, você continua registrando o canteiro. Assim que recuperar a conexão, o sistema sincroniza tudo automaticamente.",
+        "Sim. O registro de fotos e anotações funciona offline no navegador do celular. Assim que a conexão for restabelecida, tudo é sincronizado automaticamente.",
     },
     {
-      question: "Como são gerados e customizados os relatórios executivos em PDF?",
+      question: "Como são gerados os relatórios em PDF?",
       answer:
-        "Com 1 clique, o sistema compila os dados da obra, as métricas de avanço e as fotos das últimas vistorias aprovadas em um documento executivo diagramado profissionalmente com a logomarca do seu escritório, pronto para envio ou arquivamento.",
-    },
-    {
-      question: "Posso criar uma conta e começar a usar hoje mesmo?",
-      answer:
-        "Sim. O cadastro leva menos de 60 segundos e não exige cartão de crédito. Você já inicia com 1 obra ativa inclusa para testar no seu próximo canteiro.",
+        "Com um clique você gera um documento diagramado profissionalmente com a logomarca do seu escritório, progresso ponderado e fotos das vistorias da obra.",
     },
   ];
 
@@ -44,24 +39,16 @@ export function Faq() {
   };
 
   return (
-    <section id="faq" className="border-t border-[#E5E7EB] bg-[#FAFAFA] py-20 sm:py-24 scroll-mt-16">
+    <section id="faq" className="border-t border-[#E5E7EB] bg-[#FAFAFA] py-16 sm:py-24 scroll-mt-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         
-        {/* Cabeçalho */}
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs uppercase tracking-wider text-[#64748B] font-semibold">
-            Tire Suas Dúvidas
-          </span>
-          <h2 className="font-serif-editorial mt-3 text-3xl sm:text-4xl font-normal tracking-tight text-[#171717]">
-            Perguntas Frequentes
-          </h2>
-          <p className="mt-3 text-sm text-[#64748B] leading-relaxed">
-            Respostas diretas sobre o funcionamento prático da plataforma no dia a dia do seu escritório.
-          </p>
-        </div>
+        {/* Título da seção (sem subtítulo, sem pílula, sem ponto final) */}
+        <h2 className="font-serif-editorial text-3xl sm:text-4xl font-normal tracking-tight text-[#171717] mb-10 sm:mb-12 text-left">
+          Perguntas frequentes
+        </h2>
 
-        {/* Lista de Acordeão */}
-        <div className="mt-12 space-y-3">
+        {/* Lista de acordeão com 4 itens */}
+        <div className="space-y-3">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
@@ -71,10 +58,10 @@ export function Faq() {
               >
                 <button
                   onClick={() => toggleFaq(index)}
-                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left transition hover:bg-[#F8FAFC]"
+                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-serif-editorial text-sm sm:text-base font-semibold text-[#171717] pr-4">
+                  <span className="font-serif-editorial text-base sm:text-lg font-semibold text-[#171717] pr-4">
                     {faq.question}
                   </span>
                   <div
@@ -87,7 +74,7 @@ export function Faq() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 text-xs sm:text-sm text-[#64748B] leading-relaxed border-t border-[#F1F5F9]">
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed border-t border-[#F1F5F9]">
                     {faq.answer}
                   </div>
                 )}

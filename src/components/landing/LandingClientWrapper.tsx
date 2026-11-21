@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
-import { HowItWorks } from "./HowItWorks";
 import { Features } from "./Features";
 import { Testimonials } from "./Testimonials";
 import { Faq } from "./Faq";
@@ -23,28 +22,25 @@ export function LandingClientWrapper() {
         onOpenRegister={() => setIsRegisterOpen(true)}
       />
 
-      {/* 2. Hero com Showcase Interativo */}
+      {/* 2. Hero mantido intacto */}
       <Hero onOpenRegister={() => setIsRegisterOpen(true)} />
 
-      {/* 3. Como Funciona em 3 Passos */}
-      <HowItWorks />
-
-      {/* 4. Recursos de Alto Padrão para Arquitetos */}
+      {/* 3. Seção Unificada: Do canteiro ao cliente em 3 passos */}
       <Features />
 
-      {/* 5. Casos de Sucesso & Depoimentos */}
+      {/* 4. Casos de sucesso (renderiza null quando vazio) */}
       <Testimonials />
 
-      {/* 6. FAQ em Accordion */}
+      {/* 5. FAQ */}
       <Faq />
 
-      {/* 7. CTA Final */}
+      {/* 6. CTA final */}
       <CtaFinal onOpenRegister={() => setIsRegisterOpen(true)} />
 
-      {/* 8. Footer */}
+      {/* 7. Footer */}
       <Footer />
 
-      {/* 10. Modais de Autenticação */}
+      {/* 8. Modais de autenticação */}
       <AuthModals
         isLoginOpen={isLoginOpen}
         isRegisterOpen={isRegisterOpen}
