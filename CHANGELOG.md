@@ -2,6 +2,61 @@
 
 ---
 
+## 💎 [2026-11-21] — Fase 6: Qualidade, Modularização & Ampliação de Testes Automatizados
+
+### 1. 🧩 Decomposição & Modularização dos Dashboards Monolíticos
+- **Detalhes da Obra (`/dashboard/obras/[id]`):**
+  - Redução drástica do arquivo principal de **1.434 linhas** para **221 linhas** (orquestrador visual limpo).
+  - Lógica de estado, sincronização offline e chamadas de API encapsuladas no hook customizado `useProjectDetails.ts` (em `src/hooks/`).
+  - Extração em 7 subcomponentes tipados e organizados por feature em `src/components/dashboard/obra/`:
+    - `ObraHeaderNav.tsx` (84 linhas): navegação, ações rápidas (PDF executivo, WhatsApp, copiar magic link, regenerar e preview do cliente).
+    - `ObraSummaryCard.tsx` (56 linhas): banner de resumo e barra de progresso ponderado em tempo real.
+    - `ObraTabsNav.tsx` (53 linhas): controle de navegação táteis entre Etapas, Diário e Plantas.
+    - `ObraStagesTab.tsx` (138 linhas): lista de fases com select de status, alertas de atraso e exclusão.
+    - `ObraUpdatesTab.tsx` (242 linhas): formulário de publicação com fotos, timeline histórica e ações.
+    - `ObraDocumentsTab.tsx` (144 linhas): formulário de upload e catálogo de pranchas/projetos.
+    - `ObraModals.tsx` (163 linhas): composição de modais granulares desacoplados (`ObraStageModal`, `ObraDeleteStageModal`, `ObraDeleteUpdateModal`, `ObraEditUpdateModal` e `ObraRegenerateTokenModal`).
+- **Portal do Cliente (`/acompanhar/[token]`):**
+  - Redução de **491 linhas** para **195 linhas**.
+  - Decomposição em subcomponentes em `src/components/client-portal/`:
+    - `PortalHeader.tsx` (52 linhas): branding do escritório, fullscreen e status.
+    - `PortalCoverCard.tsx` (63 linhas): capa fotográfica e barra de evolução ponderada.
+    - `PortalTabsNav.tsx` (45 linhas): abas móveis Diário, Etapas e Plantas.
+    - `PortalFeedTab.tsx` (118 linhas): timeline de relatos com ScrollReveal e paginação incremental.
+    - `PortalStagesTab.tsx` (83 linhas): cronograma cronológico vertical de etapas.
+    - `PortalDocumentsTab.tsx` (53 linhas): visualizador e download de pranchas aprovadas.
+    - `PortalPhotoModal.tsx` (38 linhas): modal de visualização e download em alta resolução.
+- **Painel Administrativo Master (`/admin`):**
+  - Redução de **312 linhas** para **166 linhas**.
+  - Lógica de confirmação e mutações desacoplada no hook `useAdminActions.ts` (em `src/hooks/`).
+
+### 2. 🛡️ Eliminação de Código Morto & Dívida Técnica de Tipagem
+- **Remoção de Arquivos Mortos:** Excluídos componentes e arquivos órfãos sem nenhum import no projeto:
+  - `src/components/landing/HowItWorks.tsx`
+  - `src/components/landing/TechStack.tsx`
+  - `src/components/landing/Testimonials.tsx`
+  - `src/data/testimonials.ts` (e pasta `src/data/`)
+- **Limpeza do Wrapper da Landing:** Removida a renderização vazia de depoimentos em `LandingClientWrapper.tsx`.
+- **Eliminação de `z.any()` em Validações:** Substituídos 10 usos de `z.any()` para campos de data em `src/lib/validations.ts` por uniões tipadas seguras `z.union([z.string(), z.date()]).optional().nullable()`.
+- **Tipagem de Evento em Offline:** Evento `handleOfflineCount` em `src/components/OfflineSyncBadge.tsx` tipado estritamente como `CustomEvent<{ count?: number }>`.
+
+### 3. 🧪 Ampliação da Suíte de Testes Automatizados (de 21 para 41 Testes)
+- Expansão de **5 para 9 suítes de teste** nativas com `node:test` e `node:assert`, passando em ~800ms com **0 falhas**:
+  1. *Segurança de Autenticação & JWT* (3 testes)
+  2. *Segurança do Cron & Proteção Timing-Safe* (5 testes)
+  3. *Regra de Negócio: PAST_DUE com Período de Graça de 7 Dias* (5 testes)
+  4. *Criptografia de PIN (bcrypt) & Prevenção de Força Bruta* (5 testes)
+  5. *Multi-Tenancy & Isolamento Estrito de Dados* (3 testes)
+  6. *Cálculo de Progresso Ponderado Físico* (`tests/weighted-progress.test.js` - 8 novos testes): obras vazias, etapas concluídas, pesos reais, fallback de 50% em andamento, peso mínimo 1 e cálculo de atraso.
+  7. *Anonimização de IP para LGPD* (`tests/anonymize-ip.test.js` - 5 novos testes): mascaramento de IPv4 (último octeto zerado), IPv6 (/48 truncado), IPv6 localhost loopback (`::1`) e múltiplos IPs em cabeçalhos de proxy.
+  8. *Validação de Schemas Zod* (`tests/zod-schemas.test.js` - 4 novos testes): aceite obrigatório de termos na criação de conta, validação restrita de URLs HTTPS Cloudinary e limites de tamanho de PIN.
+  9. *Webhooks Stripe & Faturamento* (`tests/stripe-webhook.test.js` - 3 novos testes): transições `invoice.payment_failed` (gravação de `pastDueSince`), `invoice.payment_succeeded` (limpeza de `pastDueSince` e retorno a `ACTIVE`) e `checkout.session.completed` (upgrade para plano PRO).
+
+### 4. 🏷️ Selos de Demonstração & Integridade de Conteúdo
+- Identificação explícita do projeto demo (*Studio Mariana Rios*) no Portal do Cliente com selo visual *"Projeto de Exemplo"* e na navbar *"Demonstração"*, garantindo total transparência para visitantes sem qualquer métrica ou depoimento fictício.
+
+---
+
 ## 🎬 [2026-11-21] — Sistema de Animações & Física Tátil (Padrão Clovin Finanças)
 
 ### 1. 🧬 Tokens Centralizados & Engenharia de Movimento (`src/lib/motion.ts`)

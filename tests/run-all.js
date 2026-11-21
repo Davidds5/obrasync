@@ -10,6 +10,10 @@ const testFiles = [
   "tests/pin-hash.test.js",
   "tests/past-due-grace.test.js",
   "tests/tenant-isolation.test.js",
+  "tests/weighted-progress.test.js",
+  "tests/anonymize-ip.test.js",
+  "tests/zod-schemas.test.js",
+  "tests/stripe-webhook.test.js",
 ];
 
 const proc = spawn(process.execPath, ["--test", ...testFiles], {

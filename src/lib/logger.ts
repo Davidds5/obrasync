@@ -27,6 +27,10 @@ export function anonymizeIp(ip?: string | null): string | null {
   }
 
   // IPv6
+  if (cleanIp === "::1") {
+    return "::1";
+  }
+
   if (cleanIp.includes(":")) {
     const parts = cleanIp.split(":");
     return parts.slice(0, 3).join(":") + "::";

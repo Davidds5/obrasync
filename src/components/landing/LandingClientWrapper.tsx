@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
 import { Features } from "./Features";
-import { Testimonials } from "./Testimonials";
 import { Faq } from "./Faq";
 import { CtaFinal } from "./CtaFinal";
 import { Footer } from "./Footer";
@@ -28,19 +27,16 @@ export function LandingClientWrapper() {
       {/* 3. Seção Unificada: Do canteiro ao cliente em 3 passos */}
       <Features />
 
-      {/* 4. Casos de sucesso (renderiza null quando vazio) */}
-      <Testimonials />
-
-      {/* 5. FAQ */}
+      {/* 4. FAQ */}
       <Faq />
 
-      {/* 6. CTA final */}
+      {/* 5. CTA final */}
       <CtaFinal onOpenRegister={() => setIsRegisterOpen(true)} />
 
-      {/* 7. Footer */}
+      {/* 6. Footer */}
       <Footer />
 
-      {/* 8. Modais de autenticação */}
+      {/* 7. Modais de autenticação */}
       <AuthModals
         isLoginOpen={isLoginOpen}
         isRegisterOpen={isRegisterOpen}

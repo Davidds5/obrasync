@@ -48,8 +48,9 @@ export default function OfflineSyncBadge() {
       setIsOnline(false);
     };
 
-    const handleOfflineCount = (e: any) => {
-      setPendingCount(e.detail?.count || 0);
+    const handleOfflineCount = (e: Event) => {
+      const customEvent = e as CustomEvent<{ count?: number }>;
+      setPendingCount(customEvent.detail?.count || 0);
     };
 
     const handleSynced = () => {

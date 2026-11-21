@@ -133,8 +133,8 @@ export const createProjectSchema = z.object({
     .nullable()
     .or(z.literal("")),
   clientPhone: z.string().trim().max(30).optional().nullable(),
-  startDateExpected: z.any().optional().nullable(),
-  endDateExpected: z.any().optional().nullable(),
+  startDateExpected: z.union([z.string(), z.date()]).optional().nullable(),
+  endDateExpected: z.union([z.string(), z.date()]).optional().nullable(),
   coverImageUrl: coverImageUrlSchema,
   portalPin: z
     .string()
@@ -152,8 +152,8 @@ export const createProjectSchema = z.object({
         weight: z.number().int().positive().optional(),
         status: z.enum(["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "DELAYED"]).optional(),
         completionPercent: z.number().min(0).max(100).optional(),
-        dateExpectedStart: z.any().optional(),
-        dateExpectedEnd: z.any().optional(),
+        dateExpectedStart: z.union([z.string(), z.date()]).optional().nullable(),
+        dateExpectedEnd: z.union([z.string(), z.date()]).optional().nullable(),
       })
     )
     .optional()
@@ -166,8 +166,8 @@ export const updateProjectSchema = z.object({
   clientName: z.string().trim().max(100).optional().nullable(),
   clientEmail: z.string().trim().email("E-mail inválido.").optional().nullable().or(z.literal("")),
   clientPhone: z.string().trim().max(30).optional().nullable(),
-  startDateExpected: z.any().optional(),
-  endDateExpected: z.any().optional(),
+  startDateExpected: z.union([z.string(), z.date()]).optional().nullable(),
+  endDateExpected: z.union([z.string(), z.date()]).optional().nullable(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "COMPLETED", "PAUSED"]).optional(),
   coverImageUrl: coverImageUrlSchema,
   portalPin: z
@@ -178,7 +178,7 @@ export const updateProjectSchema = z.object({
     .optional()
     .nullable()
     .or(z.literal("")),
-  magicTokenExpiresAt: z.any().optional().nullable(),
+  magicTokenExpiresAt: z.union([z.string(), z.date()]).optional().nullable(),
 });
 
 // -------------------------------------------------------------
@@ -218,8 +218,8 @@ export const createStageSchema = z.object({
     .positive("O peso deve ser maior que zero.")
     .optional()
     .default(1),
-  dateExpectedStart: z.any().optional().nullable(),
-  dateExpectedEnd: z.any().optional().nullable(),
+  dateExpectedStart: z.union([z.string(), z.date()]).optional().nullable(),
+  dateExpectedEnd: z.union([z.string(), z.date()]).optional().nullable(),
 });
 
 export const updateStageSchema = z.object({
@@ -228,7 +228,7 @@ export const updateStageSchema = z.object({
   weight: z.coerce.number().int().positive().optional(),
   status: z.enum(["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "DELAYED"]).optional(),
   completionPercent: z.coerce.number().min(0).max(100).optional(),
-  dateExpectedEnd: z.any().optional().nullable(),
+  dateExpectedEnd: z.union([z.string(), z.date()]).optional().nullable(),
 });
 
 // -------------------------------------------------------------
