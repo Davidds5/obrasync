@@ -14,6 +14,7 @@ import {
   Minimize2,
   Download,
 } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default function ClientPortalPage() {
   const params = useParams();
@@ -227,7 +228,7 @@ export default function ClientPortalPage() {
             </div>
             <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200/60">
               <div
-                className="h-full bg-gradient-to-r from-[#18181B] to-[#786452] rounded-full transition-all duration-700"
+                className="h-full bg-gradient-to-r from-[#18181B] to-[#786452] rounded-full progress-animated"
                 style={{ width: `${progress.percentage}%` }}
               />
             </div>
@@ -273,17 +274,17 @@ export default function ClientPortalPage() {
 
         {/* Aba 1: Feed de Fotos e Diário */}
         {activeTab === "feed" && (
-          <div className="mt-6 space-y-6">
+          <div className="mt-6 space-y-6 tab-content-fade">
             {project.updates?.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center text-xs text-stone-500 shadow-sm">
                 Nenhum relato publicado pela arquiteta ainda. Em breve novas atualizações aparecerão aqui!
               </div>
             ) : (
-              project.updates.map((update: any) => (
-                <div
-                  key={update.id}
-                  className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm"
-                >
+              project.updates.map((update: any, index: number) => (
+                <ScrollReveal key={update.id} delay={index * 60}>
+                  <div
+                    className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm interactive-card"
+                  >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
                     <div>
                       <h3 className="font-heading text-base font-bold text-stone-900">{update.title}</h3>
@@ -344,6 +345,7 @@ export default function ClientPortalPage() {
                     </div>
                   )}
                 </div>
+                </ScrollReveal>
               ))
             )}
 
@@ -371,7 +373,7 @@ export default function ClientPortalPage() {
 
         {/* Aba 2: Cronograma */}
         {activeTab === "stages" && (
-          <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm tab-content-fade">
             <h3 className="font-heading text-base font-bold text-stone-900 mb-6">Etapas da Reforma</h3>
 
             <div className="relative border-l-2 border-amber-200 ml-3 sm:ml-4 space-y-6 sm:space-y-8 pl-5 sm:pl-6">
@@ -444,7 +446,7 @@ export default function ClientPortalPage() {
 
         {/* Aba 3: Documentos */}
         {activeTab === "documents" && (
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 space-y-4 tab-content-fade">
             <h3 className="font-heading text-base font-bold text-stone-900">Plantas & Documentos Aprovados</h3>
 
             {project.documents?.length === 0 ? (
@@ -490,9 +492,9 @@ export default function ClientPortalPage() {
       {selectedPhotoModal && (
         <div 
           onClick={() => setSelectedPhotoModal(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md modal-overlay-fade"
         >
-          <div className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl bg-stone-950 p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl bg-stone-950 p-2 shadow-2xl modal-card-slide" onClick={(e) => e.stopPropagation()}>
             <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
               <a
                 href={selectedPhotoModal}

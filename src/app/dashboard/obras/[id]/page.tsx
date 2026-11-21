@@ -485,7 +485,7 @@ export default function ProjectManagementPage() {
     <div className="min-h-screen text-[#141416] antialiased selection:bg-[#18181B] selection:text-white bg-gradient-to-b from-[#FFFFFF] via-[#F4F4F6] via-35% to-[#ECECEE]">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#18181B] px-5 py-3 text-xs font-bold text-white shadow-xl modal-card-slide">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-[#18181B] px-5 py-3 text-xs font-bold text-white shadow-xl toast-animated">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
@@ -587,7 +587,7 @@ export default function ProjectManagementPage() {
               </div>
               <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-100 border border-zinc-200">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#18181B] to-zinc-600 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#18181B] to-zinc-600 progress-animated"
                   style={{ width: `${project.progress?.percentage || 0}%` }}
                 />
               </div>
@@ -639,7 +639,7 @@ export default function ProjectManagementPage() {
 
         {/* Conteúdo da Aba: Fases & Cronograma */}
         {activeTab === "stages" && (
-          <div className="space-y-4">
+          <div className="space-y-4 tab-content-fade">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs text-zinc-500 font-medium">
                 Altere o status das etapas para atualizar automaticamente o progresso do cliente.
@@ -745,7 +745,7 @@ export default function ProjectManagementPage() {
 
         {/* Conteúdo da Aba: Diário de Obra */}
         {activeTab === "updates" && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 tab-content-fade">
             {/* Formulário Novo Relato */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200/90">
               <h3 className="font-serif-editorial text-base font-bold text-zinc-900 mb-4">Novo Relato no Diário</h3>
@@ -946,7 +946,7 @@ export default function ProjectManagementPage() {
 
         {/* Conteúdo da Aba: Documentos */}
         {activeTab === "documents" && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 tab-content-fade">
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200/90">
               <h3 className="font-serif-editorial text-base font-bold text-zinc-900 mb-4">Disponibilizar Documento / Planta</h3>
               <form onSubmit={handleCreateDocument} className="space-y-4">

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 interface HeroProps {
   onOpenRegister: () => void;
@@ -15,34 +16,41 @@ export function Hero({ onOpenRegister }: HeroProps) {
         
         {/* Coluna 1 (Esquerda): Texto, Título e CTAs */}
         <div className="lg:col-span-7 text-left space-y-6">
-          <h1 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-[#171717] leading-[1.12]">
-            Seu cliente acompanha a obra por um link.
-          </h1>
+          <ScrollReveal delay={0}>
+            <h1 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-[#171717] leading-[1.12]">
+              Seu cliente acompanha a obra por um link.
+            </h1>
+          </ScrollReveal>
 
-          <p className="text-base sm:text-lg text-zinc-700 leading-relaxed font-sans max-w-xl">
-            Fotos por ambiente, cronograma com peso real e relatório em PDF com a sua marca. Sem grupo de WhatsApp.
-          </p>
+          <ScrollReveal delay={80}>
+            <p className="text-base sm:text-lg text-zinc-700 leading-relaxed font-sans max-w-xl">
+              Fotos por ambiente, cronograma com peso real e relatório em PDF com a sua marca. Sem grupo de WhatsApp.
+            </p>
+          </ScrollReveal>
 
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <button
-              onClick={onOpenRegister}
-              className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center rounded-xl px-7 py-3.5 text-sm font-semibold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
-            >
-              Criar conta grátis
-            </button>
-            <Link
-              href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
-              className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-semibold text-[#171717] hover:text-black hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded py-2"
-            >
-              <span>Ver portal de exemplo</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <ScrollReveal delay={160}>
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+              <button
+                onClick={onOpenRegister}
+                className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center rounded-xl px-7 py-3.5 text-sm font-semibold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
+              >
+                Criar conta grátis
+              </button>
+              <Link
+                href="/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e"
+                className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-sm font-semibold text-[#171717] hover:text-black hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded py-2"
+              >
+                <span>Ver portal de exemplo</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </ScrollReveal>
         </div>
 
         {/* Coluna 2 (Direita): Prévia do Produto em Card Simples */}
         <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
-          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white shadow-xs overflow-hidden">
+          <ScrollReveal delay={240} className="w-full max-w-md">
+            <div className="w-full rounded-2xl border border-[#E5E7EB] bg-white shadow-xs overflow-hidden interactive-card">
             
             {/* Foto de obra no topo usando next/image */}
             <div className="relative w-full aspect-[16/10] bg-zinc-100 overflow-hidden">
@@ -76,7 +84,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 {/* Barra de progresso fina */}
                 <div className="mt-3 h-1.5 w-full rounded-full bg-zinc-100 overflow-hidden">
                   <div
-                    className="h-full bg-[#18181B] rounded-full"
+                    className="h-full bg-[#18181B] rounded-full progress-animated"
                     style={{ width: "74%" }}
                   />
                 </div>
@@ -89,7 +97,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 </div>
 
                 {/* Etapa 1: Concluída */}
-                <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 border border-[#E5E7EB]/80">
+                <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 border border-[#E5E7EB]/80 interactive-item">
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold text-[#171717]">
                       Demolição, Decapagem e Descarte
@@ -104,7 +112,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
                 </div>
 
                 {/* Etapa 2: Em andamento */}
-                <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-[#E5E7EB]">
+                <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-[#E5E7EB] interactive-item">
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold text-[#171717]">
                       Instalações Elétricas & Ar-Condicionado
@@ -121,6 +129,7 @@ export function Hero({ onOpenRegister }: HeroProps) {
             </div>
 
           </div>
+          </ScrollReveal>
         </div>
 
       </div>

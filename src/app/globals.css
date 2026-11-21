@@ -106,82 +106,125 @@ body {
 }
 
 /* ==========================================================================
-   SISTEMA DE COMPONENTES E TRANSIÇÕES REFINADAS
+   SISTEMA DE COMPONENTES E TRANSIÇÕES REFINADAS (PADRÃO CLOVIN TÁTIL)
    ========================================================================== */
 
-/* Cards clicáveis com elevação sutil */
+/* 1. Cards Clicáveis com elevação sutil e feedback tátil elástico */
 .interactive-card {
+  transform: translateZ(0);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 180ms ease-out;
+  will-change: transform, box-shadow;
 }
 
 .interactive-card:hover {
   transform: translateY(-2px);
   border-color: #D1D5DB;
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.05);
 }
 
 .interactive-card:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.99);
 }
 
-/* Itens de lista e cronograma */
+/* 2. Itens de Lista, Tabela e Cronograma */
 .interactive-item {
-  transition: background-color 140ms ease-out,
-    border-color 140ms ease-out,
-    transform 140ms ease-out;
+  transform: translateZ(0);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 
 .interactive-item:hover {
+  transform: translateX(3px);
   background-color: #F8FAFC;
   border-color: #D1D5DB;
 }
 
-/* Botão Principal: Preto quase absoluto (#171717) com texto branco */
+.interactive-item:active {
+  transform: translateX(1px);
+}
+
+/* 3. Botão Principal: Carbono (#171717) com relevo tátil físico */
 .btn-tactile {
+  transform: translateY(0);
   background-color: #171717;
   color: #FFFFFF;
   border: 1px solid transparent;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease-out;
+  will-change: transform;
 }
 
 .btn-tactile:hover {
+  transform: translateY(-1px);
   background-color: #262626;
   box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
-  transform: translateY(-1px);
 }
 
 .btn-tactile:active {
-  transform: translateY(0);
+  transform: translateY(1px) scale(0.98);
   background-color: #000000;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
-/* Botão Secundário: Branco (#FFFFFF) com borda cinza clara (#E5E7EB) e texto #171717 */
+/* 4. Botão Secundário: Branco (#FFFFFF) com borda cinza clara (#E5E7EB) e relevo tátil */
 .btn-secondary-tactile {
+  transform: translateY(0);
   background-color: #FFFFFF;
   color: #171717;
   border: 1px solid #E5E7EB;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 120ms ease-out;
+  will-change: transform;
 }
 
 .btn-secondary-tactile:hover {
+  transform: translateY(-1px);
   background-color: #F8FAFC;
   border-color: #D1D5DB;
   color: #171717;
   box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.05);
-  transform: translateY(-1px);
 }
 
 .btn-secondary-tactile:active {
-  transform: translateY(0);
+  transform: translateY(1px) scale(0.98);
   background-color: #F1F5F9;
 }
 
-/* Animações suaves de entrada para modais */
+/* 5. Preenchimento Suave da Barra de Progresso Ponderado */
+.progress-animated {
+  transition: width 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: width;
+}
+
+/* 6. Transição de Abas com Fade Suave */
+.tab-content-fade {
+  animation: fadeIn 200ms ease-out forwards;
+}
+
+/* 7. Toasts e Notificações Flutuantes */
+.toast-animated {
+  animation: toastIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 8. Animações de Modais */
+.modal-overlay-fade {
+  animation: overlayFadeIn 180ms ease-out forwards;
+}
+
+.modal-card-slide {
+  animation: modalSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   KEYFRAMES GLOBAIS DE ALTA PERFORMANCE (GPU ACCELERATED)
+   ========================================================================== */
 @keyframes overlayFadeIn {
   from {
     opacity: 0;
@@ -196,7 +239,7 @@ body {
 @keyframes modalSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(12px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -204,10 +247,58 @@ body {
   }
 }
 
-.modal-overlay-fade {
-  animation: overlayFadeIn 180ms ease-out forwards;
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.modal-card-slide {
-  animation: modalSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ==========================================================================
+   ACESSIBILIDADE: PREFERS-REDUCED-MOTION
+   Desliga movimentos físicos respeitando a preferência do usuário.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .progress-animated {
+    transition: none !important;
+  }
+  .modal-card-slide,
+  .modal-overlay-fade,
+  .toast-animated,
+  .tab-content-fade {
+    animation: none !important;
+    transform: none !important;
+  }
 }

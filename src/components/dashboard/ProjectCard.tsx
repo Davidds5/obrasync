@@ -30,7 +30,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   };
 
   return (
-    <div className="bg-white group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/90 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all duration-300">
+    <div className="bg-white group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/90 shadow-sm interactive-card">
       <div>
         {/* Imagem de Capa */}
         <div className="relative h-44 w-full overflow-hidden bg-zinc-100">
@@ -82,7 +82,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 border border-zinc-200">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#18181B] to-zinc-600 transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#18181B] to-zinc-600 progress-animated"
                 style={{ width: `${percentage}%` }}
               />
             </div>

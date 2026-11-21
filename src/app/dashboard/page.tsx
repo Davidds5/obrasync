@@ -9,6 +9,8 @@ import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { ProjectCard } from "@/components/dashboard/ProjectCard";
 import { CreateProjectModal } from "@/components/dashboard/CreateProjectModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -55,14 +57,7 @@ export default function DashboardPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-zinc-500">
-        <div className="flex items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
-          <span className="font-bold text-xs">Carregando painel do escritório...</span>
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
@@ -115,8 +110,10 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+              {projects.map((project, index) => (
+                <ScrollReveal key={project.id} delay={index * 60}>
+                  <ProjectCard project={project} />
+                </ScrollReveal>
               ))}
             </div>
           )}

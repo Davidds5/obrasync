@@ -159,9 +159,10 @@ export function AuthModals({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-tactile w-full rounded-xl py-2.5 text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="btn-tactile w-full rounded-xl py-2.5 text-xs font-semibold shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {loading ? "Entrando..." : "Acessar Meu Painel"}
+                  {loading && <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+                  <span>{loading ? "Entrando..." : "Acessar Meu Painel"}</span>
                 </button>
               </div>
 
@@ -297,9 +298,10 @@ export function AuthModals({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-tactile w-full rounded-xl py-2.5 text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="btn-tactile w-full rounded-xl py-2.5 text-xs font-semibold shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {loading ? "Criando espaço de trabalho..." : "Criar Meu Escritório Grátis"}
+                  {loading && <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+                  <span>{loading ? "Criando espaço de trabalho..." : "Criar Meu Escritório Grátis"}</span>
                 </button>
               </div>
 

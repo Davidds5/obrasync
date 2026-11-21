@@ -256,7 +256,7 @@ export default function AdminDashboardPage() {
       {/* Toast Feedback */}
       {feedback && (
         <div
-          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold shadow-md border ${
+          className={`flex items-center justify-between rounded-2xl p-4 text-xs font-bold shadow-md border toast-animated ${
             feedback.type === "success"
               ? "bg-[#EBF7EE] border-[#22C55E]/40 text-[#15803D]"
               : "bg-[#FDECEC] border-[#EF4444]/40 text-[#DC2626]"

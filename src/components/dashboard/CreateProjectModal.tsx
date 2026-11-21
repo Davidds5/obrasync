@@ -165,9 +165,10 @@ export function CreateProjectModal({
             <button
               type="submit"
               disabled={submitting}
-              className="btn-tactile px-5 py-2 text-xs font-bold rounded-xl shadow-md disabled:opacity-50"
+              className="btn-tactile px-5 py-2 text-xs font-bold rounded-xl shadow-md disabled:opacity-50 flex items-center gap-1.5"
             >
-              {submitting ? "Cadastrando..." : "Criar Obra"}
+              {submitting && <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+              <span>{submitting ? "Cadastrando..." : "Criar Obra"}</span>
             </button>
           </div>
         </form>

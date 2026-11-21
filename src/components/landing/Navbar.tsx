@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Compass, Menu, X } from "lucide-react";
 
@@ -11,9 +11,25 @@ interface NavbarProps {
 
 export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 transition-all duration-200 ${
+        isScrolled
+          ? "border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-xs"
+          : "border-b border-transparent bg-white/80 backdrop-blur-sm"
+      }`}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
         {/* Logo */}
         <Link

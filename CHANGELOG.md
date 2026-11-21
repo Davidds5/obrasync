@@ -2,6 +2,49 @@
 
 ---
 
+## 🎬 [2026-11-21] — Sistema de Animações & Física Tátil (Padrão Clovin Finanças)
+
+### 1. 🧬 Tokens Centralizados & Engenharia de Movimento (`src/lib/motion.ts`)
+- **Tokens de Movimento:** Definição padronizada de durações (`micro: 120ms`, `card: 180ms`, `modal: 220ms`, `entrance: 320ms`, `counter: 450ms`, `progress: 650ms`) e curva de easing oficial Clovin Tátil (`cubic-bezier(0.16, 1, 0.3, 1)`).
+- **Zero Bibliotecas Externas:** Implementação 100% nativa sem acréscimo de pacotes pesados como `framer-motion` (0 KB de dependências adicionais).
+- **Acessibilidade Universal:** Cobertura estrita com `@media (prefers-reduced-motion: reduce)` no CSS e utilitário `prefersReducedMotion()` para desligar animações e manter apenas opacidade instantânea para usuários sensíveis.
+
+### 2. ⚡ Componentes e Utilitários de Movimento
+- **`ScrollReveal.tsx`:** Animação de entrada fluida com `IntersectionObserver` disparado uma única vez, aceleração por GPU via `transform3d` e suporte a atrasos escalonados (`stagger`).
+- **`AnimatedNumber.tsx`:** Interpolação cúbica de contagem numérica fluida em 60 FPS via `requestAnimationFrame` (`1 - (1 - t)^3`), com formatação brasileira e `tabular-nums`.
+- **`DashboardSkeleton.tsx`:** Esqueleto de carregamento com efeito de varredura `shimmer` em gradiente suave, eliminando Cumulative Layout Shift (CLS) no carregamento do painel.
+
+### 3. 🌐 Aplicação Transversal em Todo o Projeto
+- **Landing Page:**
+  - *Hero:* Entrada escalonada de título (0ms), subtítulo (80ms), CTAs (160ms) e card de produto (240ms). Barra de progresso preenchendo suavemente com `.progress-animated`.
+  - *Navbar:* Efeito de elevação suave com sombra e borda ao rolar a página (`window.scrollY > 10`).
+  - *Recursos:* Entrada revelada ao rolar com passos em cascata escalonada (0ms, 80ms, 160ms) e foto de obra animada.
+  - *FAQ:* Abertura e fechamento suaves com animação de altura via CSS grid (`grid-template-rows: 0fr -> 1fr`) e rotação suave do Chevron (200ms).
+  - *CTA Final:* Aparição fluida com `ScrollReveal`.
+- **Painel do Escritório (`/dashboard`):**
+  - Substituição do spinner estático pelo esqueleto visual de alta fidelidade `DashboardSkeleton`.
+  - Cards de KPIs entrando em cascata, com números animados via `AnimatedNumber` e barra ponderada global fluida.
+  - Grid de obras entrando em cascata com atraso progressivo e cards com hover `.interactive-card`.
+- **Detalhes da Obra (`/dashboard/obras/[id]`):**
+  - Barra de progresso físico preenchendo com `.progress-animated`.
+  - Transição de abas (Etapas, Diário, Plantas) com `.tab-content-fade`.
+  - Linhas de etapas com deslocamento lateral sutil `.interactive-item`.
+  - Notificações toast com animação de entrada e saída elástica `.toast-animated`.
+- **Painel Administrativo Master (`/admin`):**
+  - Cards de métricas com números animados em tempo real e entrada escalonada.
+  - Tabela de escritórios com feedback tátil de seleção e hover.
+  - Toasts administrativos com `.toast-animated`.
+- **Portal do Cliente (`/acompanhar/[token]`):**
+  - Carregamento de fotos com transição de opacidade anti-flicker.
+  - Linha do tempo de relatos entrando em cascata suave.
+  - Barra de evolução geral com preenchimento contínuo.
+  - Modal de zoom de foto com `modal-overlay-fade` e `modal-card-slide`.
+- **Formulários e Modais (`AuthModals`, `CreateProjectModal`, `DeleteAccountModal`):**
+  - Animação de entrada `modal-overlay-fade` (180ms) e `modal-card-slide` (220ms com escala 0.98 -> 1).
+  - Botões de submissão com estado de carregamento e spinner discreto giratório (`animate-spin`).
+
+---
+
 ## 🧹 [2026-11-21] — Otimização e Enxugamento da Landing Page
 
 ### 1. ⚡ Fusão de "Como funciona" e "Recursos" (`id="recursos"`)

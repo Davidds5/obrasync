@@ -50,8 +50,8 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-zinc-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 p-4 backdrop-blur-sm modal-overlay-fade">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-zinc-200 modal-card-slide">
         <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
           <div className="flex items-center gap-2 text-rose-600">
             <ShieldAlert className="h-5 w-5" />
@@ -130,7 +130,11 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
               disabled={loading || (!password && confirmationText !== "EXCLUIR")}
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 text-white hover:bg-rose-700 shadow-md disabled:opacity-50 transition-colors"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              {loading ? (
+                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
               <span>{loading ? "Excluindo tudo..." : "Excluir Definitivamente"}</span>
             </button>
           </div>
