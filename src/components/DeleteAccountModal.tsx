@@ -51,7 +51,7 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 p-4 backdrop-blur-sm modal-overlay-fade">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-zinc-200 modal-card-slide">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 modal-card-slide max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
           <div className="flex items-center gap-2 text-rose-600">
             <ShieldAlert className="h-5 w-5" />

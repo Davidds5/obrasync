@@ -44,7 +44,7 @@ export function ObraEditUpdateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
-      <div className="bg-white modal-card-slide w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4 border border-zinc-200">
+      <div className="bg-white modal-card-slide w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 border border-zinc-200 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200">

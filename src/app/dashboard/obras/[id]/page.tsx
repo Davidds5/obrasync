@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { useProjectDetails } from "@/hooks/useProjectDetails";
 import { ObraHeaderNav } from "@/components/dashboard/obra/ObraHeaderNav";
@@ -11,11 +11,15 @@ import { ObraStagesTab } from "@/components/dashboard/obra/ObraStagesTab";
 import { ObraUpdatesTab } from "@/components/dashboard/obra/ObraUpdatesTab";
 import { ObraDocumentsTab } from "@/components/dashboard/obra/ObraDocumentsTab";
 import { ObraModals } from "@/components/dashboard/obra/ObraModals";
+import { BottomNavBar } from "@/components/navigation/BottomNavBar";
+import { MobileAccountDrawer } from "@/components/navigation/MobileAccountDrawer";
 
 export default function ProjectManagementPage() {
   const params = useParams();
+  const router = useRouter();
   const projectId = params.id as string;
   const [activeTab, setActiveTab] = useState<ObraTabType>("stages");
+  const [isAccountDrawerOpen, setIsAccountDrawerOpen] = useState(false);
 
   const {
     project,
@@ -231,6 +235,25 @@ export default function ProjectManagementPage() {
         onConfirmRegenerateToken={handleRegenerateToken}
         clientName={project.clientName}
         stages={project.stages || []}
+      />
+
+      {/* Barra Inferior Mobile (< 1024px) */}
+      <BottomNavBar
+        onOpenNewProject={() => router.push("/dashboard?new=true")}
+        onOpenAccountMenu={() => setIsAccountDrawerOpen(true)}
+      />
+
+      {/* Drawer de Conta Mobile */}
+      <MobileAccountDrawer
+        isOpen={isAccountDrawerOpen}
+        onClose={() => setIsAccountDrawerOpen(false)}
+        tenant={null}
+        user={null}
+        onOpenDeleteAccount={() => router.push("/dashboard")}
+        onLogout={async () => {
+          await fetch("/api/auth/me", { method: "DELETE" });
+          window.location.href = "/login";
+        }}
       />
     </div>
   );

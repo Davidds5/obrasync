@@ -21,6 +21,14 @@
 - **Timeline de Etapas (`PortalStagesTab.tsx`):** Aumento do respiro lateral para 24px entre o marcador de checkmark e a margem externa do card, centralizando o círculo na linha da timeline sem encostar ou cortar na borda da tela.
 - **Navbar da Landing Page (`Navbar.tsx`):** Ocultação inteligente do botão superior "Cadastrar" enquanto o menu mobile está aberto, evitando duplicidade com a ação do dropdown.
 
+### 4. 🏗️ Gestão de Obra da Arquiteta (`/dashboard/obras/[id]` & Modais Mobile)
+- **Barra de Ações Rápidas (`ObraHeaderNav.tsx`):** Substituição do anti-pattern `justify-end` por scroll horizontal natural `justify-start sm:justify-end`, com botões em `whitespace-nowrap` e padronização tátil, garantindo visibilidade imediata de *Ver como Cliente* e *WhatsApp* sem sumir com os botões.
+- **Integração da Barra Inferior Global (`page.tsx`):** Inclusão da `BottomNavBar` e `MobileAccountDrawer` na tela de detalhes da obra, garantindo navegação contínua e safe area padding (`pb-[calc(96px+env(safe-area-inset-bottom))]`).
+- **Card de Resumo (`ObraSummaryCard.tsx`):** Tipografia fluida com `text-lg sm:text-2xl`, metadados organizados em chips e padding balanceado para telas estreitas.
+- **Controle de Etapas (`ObraStagesTab.tsx`):** Linha de controle responsiva com o seletor de status e botão de exclusão alinhados em largura completa no mobile.
+- **Diário da Arquiteta (`ObraUpdatesTab.tsx`):** Adicionado `flex-wrap` no cabeçalho do relato para que títulos longos não colidam com os botões de editar e excluir.
+- **Blindagem de Modais no iOS:** Aplicado `max-h-[90vh] overflow-y-auto` em todos os modais do sistema (`CreateProjectModal`, `DeleteAccountModal`, `ObraStageModal`, `ObraEditUpdateModal`, `ObraDeleteStageModal`, `ObraDeleteUpdateModal`, `ObraRegenerateTokenModal`), impedindo que o teclado virtual do iPhone esconda os botões de ação.
+
 ---
 
 ## 🛡️ [2026-11-21] — Complemento da Fase 6: Testes de Rotas Reais, Regressão de Schemas & Isolamento IDOR

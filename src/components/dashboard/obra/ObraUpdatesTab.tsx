@@ -170,16 +170,16 @@ export function ObraUpdatesTab({
           <div className="space-y-4">
             {updates.map((up) => (
               <div key={up.id} className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-zinc-200/90 hover:border-zinc-300 transition">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-serif-editorial text-sm sm:text-base font-bold text-zinc-900">{up.title}</h4>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-serif-editorial text-sm sm:text-base font-bold text-zinc-900 leading-snug">{up.title}</h4>
                       {up.visibleToClient ? (
-                        <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                        <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200 shrink-0">
                           <Eye className="h-3 w-3" /> Visível pro cliente
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-bold text-zinc-600 border border-zinc-200">
+                        <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-bold text-zinc-600 border border-zinc-200 shrink-0">
                           <Lock className="h-3 w-3" /> Privado do escritório
                         </span>
                       )}

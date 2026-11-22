@@ -19,7 +19,7 @@ export function ObraDeleteStageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
-      <div className="bg-white modal-card-slide w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 border border-zinc-200">
+      <div className="bg-white modal-card-slide w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 border border-zinc-200 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-200">
             <Trash2 className="h-5 w-5" />

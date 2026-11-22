@@ -39,7 +39,7 @@ export function ObraStageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm modal-overlay-fade">
-      <div className="bg-white modal-card-slide w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 border border-zinc-200">
+      <div className="bg-white modal-card-slide w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 border border-zinc-200 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <h3 className="font-serif-editorial text-base font-bold text-zinc-900">Nova Etapa na Obra</h3>
           <button onClick={onClose} className="text-zinc-500 hover:text-zinc-900 p-1">
