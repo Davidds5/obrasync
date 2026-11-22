@@ -690,5 +690,24 @@ describe("1. Testes de Rota — Handlers Reais de API", () => {
       const json = await res.json();
       assert.ok(json.error.includes("temporariamente suspenso"));
     });
+
+    test("Token 'demo' (alias) resolve com 200 a obra de exemplo pública", async () => {
+      await inMemoryDb.getPrismaClient().project.create({
+        data: {
+          id: "proj-demo-publica",
+          name: "Reforma Completa - Apto Jardins 340m²",
+          magicToken: "jardins-340-token-demo",
+        },
+      });
+
+      const req = new NextRequest("http://localhost:3000/api/client/portal/demo");
+      const res = await clientPortalHandler.GET(req, {
+        params: Promise.resolve({ token: "demo" }),
+      });
+
+      assert.strictEqual(res.status, 200, "Alias 'demo' deve resolver com status 200");
+      const json = await res.json();
+      assert.strictEqual(json.project.name, "Reforma Completa - Apto Jardins 340m²");
+    });
   });
 });

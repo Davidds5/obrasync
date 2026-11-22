@@ -13,6 +13,7 @@
 - **Eliminação de Glitches Visuais no Safari iOS:** Adicionado `-webkit-tap-highlight-color: transparent !important` e remoção de outlines nativos do WebKit, extinguindo a caixa preta quadrada que o Safari desenhava ao tocar nos links.
 - **Alinhamento do Indicador Deslizante (`.nav-indicator-pill`):** Pílula deslizante reposicionada para `top: 0` (grudada na linha superior da barra), deslizando suavemente como um acento ativo rente à borda superior da navbar.
 - **Badge de Status de Obras em Andamento:** Atualizado de preto (`bg-zinc-900`) para ponto sutil em tom de alerta (`bg-amber-500`), garantindo contraste e eliminando confusão visual com o ícone do relógio.
+- **Resolução do Botão "Exemplo" (`/acompanhar/demo`):** Adicionado suporte nativo na rota `/api/client/portal/[token]` para resolver o alias `"demo"` apontando para a obra de demonstração oficial (`a12aa6c6-0292-42c9-8af6-8f737f59ea6e` / `jardins-340-token-demo`) com isenção de PIN e bloqueio de trial, garantindo que o clique no botão "Exemplo" abra o portal demonstrativo instantaneamente.
 
 ### 3. 📐 Header do Painel & Timeline do Portal
 - **Responsividade no `DashboardHeader.tsx`:** Otimização para telas estreitas de iPhone (< 390px) com tamanhos harmoniosos, evitando o truncamento precoce do nome do escritório e prevenindo compressão da badge `PRO`.

@@ -33,44 +33,68 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "10", 10)));
   const skip = (page - 1) * limit;
 
-  // Buscar obra correspondente pelo magicToken
-  const project = await prisma.project.findUnique({
-    where: { magicToken: token },
-    include: {
-      tenant: {
-        select: {
-          name: true,
-          slug: true,
-          brandColor: true,
-          logoUrl: true,
-          status: true,
-          trialEndsAt: true,
-          pastDueSince: true,
-        },
-      },
-      stages: {
-        orderBy: { order: "asc" },
-      },
-      documents: {
-        orderBy: { createdAt: "desc" },
+  // Buscar obra correspondente pelo magicToken (suporte nativo ao alias "demo" para prévia do portal)
+  const isDemoAlias = token === "demo";
+  const projectInclude = {
+    tenant: {
+      select: {
+        name: true,
+        slug: true,
+        brandColor: true,
+        logoUrl: true,
+        status: true,
+        trialEndsAt: true,
+        pastDueSince: true,
       },
     },
-  });
+    stages: {
+      orderBy: { order: "asc" as const },
+    },
+    documents: {
+      orderBy: { createdAt: "desc" as const },
+    },
+  };
+
+  let project = null;
+  if (isDemoAlias) {
+    // Tenta resolver obra demo pelos tokens conhecidos de demonstração
+    project = await prisma.project.findFirst({
+      where: { magicToken: "a12aa6c6-0292-42c9-8af6-8f737f59ea6e" },
+      include: projectInclude,
+    });
+    if (!project) {
+      project = await prisma.project.findFirst({
+        where: { magicToken: "jardins-340-token-demo" },
+        include: projectInclude,
+      });
+    }
+    if (!project) {
+      project = await prisma.project.findFirst({
+        where: { magicToken: "demo" },
+        include: projectInclude,
+      });
+    }
+  } else {
+    project = await prisma.project.findUnique({
+      where: { magicToken: token },
+      include: projectInclude,
+    });
+  }
 
   if (!project) {
     return NextResponse.json({ error: "Obra não encontrada ou link expirado." }, { status: 404 });
   }
 
-  // 🛡️ Validação de Expiração Temporal do Magic Link
-  if (project.magicTokenExpiresAt && new Date(project.magicTokenExpiresAt) < new Date()) {
+  // 🛡️ Validação de Expiração Temporal do Magic Link (demo nunca expira)
+  if (!isDemoAlias && project.magicTokenExpiresAt && new Date(project.magicTokenExpiresAt) < new Date()) {
     return NextResponse.json(
       { error: "Este link de acompanhamento expirou. Solicite um novo link atualizado à arquiteta." },
       { status: 403 }
     );
   }
 
-  // 🛡️ Validação de PIN de Proteção do Portal (se configurado pela arquiteta)
-  if (project.portalPin) {
+  // 🛡️ Validação de PIN de Proteção do Portal (se configurado pela arquiteta; demo é público)
+  if (project.portalPin && !isDemoAlias) {
     const providedPin = req.headers.get("x-portal-pin") || searchParams.get("pin");
     if (!providedPin) {
       return NextResponse.json(
@@ -143,8 +167,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     }
   }
 
-  // 🛡️ Validação de Status do Tenant no Portal do Cliente
-  if (project.tenant) {
+  // 🛡️ Validação de Status do Tenant no Portal do Cliente (demo de demonstração pública é sempre visível)
+  if (project.tenant && !isDemoAlias) {
     if (project.tenant.status === "BLOCKED") {
       return NextResponse.json(
         { error: "O portal deste projeto está temporariamente suspenso pela administração." },
