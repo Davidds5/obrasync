@@ -2,6 +2,41 @@
 
 ---
 
+## 📱 [2026-11-22] — Nova Lista de Etapas Mobile & Seletor de Status Customizado (ObraSync)
+
+### 1. 🎛️ Seletor de Status Customizado (`StageStatusMenu.tsx`)
+- **Menu Flutuante Acessível (Opção A):** Substituição do `<select>` nativo por menu customizado com botão indicador compacto e dropdown flutuante com z-index seguro, eliminando a quebra de linha no mobile.
+- **Opções em Sentence Case:** "Não iniciada", "Em andamento" e "Concluída".
+- **Acessibilidade Completa (WAI-ARIA):** Padrão Listbox com `role="listbox"`, `role="option"`, `aria-selected`, `aria-haspopup="listbox"`, `aria-expanded` e navegação total por teclado (setas `ArrowDown`/`ArrowUp` com ciclo wrap, `Enter`, `Espaço`, `Esc` e `Tab`).
+- **Atualização Otimista com Rollback Automático:** Feedback visual imediato na seleção do novo status. Caso a API retorne erro ou falhe na persistência, o estado reverte automaticamente ao valor anterior e exibe toast explicativo.
+
+### 2. 🟢 Remoção de Duplicidade & Indicador de Estado Limpo
+- **Indicador Circular à Esquerda:**
+  - *Concluída:* Círculo verde discreto (`bg-emerald-50 text-emerald-700 border-emerald-300`) com checkmark.
+  - *Em andamento:* Círculo carbono `#18181B` com ponto branco interno.
+  - *Não iniciada:* Círculo cinza suave (`bg-zinc-100 text-zinc-400 border-zinc-300`) com índice numérico da etapa.
+- **Controle Compacto:** Removida a repetição do ícone circular dentro do botão de status, deixando apenas o texto legível e chevron discreto.
+
+### 3. 📐 Layout Compacto & Tipografia
+- **Título e Status na Mesma Linha:** Título da etapa posicionado à esquerda com `line-clamp-2` sem empurrar o controle de status para outra linha no mobile (375px/390px).
+- **Subtítulo com Contraste AA:** Peso e datas de início/fim exibidos em linha abaixo com contraste acessível (`text-zinc-600`/`text-zinc-700`).
+- **Indicador Textual de Atraso:** Etapas atrasadas sinalizadas com badge textual "Atrasada" acompanhado de ícone de alerta, não dependendo apenas de cor.
+- **Espaçamento Vertical Otimizado:** Densidade de tela reduzida (`py-2.5 px-3.5 sm:py-3.5 sm:px-5`), permitindo a visualização de mais etapas simultâneas sem rolagem excessiva.
+
+### 4. 🔒 Exclusão Segura & Menu de Ações ("⋯") (`StageActionsMenu.tsx`)
+- **Remoção da Lixeira Solta:** Extinta a lixeira exposta ao lado do status para prevenir exclusões acidentais no toque.
+- **Menu de Ações por Etapa:** Ações de "Editar" e "Excluir" agrupadas em dropdown "⋯". A opção "Excluir" aciona a modal de confirmação com salvaguarda.
+- **Área de Toque Mínima de 44x44px:** Em conformidade estrita com o critério WCAG 2.5.5 (Target Size).
+
+### 5. 👆 Blindagem Touch vs Hover (`globals.css`)
+- **Isolamento de Efeitos Hover:** Efeitos de elevação, alteração de fundo e deslocamento isolados estritamente em `@media (hover: hover) and (pointer: fine)`.
+- **Efeito de Pressão Físico no Touch:** Dispositivos móveis utilizam apenas o efeito `:active` (`transform: scale(0.99)`), extinguindo o bug de cards deslocados ou com fundo preso após o toque no iPhone.
+
+### 6. 🧪 Suíte de Testes Automatizados (`tests/stage-status-selector.test.js`)
+- Criados 12 novos testes cobrindo opções em Sentence Case, navegação por teclado (ArrowUp, ArrowDown, Enter, Space, Escape, Tab), atualização otimista imediata, rollback automático em caso de rejeição de API e alvos de toque WCAG (total de 158 testes passando, 0 falhas).
+
+---
+
 ## 📱 [2026-11-22] — Refinamento Mobile Clovin Tátil & Blindagem Safari iOS
 
 ### 1. 🖼️ Cards de Obras (`ProjectCard.tsx` e `PortalCoverCard.tsx`)

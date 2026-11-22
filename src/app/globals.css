@@ -128,22 +128,27 @@ body {
   transform: translateY(0) scale(0.99);
 }
 
-/* 2. Itens de Lista, Tabela e Cronograma */
-.interactive-item {
+/* 2. Itens de Lista, Tabela e Cronograma (Blindagem Mobile Touch vs Mouse Desktop) */
+.interactive-item,
+.stage-row {
   transform: translateZ(0);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 150ms ease-out,
     border-color 150ms ease-out;
 }
 
-.interactive-item:hover {
-  transform: translateX(3px);
-  background-color: #F8FAFC;
-  border-color: #D1D5DB;
+@media (hover: hover) and (pointer: fine) {
+  .interactive-item:hover,
+  .stage-row:hover {
+    background-color: #F8FAFC;
+    border-color: #E2E8F0;
+  }
 }
 
-.interactive-item:active {
-  transform: translateX(1px);
+.interactive-item:active,
+.stage-row:active {
+  transform: scale(0.99);
 }
 
 /* 3. Botão Principal: Carbono (#171717) com relevo tátil físico */

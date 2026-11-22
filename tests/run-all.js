@@ -18,6 +18,7 @@ const testFiles = [
   "tests/date-union-regression.test.js",
   "tests/route-handlers.test.js",
   "tests/tenant-idor-isolation.test.js",
+  "tests/stage-status-selector.test.js",
 ];
 
 const proc = spawn(process.execPath, ["--test", ...testFiles], {
