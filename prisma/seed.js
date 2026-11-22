@@ -20,12 +20,8 @@ async function main() {
     },
   });
 
-  // 2. Criar ou Atualizar Usuário Demo Mariana (Sem apagar outros usuários!)
-  // A senha "senha123" só é utilizada fora de produção. Em produção, gera senha aleatória inalcançável.
-  const isProduction = process.env.NODE_ENV === "production";
-  const marianaPassword = isProduction
-    ? crypto.randomBytes(32).toString("hex")
-    : "senha123";
+  // 2. Criar ou Atualizar Usuário Demo Mariana (Conta pública de teste para visitantes e recrutadores)
+  const marianaPassword = "senha123";
   const passwordHash = await bcrypt.hash(marianaPassword, 10);
 
   const existingMariana = await prisma.user.findUnique({
@@ -33,16 +29,14 @@ async function main() {
   });
 
   if (existingMariana) {
-    if (isProduction) {
-      await prisma.user.update({
-        where: { email: "mariana@studiorios.com.br" },
-        data: {
-          passwordHash,
-          role: "OWNER",
-          status: "ACTIVE",
-        },
-      });
-    }
+    await prisma.user.update({
+      where: { email: "mariana@studiorios.com.br" },
+      data: {
+        passwordHash,
+        role: "OWNER",
+        status: "ACTIVE",
+      },
+    });
   } else {
     await prisma.user.create({
       data: {
