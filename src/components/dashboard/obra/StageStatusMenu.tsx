@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, useId } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Check } from "lucide-react";
 
 export type StageStatusValue = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
@@ -16,7 +17,7 @@ export const STATUS_OPTIONS: StatusOption[] = [
   { value: "COMPLETED", label: "Concluída" },
 ];
 
-export function getStatusLabel(status: string): string {
+export function getStatusLabel(status: string | null | undefined): string {
   switch (status) {
     case "COMPLETED":
       return "Concluída";
@@ -27,6 +28,13 @@ export function getStatusLabel(status: string): string {
       return "Não iniciada";
   }
 }
+
+// Token único de empilhamento para os menus flutuantes no body
+export const MENU_PORTAL_Z_INDEX = 9999;
+
+const MENU_WIDTH = 176;
+const ESTIMATED_MENU_HEIGHT = 152;
+const VIEWPORT_MARGIN = 8;
 
 interface StageStatusMenuProps {
   currentStatus: StageStatusValue | string;
@@ -45,10 +53,17 @@ export function StageStatusMenu({
   const [optimisticStatus, setOptimisticStatus] = useState<string>(currentStatus);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [menuCoords, setMenuCoords] = useState<{ top: number; left: number; openUpwards: boolean }>({
+    top: 0,
+    left: 0,
+    openUpwards: false,
+  });
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const openTimeRef = useRef<number>(0);
+  const initialScrollYRef = useRef<number>(0);
   const listboxId = useId();
 
   // Sincroniza estado com props quando o valor externo mudar
@@ -56,23 +71,96 @@ export function StageStatusMenu({
     setOptimisticStatus(currentStatus);
   }, [currentStatus]);
 
-  // Fecha menu ao clicar fora
+  // Calcula a posição do menu em relação ao viewport (position: fixed via Portal)
+  const calculatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // Alinhamento rigoroso da borda direita do menu com a borda direita do botão
+    let left = rect.right - MENU_WIDTH;
+    // Limita para nunca vazar a tela (margem segura de 8px)
+    left = Math.max(VIEWPORT_MARGIN, Math.min(left, viewportWidth - MENU_WIDTH - VIEWPORT_MARGIN));
+
+    // Flip vertical: se não houver espaço abaixo (menos que a altura do menu), abre para cima
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const openUpwards = spaceBelow < ESTIMATED_MENU_HEIGHT + 16 && spaceAbove > ESTIMATED_MENU_HEIGHT;
+
+    const top = openUpwards
+      ? Math.max(VIEWPORT_MARGIN, rect.top - ESTIMATED_MENU_HEIGHT - 6)
+      : Math.min(viewportHeight - ESTIMATED_MENU_HEIGHT - VIEWPORT_MARGIN, rect.bottom + 6);
+
+    setMenuCoords({ top, left, openUpwards });
+  }, []);
+
+  // Fecha o menu e devolve o foco ao botão
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
+  // Gerenciamento de eventos quando aberto: fecha ao rolar, redimensionar, clicar fora ou abrir outro menu
   useEffect(() => {
     if (!isOpen) return;
 
-    const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+    calculatePosition();
+    openTimeRef.current = Date.now();
+    initialScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+
+    // 1. Fechar ao rolar a página (com proteção contra micro-scroll acidental no toque)
+    const handleScroll = () => {
+      if (Date.now() - openTimeRef.current < 100) return;
+      if (Math.abs(window.scrollY - initialScrollYRef.current) > 8) {
         setIsOpen(false);
       }
     };
 
+    // 2. Fechar ao redimensionar a janela
+    const handleResize = () => {
+      setIsOpen(false);
+    };
+
+    // 3. Fechar ao clicar fora (do trigger e do portal)
+    const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (
+        containerRef.current?.contains(target) ||
+        listRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setIsOpen(false);
+    };
+
+    // 4. Fechar quando outro menu for aberto (garante apenas 1 menu aberto na tela inteira)
+    const handleOtherMenuOpen = (e: Event) => {
+      const custom = e as CustomEvent<{ menuId: string }>;
+      if (custom.detail?.menuId !== listboxId) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+    window.addEventListener("resize", handleResize);
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("touchstart", handleOutsideClick, { passive: true });
+    window.addEventListener("obrasync:close-menus", handleOtherMenuOpen);
+
+    // Avisa todos os outros menus para fecharem
+    window.dispatchEvent(
+      new CustomEvent("obrasync:close-menus", { detail: { menuId: listboxId } })
+    );
+
     return () => {
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+      window.removeEventListener("resize", handleResize);
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("touchstart", handleOutsideClick);
+      window.removeEventListener("obrasync:close-menus", handleOtherMenuOpen);
     };
-  }, [isOpen]);
+  }, [isOpen, calculatePosition, listboxId]);
 
   // Posiciona índice focado quando abre
   useEffect(() => {
@@ -95,16 +183,14 @@ export function StageStatusMenu({
   const handleSelectOption = useCallback(
     async (newStatus: StageStatusValue) => {
       if (newStatus === optimisticStatus || isUpdating) {
-        setIsOpen(false);
-        triggerRef.current?.focus();
+        closeMenu();
         return;
       }
 
       const previousStatus = optimisticStatus;
       // 1. Atualização Otimista Imediata (Feedback instantâneo)
       setOptimisticStatus(newStatus);
-      setIsOpen(false);
-      triggerRef.current?.focus();
+      closeMenu();
       setIsUpdating(true);
 
       try {
@@ -122,13 +208,14 @@ export function StageStatusMenu({
         setIsUpdating(false);
       }
     },
-    [optimisticStatus, isUpdating, onSelect, onError]
+    [optimisticStatus, isUpdating, onSelect, onError, closeMenu]
   );
 
   const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      calculatePosition();
       setIsOpen(true);
     }
   };
@@ -136,8 +223,7 @@ export function StageStatusMenu({
   const handleListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      setIsOpen(false);
-      triggerRef.current?.focus();
+      closeMenu();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       setFocusedIndex((prev) => (prev + 1) % STATUS_OPTIONS.length);
@@ -145,6 +231,16 @@ export function StageStatusMenu({
       e.preventDefault();
       setFocusedIndex((prev) => (prev - 1 + STATUS_OPTIONS.length) % STATUS_OPTIONS.length);
     } else if (e.key === "Tab") {
+      closeMenu();
+    }
+  };
+
+  const toggleOpen = () => {
+    if (disabled || isUpdating) return;
+    if (!isOpen) {
+      calculatePosition();
+      setIsOpen(true);
+    } else {
       setIsOpen(false);
     }
   };
@@ -153,12 +249,12 @@ export function StageStatusMenu({
   const getTriggerStyles = () => {
     switch (optimisticStatus) {
       case "COMPLETED":
-        return "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100/70";
+        return "bg-emerald-50 text-emerald-800 border-emerald-300";
       case "IN_PROGRESS":
-        return "bg-[#18181B] text-white border-[#18181B] hover:bg-zinc-800";
+        return "bg-[#18181B] text-white border-[#18181B]";
       case "NOT_STARTED":
       default:
-        return "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200/70";
+        return "bg-zinc-100 text-zinc-700 border-zinc-200";
     }
   };
 
@@ -173,9 +269,9 @@ export function StageStatusMenu({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         aria-label={`Status da etapa: ${getStatusLabel(optimisticStatus)}. Clique para alterar.`}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggleOpen}
         onKeyDown={handleTriggerKeyDown}
-        className={`group relative flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl border transition-all duration-150 select-none min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-1 active:scale-[0.98] ${getTriggerStyles()} ${
+        className={`group relative flex items-center justify-between gap-1.5 px-2 py-1 text-xs font-bold rounded-xl border select-none min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-1 active:scale-[0.98] ${getTriggerStyles()} ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         }`}
       >
@@ -189,8 +285,8 @@ export function StageStatusMenu({
         />
       </button>
 
-      {/* Menu Customizado Flutuante com Acessibilidade ARIA */}
-      {isOpen && (
+      {/* Menu Flutuante Renderizado no document.body via Portal para imunidade a Stacking Contexts */}
+      {isOpen && typeof document !== "undefined" && createPortal(
         <div
           ref={listRef}
           id={listboxId}
@@ -198,7 +294,14 @@ export function StageStatusMenu({
           tabIndex={-1}
           aria-label="Opções de status da etapa"
           onKeyDown={handleListKeyDown}
-          className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white p-1.5 shadow-xl border border-zinc-200/90 z-40 animate-in fade-in zoom-in-95 duration-150 select-none focus:outline-none"
+          style={{
+            position: "fixed",
+            top: `${menuCoords.top}px`,
+            left: `${menuCoords.left}px`,
+            width: `${MENU_WIDTH}px`,
+            zIndex: MENU_PORTAL_Z_INDEX,
+          }}
+          className="rounded-xl bg-white p-1.5 shadow-2xl border border-zinc-200/95 select-none focus:outline-none animate-in fade-in zoom-in-95 duration-100"
         >
           {STATUS_OPTIONS.map((opt, index) => {
             const isSelected = opt.value === optimisticStatus;
@@ -212,9 +315,9 @@ export function StageStatusMenu({
                 aria-selected={isSelected}
                 tabIndex={isFocused ? 0 : -1}
                 onClick={() => handleSelectOption(opt.value)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold transition-colors min-h-[40px] text-left cursor-pointer focus:outline-none ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold transition-colors min-h-[44px] text-left cursor-pointer focus:outline-none ${
                   isSelected
-                    ? "bg-zinc-100 text-zinc-900"
+                    ? "bg-zinc-100 text-zinc-900 font-extrabold"
                     : "text-zinc-700 hover:bg-zinc-50 focus:bg-zinc-50"
                 } ${isFocused ? "ring-1 ring-zinc-300" : ""}`}
               >
@@ -225,7 +328,8 @@ export function StageStatusMenu({
               </button>
             );
           })}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

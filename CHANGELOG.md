@@ -2,6 +2,32 @@
 
 ---
 
+## 📱 [2026-11-22] — Correção Definitiva de Stacking Context, Portal Fixed & Títulos sem Corte
+
+### 1. 🌐 Renderização via Portal (`createPortal` no `document.body`)
+- **Imunidade a Stacking Contexts e Overflow:** `StageStatusMenu.tsx` e `StageActionsMenu.tsx` agora são renderizados diretamente no `document.body` com `position: fixed` e token unificado `MENU_PORTAL_Z_INDEX = 9999`, extinguindo o bug em que o menu ficava preso atrás da linha seguinte da lista.
+- **Remoção de Transform Ocioso (`globals.css`):** Removido `transform: translateZ(0)` de `.stage-row` e `.interactive-item` quando em repouso, prevenindo a criação de contextos de empilhamento indesejados no CSS.
+- **Alinhamento à Direita com Clamping:** Posição calculada via `getBoundingClientRect()`, alinhando a borda direita do menu exatamente com a borda direita do botão trigger e com margem segura de 8px em relação aos limites da viewport.
+- **Flip Vertical Automático:** Abertura para cima quando a etapa estiver próxima ao rodapé ou à barra inferior de navegação (`window.innerHeight - rect.bottom < menuHeight`).
+
+### 2. 📜 Fechamento Inteligente & Proteção Touch
+- **Fechamento ao Rolar e Redimensionar:** Menus fecham automaticamente ao rolar a página ou redimensionar a janela, com proteção de 100ms contra micro-scrolls acidentais de toque no iPhone.
+- **Menu Único:** Disparo do evento customizado `obrasync:close-menus` garantindo que apenas um menu (seja de status ou de ações) fique aberto por vez na tela.
+- **Devolução de Foco:** Foco acessível é retornado imediatamente ao botão trigger ao fechar com Esc, clique fora ou seleção.
+
+### 3. ✍️ Títulos de Etapas Completos sem Reticências
+- **Sem Truncamento Indesejado (`ObraStagesTab.tsx`):** Substituído o corte por reticências por layout flexível com `break-words` alinhado ao topo (`items-start`), permitindo até 3 linhas completas sem truncar palavras ou ocultar nomes complexos de etapas.
+- **Proporção Tátil Aprimorada:** Otimizado o tamanho visual dos botões e o espaçamento do indicador numérico, liberando mais largura útil para o texto do título em telas de 375px e 390px.
+
+### 4. 📶 Resiliência Offline & Fila de Sincronização
+- **Manutenção de Status Otimista sem Rollback:** Ao alterar o status sem conexão à internet (`navigator.onLine === false` ou falha de rede), a alteração permanece visível na tela e é registrada na fila `obrasync_pending_stage_status_queue`.
+- **Sincronização Automática:** Listener de evento `online` que processa e descarrega a fila pendente assim que a conectividade for restabelecida.
+
+### 5. 🧪 Teste Automatizado de Navegador Playwright (`tests/visual-menu-check.js`)
+- Criado script de verificação visual automatizada inspecionando as coordenadas reais de cada opção do menu com `document.elementFromPoint`, provando que o elemento no topo é a própria opção e que nenhuma linha ou botão se sobrepõe ao menu.
+
+---
+
 ## 📱 [2026-11-22] — Nova Lista de Etapas Mobile & Seletor de Status Customizado (ObraSync)
 
 ### 1. 🎛️ Seletor de Status Customizado (`StageStatusMenu.tsx`)

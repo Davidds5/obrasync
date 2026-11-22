@@ -131,10 +131,8 @@ body {
 /* 2. Itens de Lista, Tabela e Cronograma (Blindagem Mobile Touch vs Mouse Desktop) */
 .interactive-item,
 .stage-row {
-  transform: translateZ(0);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 150ms ease-out,
+  transition: background-color 150ms ease-out,
     border-color 150ms ease-out;
 }
 
