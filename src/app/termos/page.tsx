@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, FileCheck, Scale, AlertTriangle } from "lucide-react";
-import { TERMS_VERSION, DPO_CONTACT_EMAIL, LEGAL_COMPANY_NAME, LEGAL_JURISDICTION } from "@/lib/legal";
+import { ArrowLeft, Scale } from "lucide-react";
+import { TERMS_VERSION, LEGAL_COMPANY_NAME, LEGAL_JURISDICTION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Termos de Uso — ObraSync",

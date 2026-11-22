@@ -18,7 +18,10 @@ export function PortalHeader({
   isDemo = false,
 }: PortalHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FBFBFA]/95 backdrop-blur-md shadow-xs">
+    <header
+      data-navbar-top="true"
+      className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FBFBFA]/95 backdrop-blur-md shadow-xs"
+    >
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 sm:px-6 py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#18181B] text-white shadow-xs">

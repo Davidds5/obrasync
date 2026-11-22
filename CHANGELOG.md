@@ -2,6 +2,92 @@
 
 ---
 
+## 🛡️ [2026-11-21] — Complemento da Fase 6: Testes de Rotas Reais, Regressão de Schemas & Isolamento IDOR
+
+### 1. 🚀 Testes de Handlers Reais de API (`tests/route-handlers.test.js` — 21 testes)
+- **Registro & Autenticação (`/api/auth`):**
+  - Rejeição com 400 quando `acceptTerms` for ausente ou false.
+  - Gravação correta e persistente de `termsAcceptedAt` e `termsVersion` (LGPD).
+  - Bloqueio com 409 quando o e-mail já estiver cadastrado na plataforma.
+  - Rejeição com 401 para credenciais com senha incorreta.
+  - Rate limiting ativo retornando 429 após 15 requisições por minuto por IP.
+- **Obras (`/api/projects` e `/api/projects/[id]`):**
+  - Criação de obra gravando obrigatoriamente o PIN do portal como hash bcrypt seguro (nunca texto plano).
+  - Edição de obra com validação rigorosa de datas válidas (ISO / formato data) e rejeição 400 para tipos incorretos.
+  - Exclusão com sucesso de etapa e relato com garantia de escopo de obra.
+- **Exclusão Definitiva de Conta (`DELETE /api/account`):**
+  - Rejeição 400 sem confirmação com senha válida ou texto estrito `"EXCLUIR"`.
+  - Cancelamento mandatório da assinatura Stripe ANTES de iniciar a transação no banco.
+  - Aborto atômico com 500 sem tocar no banco se a chamada ao Stripe falhar.
+  - Tolerância a falha do Cloudinary: exclusão no banco prossegue e registra asset em `PendingAssetCleanup` para expurgo assíncrono.
+  - Usuários não-OWNER (STAFF) excluem apenas o próprio perfil mantendo o escritório e obras intactos.
+  - Limpeza imediata do cookie `obrasync_session`.
+- **Rotas de Cron (`/api/cron/*`):**
+  - Proteção timing-safe com 401 sem header ou com secret inválido em `/api/cron/check-trials` e `/api/cron/purge-logs`.
+  - Expurgo LGPD em `/api/cron/purge-logs` removendo exclusivamente registros `AccessLog` com mais de 90 dias e preservando logs recentes.
+- **Webhook Stripe (`/api/billing/webhook`):**
+  - Rejeição 400 para assinaturas criptográficas inválidas.
+  - Gravação automática de `pastDueSince` e status `PAST_DUE` em falha de fatura (`invoice.payment_failed`).
+  - Restauração para `ACTIVE` e limpeza de `pastDueSince` na confirmação de pagamento (`invoice.payment_succeeded`).
+- **Portal do Cliente (`/api/client/portal/[token]`):**
+  - Rejeição 401 e retenção total de dados confidenciais quando o PIN informado for incorreto.
+  - Bloqueio por força bruta (Rate Limit 429) na 6ª tentativa em menos de 10 minutos por IP/token.
+  - Bloqueio 403 após período de graça de 7 dias de tolerância de inadimplência (`PAST_DUE`).
+
+### 2. 📅 Regressão Exaustiva de Tipos de Data (`tests/date-union-regression.test.js` — 70 testes)
+- **Mapeamento e Prova dos 10 Campos de Data:**
+  - Teste exaustivo dos 10 campos convertidos de `z.any()` para `z.union([z.string(), z.date()]).optional().nullable()`.
+  - Cobertura de 7 cenários por campo: String ISO, formato data `"YYYY-MM-DD"`, objeto `Date`, `null`, `undefined` (omitido), número (timestamp bruto rejeitado) e objeto arbitrário (rejeitado).
+  - 100% de compatibilidade com os inputs HTML (`<input type="date">`) e componentes da UI.
+
+### 3. 🏢 Isolamento Estrito Multi-Tenant & Prova IDOR (`tests/tenant-idor-isolation.test.js` — 9 testes)
+- **Isolamento de Recursos:**
+  - Tenant A autenticado tentando acessar recursos reais de Tenant B recebe 403/404 em todas as operações: `GET/PATCH/DELETE /api/projects/[id]`, `POST/DELETE /api/projects/[id]/stages`, `GET/POST/DELETE /api/projects/[id]/updates`, `POST/DELETE /api/projects/[id]/documents`, `GET /api/projects/[id]/pdf`.
+  - Garantia de que nenhuma rota vaza metadados ou conteúdo do Tenant B no corpo da resposta.
+- **Injeção de `tenantId` no Payload:**
+  - Tentativa maliciosa de injetar `tenantId` no body é ignorada pelo schema Zod; o recurso é sempre associado ao tenant autenticado em sessão.
+- **Controle de Acesso RBAC:**
+  - STAFF de Tenant A não tem acesso a Tenant B.
+  - Perfil CLIENT é rejeitado em rotas do painel.
+  - Rotas `/api/admin/*` restritas a `SUPER_ADMIN` (403 para donos de tenant normal).
+  - Sessão com `tokenVersion` antigo revogada imediatamente com 401.
+  - Exclusão de conta de Tenant A não afeta nenhum registro de Tenant B.
+- **Prova do Teste:**
+  - Desativação temporária da extensão multi-tenant confirma que consultas vulneráveis a IDOR seriam detectadas, comprovando a eficácia dos testes antes da reversão e restauração do filtro estrito.
+
+### 4. 📊 Ampliação da Suíte e Cobertura
+- Suíte expandida de **45 testes para 145 testes automatizados (0 falhas)** em ~2,1s.
+- Cobertura de código (`--experimental-test-coverage`) atingindo **71.56% de linhas** no core da aplicação.
+- Auditoria de segurança aprovada: 0 segredos no repositório, CSP Report-Only documentada e 0 erros no Linter ESLint.
+
+---
+
+## 🧭 [2026-11-21] — Padrão Oficial de Navegação Clovin (Variação 1: Mobile Inferior + Desktop Sidebar)
+
+### 1. 📱 Barra Inferior Mobile (< 1024px — `BottomNavBar.tsx`)
+- **Ergonomia do Polegar (Thumb Zone):** Implementação de barra inferior fixa (`h-16 + env(safe-area-inset-bottom)`) ancorada na base da tela com fundo branco translúcido (`backdrop-blur-md`), borda superior fina e sombra sutil.
+- **5 Destinos Ergonômicos:**
+  1. *Obras* (`/dashboard`): Acesso imediato à lista completa do portfólio.
+  2. *Andamento* (`/dashboard?status=IN_PROGRESS`): Filtro direto de obras ativas com badge de contagem em tempo real.
+  3. *Nova Obra (FAB Central Tátil):* Botão circular elevado de ação primária rápida (`.btn-tactile` com `scale(0.95)` ao toque).
+  4. *Exemplo Demo* (`/acompanhar/demo?preview=true`): Prévia do portal da arquiteta Mariana.
+  5. *Conta & Ajustes:* Abertura do gaveteiro tátil `MobileAccountDrawer.tsx` com dados de assinatura, plano e LGPD.
+- **Microinterações Táteis:** Indicador deslizante superior `.nav-indicator-pill` transladando suavemente (200ms `cubic-bezier(0.22, 1, 0.36, 1)`) e toque com afundamento rápido elástico `.nav-touch-item`.
+
+### 2. 💻 Barra Lateral Desktop Colapsável (≥ 1024px — `DesktopSidebarNav.tsx`)
+- **Largura Dinâmica & Persistência:** Barra lateral fixa à esquerda com suporte a colapso (`w-60` expandida / `w-[72px]` colapsada) e preferência salva automaticamente em `localStorage` (`obrasync_sidebar_collapsed`).
+- **Navegação & Indicador Lateral:** Indicador vertical `.nav-indicator-side` em carbono `#18181B` marcando a rota ativa.
+- **Ações & Perfil:** Botão de ação rápida `+ Nova Obra`, link condicional de super admin para `/admin`, botão de exclusão LGPD e card compacto de perfil da arquiteta com trigger de logout.
+- **Ajuste Fluido de Layout:** Conteúdo da página com recuo lateral responsivo (`lg:pl-60` / `lg:pl-[72px]`) com transição de 200ms.
+
+### 3. 🛡️ Blindagem com Modo Foco, Safe Paddings & Testes
+- **Atributos DOM Canônicos:** Identificadores `data-navbar-top="true"`, `data-navbar-bottom="true"` e `data-navbar-side="true"`.
+- **Modo Foco:** Blindagem CSS universal: ao ativar `.modo-foco-open`, todas as barras são ocultadas instantaneamente.
+- **Safe Padding Mobile:** `<main>` configurado com `pb-[calc(96px+env(safe-area-inset-bottom))]` prevenindo sobreposição de elementos na base da tela.
+- **Suíte de Testes:** Criação de `tests/nav-padrao.test.js` elevando a suíte para **45 testes automatizados (0 falhas)**.
+
+---
+
 ## 💎 [2026-11-21] — Fase 6: Qualidade, Modularização & Ampliação de Testes Automatizados
 
 ### 1. 🧩 Decomposição & Modularização dos Dashboards Monolíticos

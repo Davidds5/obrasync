@@ -124,7 +124,7 @@ export default function ProjectManagementPage() {
       />
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 pb-[calc(96px+env(safe-area-inset-bottom))]">
         <ObraSummaryCard project={project} />
 
         <ObraTabsNav

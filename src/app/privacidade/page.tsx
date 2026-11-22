@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Mail, Lock, Server, FileText } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { PRIVACY_POLICY_VERSION, DPO_CONTACT_EMAIL, LEGAL_COMPANY_NAME, LEGAL_JURISDICTION } from "@/lib/legal";
 
 export const metadata: Metadata = {

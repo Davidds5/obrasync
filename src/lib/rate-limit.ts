@@ -15,7 +15,7 @@ const isProduction = process.env.NODE_ENV === "production";
 const rateLimitMap: RateLimitStore = {};
 
 if (!isProduction && typeof setInterval !== "undefined") {
-  setInterval(() => {
+  const cleanupTimer = setInterval(() => {
     const now = Date.now();
     for (const id in rateLimitMap) {
       if (rateLimitMap[id].resetTime < now) {
@@ -23,6 +23,9 @@ if (!isProduction && typeof setInterval !== "undefined") {
       }
     }
   }, 5 * 60 * 1000);
+  if (cleanupTimer.unref) {
+    cleanupTimer.unref();
+  }
 }
 
 // Inicializa cliente Upstash Redis se as variáveis existirem no ambiente

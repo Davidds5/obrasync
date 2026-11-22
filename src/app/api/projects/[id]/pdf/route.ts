@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { renderToBuffer } from "@react-pdf/renderer";
+import { renderToBuffer, DocumentProps } from "@react-pdf/renderer";
 import React from "react";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
@@ -90,9 +90,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     };
 
     // Renderiza o PDF como Buffer binário
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pdfBuffer = await renderToBuffer(
-      React.createElement(ExecutiveReportDocument, { data: reportData }) as any
+      React.createElement(ExecutiveReportDocument, { data: reportData }) as unknown as React.ReactElement<DocumentProps>
     );
 
     const filename = `relatorio-${project.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}.pdf`;

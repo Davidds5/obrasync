@@ -279,6 +279,67 @@ body {
 }
 
 /* ==========================================================================
+   SISTEMA DE NAVEGAÇÃO TÁTIL CLOVIN (PADRÃO INSTAGRAM / WHATSAPP - NAV-PADRAO)
+   ========================================================================== */
+
+/* 1. Toque Tátil no Mobile (Afundamento rápido e elástico) */
+.nav-touch-item {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 150ms ease-out,
+              background-color 150ms ease-out;
+}
+.nav-touch-item:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+/* 2. Hover Refinado (Mouse Desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .nav-touch-item:hover svg {
+    transform: translateY(-2px);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-sidebar-item:hover {
+    background-color: #F4F4F6;
+    color: #18181B;
+    transform: translateX(3px);
+    transition: transform 150ms ease-out, background-color 150ms ease-out;
+  }
+}
+
+/* 3. Indicador Deslizante da Barra Inferior (Sliding Pill) */
+.nav-indicator-pill {
+  position: absolute;
+  top: 6px;
+  height: 3px;
+  width: 24px;
+  border-radius: 9999px;
+  background-color: #18181B;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              left 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 150ms ease-out;
+}
+
+/* 4. Indicador Deslizante Lateral da Sidebar */
+.nav-indicator-side {
+  position: absolute;
+  left: 0;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background-color: #18181B;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              height 200ms ease-out;
+}
+
+/* 5. Blindagem com Modo Foco */
+body.modo-foco-open [data-navbar-top="true"],
+body.modo-foco-open [data-navbar-bottom="true"],
+body.modo-foco-open [data-navbar-side="true"] {
+  display: none !important;
+}
+
+/* ==========================================================================
    ACESSIBILIDADE: PREFERS-REDUCED-MOTION
    Desliga movimentos físicos respeitando a preferência do usuário.
    ========================================================================== */
@@ -299,6 +360,15 @@ body {
   .toast-animated,
   .tab-content-fade {
     animation: none !important;
+    transform: none !important;
+  }
+  .nav-touch-item,
+  .nav-sidebar-item,
+  .nav-indicator-pill,
+  .nav-indicator-side,
+  .nav-touch-item:active,
+  .nav-touch-item:hover svg {
+    transition: opacity 100ms ease-out !important;
     transform: none !important;
   }
 }

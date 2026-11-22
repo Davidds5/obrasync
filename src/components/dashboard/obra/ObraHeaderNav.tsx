@@ -37,7 +37,10 @@ export function ObraHeaderNav({
   onOpenRegenerateModal,
 }: ObraHeaderNavProps) {
   return (
-    <header className="border-b border-zinc-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-30 shadow-xs">
+    <header
+      data-navbar-top="true"
+      className="border-b border-zinc-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-30 shadow-xs"
+    >
       <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-3.5">
         <div className="flex items-center gap-3">
           <Link
