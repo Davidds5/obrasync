@@ -62,7 +62,7 @@ export function BottomNavBar({
         <Link
           href="/dashboard"
           aria-current={activeIndex === 0 ? "page" : undefined}
-          className={`nav-touch-item relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
+          className={`nav-touch-item outline-none focus:outline-none focus-visible:outline-none relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
             activeIndex === 0 ? "text-[#18181B] font-bold" : "text-zinc-500 hover:text-zinc-900"
           }`}
         >
@@ -80,7 +80,7 @@ export function BottomNavBar({
         <Link
           href="/dashboard?status=IN_PROGRESS"
           aria-current={activeIndex === 1 ? "page" : undefined}
-          className={`nav-touch-item relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
+          className={`nav-touch-item outline-none focus:outline-none focus-visible:outline-none relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
             activeIndex === 1 ? "text-[#18181B] font-bold" : "text-zinc-500 hover:text-zinc-900"
           }`}
         >
@@ -92,8 +92,8 @@ export function BottomNavBar({
             />
             {inProgressCount > 0 && (
               <span className="absolute -top-1 -right-1.5 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-900 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-zinc-900" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
               </span>
             )}
           </div>
@@ -107,7 +107,7 @@ export function BottomNavBar({
           <button
             onClick={onOpenNewProject}
             aria-label="Cadastrar Nova Obra"
-            className="btn-tactile flex h-11 w-11 items-center justify-center rounded-2xl shadow-md text-white -mt-3 border-2 border-white"
+            className="btn-tactile outline-none focus:outline-none focus-visible:outline-none flex h-11 w-11 items-center justify-center rounded-2xl shadow-md text-white -mt-3 border-2 border-white"
           >
             <Plus size={22} strokeWidth={2.5} />
           </button>
@@ -120,7 +120,7 @@ export function BottomNavBar({
         <Link
           href="/acompanhar/demo?preview=true"
           aria-current={activeIndex === 3 ? "page" : undefined}
-          className={`nav-touch-item relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
+          className={`nav-touch-item outline-none focus:outline-none focus-visible:outline-none relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none ${
             activeIndex === 3 ? "text-[#18181B] font-bold" : "text-zinc-500 hover:text-zinc-900"
           }`}
         >
@@ -138,7 +138,7 @@ export function BottomNavBar({
         <button
           onClick={onOpenAccountMenu}
           aria-label="Configurações e Conta"
-          className="nav-touch-item relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none text-zinc-500 hover:text-zinc-900"
+          className="nav-touch-item outline-none focus:outline-none focus-visible:outline-none relative flex flex-col items-center justify-center flex-1 h-full py-1 text-center select-none text-zinc-500 hover:text-zinc-900"
         >
           <User size={20} strokeWidth={1.9} />
           <span className="text-[10px] leading-tight tracking-tight mt-1 whitespace-nowrap">

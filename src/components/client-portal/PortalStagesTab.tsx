@@ -21,16 +21,16 @@ export function PortalStagesTab({ stages }: PortalStagesTabProps) {
     <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm tab-content-fade">
       <h3 className="font-heading text-base font-bold text-stone-900 mb-6">Etapas da Reforma</h3>
 
-      <div className="relative border-l-2 border-amber-200 ml-3 sm:ml-4 space-y-6 sm:space-y-8 pl-5 sm:pl-6">
+      <div className="relative border-l-2 border-amber-200 ml-4 sm:ml-6 space-y-6 sm:space-y-8 pl-6 sm:pl-8">
         {stages.map((stage, idx) => {
           const isCompleted = stage.status === "COMPLETED";
           const isInProgress = stage.status === "IN_PROGRESS";
 
           return (
             <div key={stage.id} className="relative">
-              {/* Marcador do Ponto */}
+              {/* Marcador do Ponto com respiro lateral generoso (nunca corta na borda do card) */}
               <div
-                className={`absolute -left-[31px] sm:-left-[35px] flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border-2 ${
+                className={`absolute -left-[37px] sm:-left-[45px] flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border-2 ${
                   isCompleted
                     ? "border-emerald-600 bg-emerald-500 text-white"
                     : isInProgress

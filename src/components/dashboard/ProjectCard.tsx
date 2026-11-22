@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, AlertTriangle, MessageCircle } from "lucide-react";
+import { ArrowUpRight, AlertTriangle, MessageCircle, Building2 } from "lucide-react";
 
 interface ProjectCardProps {
   project: {
@@ -22,6 +23,19 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const percentage = project.progress?.percentage || 0;
   const delayedStages = project.progress?.delayedStages || 0;
 
+  const [hasImgError, setHasImgError] = useState(false);
+  const [imgSrc, setImgSrc] = useState(
+    project.coverImageUrl || "/demo/bancada.jpg"
+  );
+
+  const handleImageError = () => {
+    if (imgSrc !== "/demo/bancada.jpg") {
+      setImgSrc("/demo/bancada.jpg");
+    } else {
+      setHasImgError(true);
+    }
+  };
+
   const handleWhatsAppShare = () => {
     const url = `${window.location.origin}/acompanhar/${project.magicToken}`;
     const clientGreeting = project.clientName ? `Olá, ${project.clientName}!` : "Olá!";
@@ -32,26 +46,30 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <div className="bg-white group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/90 shadow-sm interactive-card">
       <div>
-        {/* Imagem de Capa */}
-        <div className="relative h-44 w-full overflow-hidden bg-zinc-100">
-          <img
-            src={
-              project.coverImageUrl ||
-              "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80"
-            }
-            alt={project.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+        {/* Imagem de Capa com Fallback Robusto */}
+        <div className="relative h-44 w-full overflow-hidden bg-zinc-900 select-none">
+          {!hasImgError ? (
+            <img
+              src={imgSrc}
+              alt={project.name}
+              onError={handleImageError}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 text-zinc-500">
+              <Building2 className="h-10 w-10 opacity-40 text-zinc-400" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 z-10 pointer-events-none">
             <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-zinc-900 shadow-xs border border-zinc-200">
               {percentage}% Concluído
             </span>
           </div>
 
           {delayedStages > 0 && (
-            <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-xs border border-rose-200">
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-xs border border-rose-200 pointer-events-none">
               <AlertTriangle className="h-3 w-3" />
               <span>{delayedStages} etapa(s) em atraso</span>
             </div>

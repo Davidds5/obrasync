@@ -31,31 +31,32 @@ export function DashboardHeader({
         collapsed ? "lg:pl-[72px]" : "lg:pl-60"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 sm:px-6 py-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
           {/* Logo visível no mobile */}
-          <div className="flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white shadow-xs">
-            <Compass className="h-5 w-5" />
+          <div className="flex lg:hidden h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white shadow-xs">
+            <Compass className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-serif-editorial text-sm sm:text-base font-bold text-zinc-900 truncate">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h1 className="font-serif-editorial text-xs sm:text-base font-bold text-zinc-900 truncate max-w-[150px] sm:max-w-none">
                 {tenant?.name || "Painel de Obras"}
               </h1>
-              <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-700 border border-zinc-200 shrink-0">
+              <span className="rounded-full bg-zinc-100 px-1.5 sm:px-2.5 py-0.5 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-700 border border-zinc-200 shrink-0">
                 {tenant?.plan || "FREE"}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500 truncate">Olá, {user?.name}</p>
+            <p className="text-[10px] sm:text-[11px] text-zinc-500 truncate">Olá, {user?.name}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onOpenNewProject}
-            className="btn-tactile flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs font-bold rounded-xl shadow-md"
+            aria-label="Cadastrar Nova Obra"
+            className="btn-tactile flex items-center gap-1 px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold rounded-xl shadow-xs"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Nova Obra</span>
             <span className="sm:hidden">Nova</span>
           </button>

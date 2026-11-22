@@ -2,6 +2,25 @@
 
 ---
 
+## 📱 [2026-11-22] — Refinamento Mobile Clovin Tátil & Blindagem Safari iOS
+
+### 1. 🖼️ Cards de Obras (`ProjectCard.tsx` e `PortalCoverCard.tsx`)
+- **Blindagem contra Falha de Imagem Externa:** Substituído o fallback remoto frágil do Unsplash por imagem local segura (`/demo/bancada.jpg`), impedindo bloqueios de CDN ou falhas de carregamento em redes móveis.
+- **Tratamento de `onError` com Placeholder Arquitetônico:** Implementado estado resiliente com ícone minimalista e gradiente escuro caso a imagem quebre, eliminando 100% o vazamento do texto alternativo `alt={project.name}` e o ícone nativo de imagem quebrada do Safari.
+- **Camadas e Pointer Events:** Adicionado `pointer-events-none` e z-indexes protegidos para evitar que badges de status colidam com textos do cabeçalho da imagem.
+
+### 2. 🧭 Barra Inferior Mobile (`BottomNavBar.tsx` e `globals.css`)
+- **Eliminação de Glitches Visuais no Safari iOS:** Adicionado `-webkit-tap-highlight-color: transparent !important` e remoção de outlines nativos do WebKit, extinguindo a caixa preta quadrada que o Safari desenhava ao tocar nos links.
+- **Alinhamento do Indicador Deslizante (`.nav-indicator-pill`):** Pílula deslizante reposicionada para `top: 0` (grudada na linha superior da barra), deslizando suavemente como um acento ativo rente à borda superior da navbar.
+- **Badge de Status de Obras em Andamento:** Atualizado de preto (`bg-zinc-900`) para ponto sutil em tom de alerta (`bg-amber-500`), garantindo contraste e eliminando confusão visual com o ícone do relógio.
+
+### 3. 📐 Header do Painel & Timeline do Portal
+- **Responsividade no `DashboardHeader.tsx`:** Otimização para telas estreitas de iPhone (< 390px) com tamanhos harmoniosos, evitando o truncamento precoce do nome do escritório e prevenindo compressão da badge `PRO`.
+- **Timeline de Etapas (`PortalStagesTab.tsx`):** Aumento do respiro lateral para 24px entre o marcador de checkmark e a margem externa do card, centralizando o círculo na linha da timeline sem encostar ou cortar na borda da tela.
+- **Navbar da Landing Page (`Navbar.tsx`):** Ocultação inteligente do botão superior "Cadastrar" enquanto o menu mobile está aberto, evitando duplicidade com a ação do dropdown.
+
+---
+
 ## 🛡️ [2026-11-21] — Complemento da Fase 6: Testes de Rotas Reais, Regressão de Schemas & Isolamento IDOR
 
 ### 1. 🚀 Testes de Handlers Reais de API (`tests/route-handlers.test.js` — 21 testes)

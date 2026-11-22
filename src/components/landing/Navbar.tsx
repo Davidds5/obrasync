@@ -83,16 +83,18 @@ export function Navbar({ onOpenLogin, onOpenRegister }: NavbarProps) {
 
         {/* Botão Mobile Hamburger */}
         <div className="flex sm:hidden items-center gap-2">
-          <button
-            onClick={onOpenRegister}
-            className="btn-tactile px-3 py-1.5 rounded-lg text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
-          >
-            Cadastrar
-          </button>
+          {!mobileMenuOpen && (
+            <button
+              onClick={onOpenRegister}
+              className="btn-tactile px-3 py-1.5 rounded-lg text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
+            >
+              Cadastrar
+            </button>
+          )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-1.5 text-[#171717] hover:bg-[#F8FAFC] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B]"
-            aria-label="Abrir menu"
+            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
