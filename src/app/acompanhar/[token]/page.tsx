@@ -145,16 +145,21 @@ export default function ClientPortalPage() {
     <div className="min-h-screen text-[#141416] antialiased pb-20 selection:bg-[#18181B] selection:text-white bg-[#FBFBFA]">
       {/* Barra de Retorno Exclusiva da Arquiteta */}
       {isPreviewMode && isArchitectLogged && (
-        <div className="bg-[#18181B] text-[#FAF6F0] px-6 py-2 text-xs flex items-center justify-between border-b border-stone-800 animate-in fade-in duration-200">
-          <span className="font-medium flex items-center gap-1.5 text-stone-300">
-            👁️ Modo Pré-visualização: você está conferindo como o seu cliente enxerga este portal.
-          </span>
+        <div className="bg-[#18181B] text-[#FAF6F0] px-3.5 sm:px-6 py-2 text-xs flex items-center justify-between gap-2.5 border-b border-stone-800 animate-in fade-in duration-200">
+          <div className="flex items-center gap-1.5 text-stone-300 min-w-0">
+            <span className="shrink-0 text-sm">👁️</span>
+            <span className="text-[11px] sm:text-xs font-medium truncate">
+              <span className="hidden sm:inline">Modo Pré-visualização: você está conferindo como o seu cliente enxerga este portal.</span>
+              <span className="sm:hidden font-semibold">Prévia do Portal do Cliente</span>
+            </span>
+          </div>
           <Link
             href="/dashboard"
-            className="flex items-center gap-1 font-bold text-stone-300 hover:text-white transition"
+            className="flex items-center gap-1 font-bold text-stone-200 hover:text-white transition shrink-0 whitespace-nowrap text-[11px] sm:text-xs bg-stone-800/90 hover:bg-stone-700 px-2.5 py-1 rounded-lg border border-stone-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Voltar ao Painel</span>
+            <span>Voltar</span>
+            <span className="hidden sm:inline">ao Painel</span>
           </Link>
         </div>
       )}

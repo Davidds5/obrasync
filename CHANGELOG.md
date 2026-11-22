@@ -16,7 +16,8 @@
 - **Resolução do Botão "Exemplo" (`/acompanhar/demo`):** Adicionado suporte nativo na rota `/api/client/portal/[token]` para resolver o alias `"demo"` apontando para a obra de demonstração oficial (`a12aa6c6-0292-42c9-8af6-8f737f59ea6e` / `jardins-340-token-demo`) com isenção de PIN e bloqueio de trial, garantindo que o clique no botão "Exemplo" abra o portal demonstrativo instantaneamente.
 
 ### 3. 📐 Header do Painel & Timeline do Portal
-- **Responsividade no `DashboardHeader.tsx`:** Otimização para telas estreitas de iPhone (< 390px) com tamanhos harmoniosos, evitando o truncamento precoce do nome do escritório e prevenindo compressão da badge `PRO`.
+- **Responsividade no `DashboardHeader.tsx` & `PortalHeader.tsx`:** Otimização para telas estreitas de iPhone (< 390px) com alinhamento vertical rigoroso na mesma linha (`h-8`), pílula de progresso com `whitespace-nowrap` sem quebra em duas linhas e botão "Tela Cheia" proporcional.
+- **Barra de Pré-visualização da Arquiteta (`page.tsx`):** Ocultação de textos excessivos no mobile com botão tátil `[← Voltar]` protegido com `shrink-0` e `whitespace-nowrap`, eliminando a quebra em 3 linhas ("Voltar", "← ao", "Painel").
 - **Timeline de Etapas (`PortalStagesTab.tsx`):** Aumento do respiro lateral para 24px entre o marcador de checkmark e a margem externa do card, centralizando o círculo na linha da timeline sem encostar ou cortar na borda da tela.
 - **Navbar da Landing Page (`Navbar.tsx`):** Ocultação inteligente do botão superior "Cadastrar" enquanto o menu mobile está aberto, evitando duplicidade com a ação do dropdown.
 
