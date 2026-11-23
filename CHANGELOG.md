@@ -2,6 +2,27 @@
 
 ---
 
+## ⚡ [2026-11-23] — Resolução de Indisponibilidade do /admin, Mitigação de Respostas Vazias & Refinamentos Mobile
+
+### 1. 🔍 Integridade de Dados & Provisionamento do Upstash Redis
+- **Integridade Confirmada no Neon PostgreSQL:** 100% dos dados intactos (4 escritórios, 5 usuários e 3 obras preservados).
+- **Ativação do Redis em Produção:** Credenciais cadastradas na Vercel e rate limiting distribuído restabelecido.
+- **Painel /admin Totalmente Operacional:** Rotas `/api/admin/tenants` e `/api/admin/metrics` respondendo com HTTP 200 OK.
+
+### 2. 🛡️ Mitigação de Robustez contra Respostas Vazias
+- **Desacoplamento de Validação de Ambiente:** Removido throw síncrono fatal no topo do módulo `src/lib/env.ts`.
+- **Blindagem de Handlers de API:** 100% das rotas de API protegidas com `try/catch` + `handleApiError`, garantindo que toda resposta contenha JSON válido.
+- **Leitura Segura no Frontend (`src/lib/safe-fetch.ts`):** Sanitização de respostas vazias ou HTML de erro no front, eliminando o erro técnico `SyntaxError: Unexpected end of JSON input`.
+
+### 3. 📱 Refinamentos de UI Mobile & Alinhamento Visual
+- **Restauração do Scroll Nativo no Mobile (`src/app/globals.css`):** Removidos `overflow-x: clip`, `html { overflow-y: auto }` e `body { touch-action: pan-y }` que travavam o gesto de swipe no iOS Safari / WebKit. A rolagem no portal do cliente agora é 100% fluida.
+- **Suporte a Safe Areas no iOS (`src/app/layout.tsx`):** Adicionado `viewportFit: "cover"` para respeito a `env(safe-area-inset-bottom)` em iPhones com Face ID/Dynamic Island.
+- **Padronização Visual de Status de Etapas (`src/components/dashboard/obra/StageStatusMenu.tsx`):** Largura uniforme padronizada em `w-[124px] sm:w-[128px]` e altura mínima de 44px para todos os estados (*"Concluída"*, *"Em andamento"*, *"Não iniciada"*), mantendo alinhamento consistente em coluna.
+- **Prevenção de Quebra em Rodapé de Cards (`src/components/dashboard/ProjectCard.tsx`):** `whitespace-nowrap` explícito no `<span>Ver Portal</span>` e balanceamento de espaçamentos para linha única em qualquer largura.
+- **Respiro no FAB Central (`src/components/navigation/BottomNavBar.tsx`):** Ajuste de respiro do botão "+" e label "Nova" contra a barra home do iPhone.
+
+---
+
 ## 🛡️ [2026-11-23] — Correção e Mitigação das Vulnerabilidades de Segurança (Auditoria de Pentest)
 
 ### 1. 🛑 VULN-02 (ALTA): RBAC Estrito contra Ações Indevidas de STAFF

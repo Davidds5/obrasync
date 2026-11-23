@@ -109,12 +109,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
 
       {/* Rodapé do Card com Ações Táteis */}
-      <div className="border-t border-zinc-100 bg-zinc-50/70 px-4 py-3 sm:px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <div className="border-t border-zinc-100 bg-zinc-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={handleWhatsAppShare}
-              className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 active:scale-95 transition shrink-0 whitespace-nowrap"
+              className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-emerald-700 hover:text-emerald-800 active:scale-95 transition shrink-0 whitespace-nowrap"
               title="Enviar link pelo WhatsApp"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" />
@@ -123,19 +123,19 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <span className="text-zinc-300 select-none text-xs shrink-0">•</span>
             <Link
               href={`/acompanhar/${project.magicToken}?preview=true`}
-              className="text-xs text-zinc-600 hover:text-zinc-900 active:scale-95 transition flex items-center gap-0.5 sm:gap-1 font-semibold shrink-0 whitespace-nowrap"
+              className="text-[11px] sm:text-xs text-zinc-600 hover:text-zinc-900 active:scale-95 transition flex items-center gap-0.5 sm:gap-1 font-semibold shrink-0 whitespace-nowrap"
               title="Visualizar portal do cliente"
             >
-              <span>Ver Portal</span>
+              <span className="whitespace-nowrap">Ver Portal</span>
               <ArrowUpRight className="h-3 w-3 shrink-0" />
             </Link>
           </div>
 
           <Link
             href={`/dashboard/obras/${project.id}`}
-            className="btn-tactile flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs shrink-0 whitespace-nowrap"
+            className="btn-tactile flex items-center gap-1 rounded-xl px-2.5 py-1.5 sm:px-3 text-[11px] sm:text-xs font-bold shadow-xs shrink-0 whitespace-nowrap"
           >
-            <span>Gerenciar</span>
+            <span className="whitespace-nowrap">Gerenciar</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>

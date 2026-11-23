@@ -103,15 +103,15 @@ export function BottomNavBar({
         </Link>
 
         {/* 3. Ação Rápida Central: Nova Obra (FAB Tátil) */}
-        <div className="flex flex-col items-center justify-center flex-1 h-full py-1">
+        <div className="flex flex-col items-center justify-center flex-1 h-full py-0.5">
           <button
             onClick={onOpenNewProject}
             aria-label="Cadastrar Nova Obra"
-            className="btn-tactile outline-none focus:outline-none focus-visible:outline-none flex h-11 w-11 items-center justify-center rounded-2xl shadow-md text-white -mt-3 border-2 border-white"
+            className="btn-tactile outline-none focus:outline-none focus-visible:outline-none flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl shadow-md text-white -mt-2 border-2 border-white"
           >
-            <Plus size={22} strokeWidth={2.5} />
+            <Plus size={20} strokeWidth={2.5} />
           </button>
-          <span className="text-[9px] font-bold text-zinc-700 leading-tight tracking-tight mt-0.5">
+          <span className="text-[9px] font-bold text-zinc-700 leading-tight tracking-tight mt-0.5 select-none">
             Nova
           </span>
         </div>

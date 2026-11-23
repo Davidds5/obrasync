@@ -1,9 +1,17 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { GlobalBanner } from "@/components/GlobalBanner";
 import OfflineSyncBadge from "@/components/OfflineSyncBadge";
 import { CookieBanner } from "@/components/CookieBanner";
+
+export const viewport: Viewport = {
+  themeColor: "#18181B",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+};
 
 const inter = Inter({
   subsets: ["latin"],
@@ -65,7 +73,6 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable} ${playfair.variable} antialiased`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#18181B" />
       </head>
       <body className="min-h-screen bg-[#FAFAFA] text-[#171717] selection:bg-[#171717] selection:text-white font-sans antialiased">
         <OfflineSyncBadge />
