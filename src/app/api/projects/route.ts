@@ -20,67 +20,71 @@ interface StageInput {
 
 // GET /api/projects - Lista todas as obras do tenant autenticado com cálculo de progresso
 export async function GET() {
-  const context = await getTenantContext();
-  if (!context) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  try {
+    const context = await getTenantContext();
+    if (!context) {
+      return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    }
+
+    const projects = await prisma.project.findMany({
+      where: { tenantId: context.tenant.id },
+      include: {
+        stages: {
+          orderBy: { order: "asc" },
+        },
+        updates: {
+          orderBy: { createdAt: "desc" },
+          take: 3,
+        },
+        _count: {
+          select: { updates: true, documents: true },
+        },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const formattedProjects = projects.map((project) => {
+      const progress = calculateWeightedProgress(project.stages);
+      return {
+        ...project,
+        progress,
+      };
+    });
+
+    return NextResponse.json({
+      projects: formattedProjects,
+      total: projects.length,
+    });
+  } catch (error: unknown) {
+    return handleApiError(error, "Erro ao carregar lista de obras.");
   }
-
-  const projects = await prisma.project.findMany({
-    where: { tenantId: context.tenant.id },
-    include: {
-      stages: {
-        orderBy: { order: "asc" },
-      },
-      updates: {
-        orderBy: { createdAt: "desc" },
-        take: 3,
-      },
-      _count: {
-        select: { updates: true, documents: true },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-  });
-
-  const formattedProjects = projects.map((project) => {
-    const progress = calculateWeightedProgress(project.stages);
-    return {
-      ...project,
-      progress,
-    };
-  });
-
-  return NextResponse.json({
-    projects: formattedProjects,
-    total: projects.length,
-  });
 }
 
 // POST /api/projects - Cria nova obra para o tenant com cálculo de cronograma automático
 export async function POST(req: NextRequest) {
-  // Limite de 20 criações por minuto por IP para proteção de abuse
-  const rate = await checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Limite de criação excedido. Aguarde alguns instantes." },
-      { status: 429 }
-    );
-  }
-
-  const context = await getTenantContext();
-  if (!context) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
-  }
-
-  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem cadastrar novas obras
-  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
-    return NextResponse.json(
-      { error: "Apenas proprietários do escritório (OWNER) podem cadastrar novas obras." },
-      { status: 403 }
-    );
-  }
-
   try {
+    // Limite de 20 criações por minuto por IP para proteção de abuse
+    const rate = await checkRateLimit(req, { limit: 20, windowMs: 60 * 1000 });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Limite de criação excedido. Aguarde alguns instantes." },
+        { status: 429 }
+      );
+    }
+
+    const context = await getTenantContext();
+    if (!context) {
+      return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    }
+
+    // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem cadastrar novas obras
+    if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+      return NextResponse.json(
+        { error: "Apenas proprietários do escritório (OWNER) podem cadastrar novas obras." },
+        { status: 403 }
+      );
+    }
+
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== "object") {
       return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });

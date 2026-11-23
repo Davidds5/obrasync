@@ -19,17 +19,17 @@ export const dynamic = "force-dynamic";
  * 5. customer.subscription.deleted -> Cancelamento definitivo (status EXPIRED / bloqueio)
  */
 export async function POST(req: NextRequest) {
-  if (!stripe) {
-    return NextResponse.json({ error: "Stripe não configurado no servidor." }, { status: 500 });
-  }
-
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  const rawBody = await req.text();
-  const signature = req.headers.get("stripe-signature");
-
-  let event: Stripe.Event;
-
   try {
+    if (!stripe) {
+      return NextResponse.json({ error: "Stripe não configurado no servidor." }, { status: 500 });
+    }
+
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    const rawBody = await req.text();
+    const signature = req.headers.get("stripe-signature");
+
+    let event: Stripe.Event;
+
     if (webhookSecret) {
       if (!signature) {
         return NextResponse.json(
@@ -37,7 +37,13 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+      try {
+        event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+      } catch (err: unknown) {
+        const errMessage = err instanceof Error ? err.message : "Erro desconhecido";
+        console.error("[Stripe Webhook Signature Error]:", errMessage);
+        return NextResponse.json({ error: `Webhook Signature Error: ${errMessage}` }, { status: 400 });
+      }
     } else {
       if (process.env.NODE_ENV === "production") {
         return NextResponse.json(
@@ -48,13 +54,7 @@ export async function POST(req: NextRequest) {
       // Ambiente de teste/dev local sem secret configurado
       event = JSON.parse(rawBody) as Stripe.Event;
     }
-  } catch (err: unknown) {
-    const errMessage = err instanceof Error ? err.message : "Erro desconhecido";
-    console.error("[Stripe Webhook Signature Error]:", errMessage);
-    return NextResponse.json({ error: `Webhook Signature Error: ${errMessage}` }, { status: 400 });
-  }
 
-  try {
     switch (event.type) {
       // 1. Assinatura realizada no checkout
       case "checkout.session.completed": {

@@ -14,17 +14,17 @@ interface RouteParams {
  * 🚫 Bloqueia ou desbloqueia o acesso de um escritório e de seus membros/clientes.
  */
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
-  const admin = await requireSuperAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
-      { status: 403 }
-    );
-  }
-
-  const { id } = await params;
-
   try {
+    const admin = await requireSuperAdmin();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
+        { status: 403 }
+      );
+    }
+
+    const { id } = await params;
+
     const rawBody = await req.json().catch(() => ({}));
     const validation = validateBody(adminBlockTenantSchema, rawBody);
     if (!validation.success) {

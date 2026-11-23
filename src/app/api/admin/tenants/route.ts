@@ -12,37 +12,37 @@ export const dynamic = "force-dynamic";
  * Retorna: nome do escritório, e-mail do dono, data de cadastro, status, plano, obras e dias restantes de trial.
  */
 export async function GET(req: NextRequest) {
-  const admin = await requireSuperAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
-      { status: 403 }
-    );
-  }
-
-  const { searchParams } = new URL(req.url);
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "20", 10)));
-  const search = searchParams.get("search")?.trim();
-  const statusFilter = searchParams.get("status")?.trim();
-
-  const skip = (page - 1) * limit;
-
-  const whereCondition: Prisma.TenantWhereInput = {};
-
-  if (search) {
-    whereCondition.OR = [
-      { name: { contains: search, mode: "insensitive" } },
-      { slug: { contains: search, mode: "insensitive" } },
-      { users: { some: { email: { contains: search, mode: "insensitive" } } } },
-    ];
-  }
-
-  if (statusFilter && ["TRIAL", "ACTIVE", "BLOCKED", "EXPIRED"].includes(statusFilter)) {
-    whereCondition.status = statusFilter;
-  }
-
   try {
+    const admin = await requireSuperAdmin();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
+        { status: 403 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "20", 10)));
+    const search = searchParams.get("search")?.trim();
+    const statusFilter = searchParams.get("status")?.trim();
+
+    const skip = (page - 1) * limit;
+
+    const whereCondition: Prisma.TenantWhereInput = {};
+
+    if (search) {
+      whereCondition.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { slug: { contains: search, mode: "insensitive" } },
+        { users: { some: { email: { contains: search, mode: "insensitive" } } } },
+      ];
+    }
+
+    if (statusFilter && ["TRIAL", "ACTIVE", "BLOCKED", "EXPIRED"].includes(statusFilter)) {
+      whereCondition.status = statusFilter;
+    }
+
     const [totalTenants, rawTenants] = await Promise.all([
       prismaAdmin.tenant.count({ where: whereCondition }),
       prismaAdmin.tenant.findMany({

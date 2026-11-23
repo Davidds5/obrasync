@@ -44,19 +44,29 @@ export function AuthModals({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "login", email, password }),
       });
-      const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.error || "Falha ao realizar login.");
+      let data: any = null;
+      try {
+        const text = await res.text();
+        data = text && text.trim().length > 0 ? JSON.parse(text) : null;
+      } catch {
+        data = null;
       }
 
-      if (data.user?.role === "SUPER_ADMIN") {
+      if (!res.ok) {
+        throw new Error(data?.error || "Erro ao conectar ao servidor. Por favor, tente novamente.");
+      }
+
+      if (data?.user?.role === "SUPER_ADMIN") {
         router.push("/admin");
       } else {
         router.push("/dashboard");
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erro desconhecido";
+      let msg = err instanceof Error ? err.message : "Erro ao conectar ao servidor.";
+      if (msg.includes("JSON") || msg.includes("Unexpected end") || msg.includes("SyntaxError")) {
+        msg = "Erro ao conectar ao servidor. Por favor, tente novamente em instantes.";
+      }
       setErrorMsg(msg);
     } finally {
       setLoading(false);
@@ -87,15 +97,25 @@ export function AuthModals({
           acceptTerms: true,
         }),
       });
-      const data = await res.json();
+
+      let data: any = null;
+      try {
+        const text = await res.text();
+        data = text && text.trim().length > 0 ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
 
       if (!res.ok) {
-        throw new Error(data.error || "Falha ao criar conta.");
+        throw new Error(data?.error || "Erro ao conectar ao servidor. Por favor, tente novamente.");
       }
 
       router.push("/dashboard");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erro desconhecido";
+      let msg = err instanceof Error ? err.message : "Erro ao conectar ao servidor.";
+      if (msg.includes("JSON") || msg.includes("Unexpected end") || msg.includes("SyntaxError")) {
+        msg = "Erro ao conectar ao servidor. Por favor, tente novamente em instantes.";
+      }
       setErrorMsg(msg);
     } finally {
       setLoading(false);

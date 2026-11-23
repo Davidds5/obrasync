@@ -20,6 +20,7 @@ const testFiles = [
   "tests/tenant-idor-isolation.test.js",
   "tests/stage-status-selector.test.js",
   "tests/security-fixes-audit.test.js",
+  "tests/mitigation-empty-response.test.js",
 ];
 
 const proc = spawn(process.execPath, ["--test", ...testFiles], {

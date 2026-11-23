@@ -6,6 +6,7 @@ import { AdminTenantsTable } from "@/components/admin/AdminTenantsTable";
 import { AdminBannerManager } from "@/components/admin/AdminBannerManager";
 import { AdminConfirmModal } from "@/components/admin/AdminConfirmModal";
 import { useAdminActions } from "@/hooks/useAdminActions";
+import { safeReadApiResponse } from "@/lib/safe-fetch";
 
 export default function AdminDashboardPage() {
   const [metrics, setMetrics] = useState<any>(null);
@@ -76,12 +77,12 @@ export default function AdminDashboardPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: bannerMessage, type: bannerType }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        setFeedback({ type: "success", msg: data.message });
+      const result = await safeReadApiResponse(res, "Falha ao publicar banner.");
+      if (result.ok && result.data) {
+        setFeedback({ type: "success", msg: result.data.message });
         loadDashboardData();
       } else {
-        setFeedback({ type: "error", msg: data.error });
+        setFeedback({ type: "error", msg: result.error || "Erro ao publicar banner." });
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erro desconhecido";

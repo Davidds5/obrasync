@@ -11,15 +11,15 @@ export const dynamic = "force-dynamic";
  * Utiliza prismaAdmin (cliente base SEM filtro de tenant).
  */
 export async function GET() {
-  const admin = await requireSuperAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
-      { status: 403 }
-    );
-  }
-
   try {
+    const admin = await requireSuperAdmin();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
+        { status: 403 }
+      );
+    }
+
     // 1. Total de Escritórios (Tenants) separados por status
     const [
       totalTenants,

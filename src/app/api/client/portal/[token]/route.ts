@@ -6,6 +6,7 @@ import { checkRateLimit, getTrustedClientIp } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
 import { sanitizeClientName, sanitizePublicAddress } from "@/lib/privacy";
 import { parseImagesJson } from "@/lib/json-parser";
+import { handleApiError } from "@/lib/api-response";
 
 interface RouteParams {
   params: Promise<{ token: string }>;
@@ -13,8 +14,9 @@ interface RouteParams {
 
 // GET /api/client/portal/[token] - Acesso sem atrito do cliente final via Magic Link / Token
 export async function GET(req: NextRequest, { params }: RouteParams) {
-  // Limite global de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
-  const rate = await checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
+  try {
+    // Limite global de 60 requisições por minuto por IP para visualização do cliente (segurança contra scraping/DDoS)
+    const rate = await checkRateLimit(req, { limit: 60, windowMs: 60 * 1000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Limite de requisições excedido. Por favor, aguarde alguns instantes." },
@@ -336,4 +338,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   }
 
   return response;
+  } catch (error: unknown) {
+    return handleApiError(error, "Erro ao carregar dados do portal do cliente.");
+  }
 }

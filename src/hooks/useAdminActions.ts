@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { safeReadApiResponse } from "@/lib/safe-fetch";
 
 export interface ConfirmModalState {
   isOpen: boolean;
@@ -98,12 +99,12 @@ export function useAdminActions(onSuccess: () => void) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ days: 30 }),
         });
-        const data = await res.json();
-        if (res.ok) {
-          setFeedback({ type: "success", msg: data.message });
+        const result = await safeReadApiResponse(res, "Falha ao estender período de testes.");
+        if (result.ok && result.data) {
+          setFeedback({ type: "success", msg: result.data.message });
           onSuccess();
         } else {
-          setFeedback({ type: "error", msg: data.error });
+          setFeedback({ type: "error", msg: result.error || "Erro ao estender período." });
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Erro desconhecido";
@@ -117,12 +118,12 @@ export function useAdminActions(onSuccess: () => void) {
         const res = await fetch(`/api/admin/tenants/${tenantId}/upgrade-to-pro`, {
           method: "PATCH",
         });
-        const data = await res.json();
-        if (res.ok) {
-          setFeedback({ type: "success", msg: data.message });
+        const result = await safeReadApiResponse(res, "Falha ao atualizar para Plano PRO.");
+        if (result.ok && result.data) {
+          setFeedback({ type: "success", msg: result.data.message });
           onSuccess();
         } else {
-          setFeedback({ type: "error", msg: data.error });
+          setFeedback({ type: "error", msg: result.error || "Erro ao atualizar plano." });
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Erro desconhecido";
@@ -139,12 +140,12 @@ export function useAdminActions(onSuccess: () => void) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ block: isBlocking }),
         });
-        const data = await res.json();
-        if (res.ok) {
-          setFeedback({ type: "success", msg: data.message });
+        const result = await safeReadApiResponse(res, "Falha ao alterar status de bloqueio.");
+        if (result.ok && result.data) {
+          setFeedback({ type: "success", msg: result.data.message });
           onSuccess();
         } else {
-          setFeedback({ type: "error", msg: data.error });
+          setFeedback({ type: "error", msg: result.error || "Erro ao alterar bloqueio." });
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Erro desconhecido";
@@ -156,10 +157,12 @@ export function useAdminActions(onSuccess: () => void) {
       setActionLoading("delete-banner");
       try {
         const res = await fetch("/api/admin/banner", { method: "DELETE" });
-        const data = await res.json();
-        if (res.ok) {
-          setFeedback({ type: "success", msg: data.message });
+        const result = await safeReadApiResponse(res, "Falha ao desativar banner.");
+        if (result.ok && result.data) {
+          setFeedback({ type: "success", msg: result.data.message });
           onSuccess();
+        } else {
+          setFeedback({ type: "error", msg: result.error || "Erro ao remover banner." });
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Erro desconhecido";

@@ -12,31 +12,31 @@ interface RouteParams {
 
 // POST /api/projects/[id]/stages - Adiciona uma nova etapa customizada na obra
 export async function POST(req: NextRequest, { params }: RouteParams) {
-  // 🛡️ Limite de 30 operações de etapas por minuto por IP
-  const rate = await checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Muitas requisições em pouco tempo. Por favor, aguarde 1 minuto." },
-      { status: 429 }
-    );
-  }
-
-  const { id: projectId } = await params;
-  const context = await getTenantContext();
-  if (!context) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
-  }
-
-  const project = await prisma.project.findFirst({
-    where: { id: projectId, tenantId: context.tenant.id },
-    include: { stages: true },
-  });
-
-  if (!project) {
-    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
-  }
-
   try {
+    // 🛡️ Limite de 30 operações de etapas por minuto por IP
+    const rate = await checkRateLimit(req, { limit: 30, windowMs: 60 * 1000 });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Muitas requisições em pouco tempo. Por favor, aguarde 1 minuto." },
+        { status: 429 }
+      );
+    }
+
+    const { id: projectId } = await params;
+    const context = await getTenantContext();
+    if (!context) {
+      return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    }
+
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, tenantId: context.tenant.id },
+      include: { stages: true },
+    });
+
+    if (!project) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== "object") {
       return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
@@ -72,21 +72,21 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
 // PATCH /api/projects/[id]/stages - Atualiza o status/percentual/dados de uma etapa existente
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
-  const { id: projectId } = await params;
-  const context = await getTenantContext();
-  if (!context) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
-  }
-
-  const project = await prisma.project.findFirst({
-    where: { id: projectId, tenantId: context.tenant.id },
-  });
-
-  if (!project) {
-    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
-  }
-
   try {
+    const { id: projectId } = await params;
+    const context = await getTenantContext();
+    if (!context) {
+      return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    }
+
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, tenantId: context.tenant.id },
+    });
+
+    if (!project) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== "object") {
       return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
@@ -172,37 +172,37 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
 // DELETE /api/projects/[id]/stages - Remove uma etapa específica da obra com isolamento estrito
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
-  const { id: projectId } = await params;
-  const context = await getTenantContext();
-  if (!context) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
-  }
-
-  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem excluir etapas da obra
-  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
-    return NextResponse.json(
-      { error: "Apenas proprietários do escritório (OWNER) podem excluir etapas da obra." },
-      { status: 403 }
-    );
-  }
-
-  const { searchParams } = new URL(req.url);
-  const stageId = searchParams.get("stageId");
-
-  if (!stageId) {
-    return NextResponse.json({ error: "ID da etapa é obrigatório." }, { status: 400 });
-  }
-
-  const project = await prisma.project.findFirst({
-    where: { id: projectId, tenantId: context.tenant.id },
-    select: { id: true },
-  });
-
-  if (!project) {
-    return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
-  }
-
   try {
+    const { id: projectId } = await params;
+    const context = await getTenantContext();
+    if (!context) {
+      return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    }
+
+    // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem excluir etapas da obra
+    if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+      return NextResponse.json(
+        { error: "Apenas proprietários do escritório (OWNER) podem excluir etapas da obra." },
+        { status: 403 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    const stageId = searchParams.get("stageId");
+
+    if (!stageId) {
+      return NextResponse.json({ error: "ID da etapa é obrigatório." }, { status: 400 });
+    }
+
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, tenantId: context.tenant.id },
+      select: { id: true },
+    });
+
+    if (!project) {
+      return NextResponse.json({ error: "Obra não encontrada." }, { status: 404 });
+    }
+
     const result = await prisma.stage.deleteMany({
       where: {
         id: stageId,

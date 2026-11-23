@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { validateEnv } from "@/lib/env";
 
 interface RateLimitStore {
   [key: string]: {
@@ -133,13 +134,9 @@ export async function checkRateLimit(
     }
   }
 
-  // Em produção sem Upstash Redis, o fallback em memória não é utilizado
-  if (isProduction) {
-    return {
-      allowed: true,
-      remaining: limit,
-      resetTime: Date.now() + windowMs,
-    };
+  // 🛡️ VULN-05: Em produção, o Upstash Redis é estritamente obrigatório para rate limiting distribuído
+  if (isProduction && (!redisUrl || !redisToken)) {
+    validateEnv();
   }
 
   // 2. Fallback In-Memory (ativo exclusivamente em ambiente de desenvolvimento)

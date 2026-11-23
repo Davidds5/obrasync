@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { safeReadApiResponse } from "@/lib/safe-fetch";
 import { AlertTriangle, Trash2, X, ShieldAlert } from "lucide-react";
 
 interface DeleteAccountModalProps {
@@ -34,9 +35,9 @@ export function DeleteAccountModal({ isOpen, onClose, isOwner = true }: DeleteAc
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Erro ao excluir conta.");
+      const result = await safeReadApiResponse(res, "Erro ao excluir conta.");
+      if (!result.ok) {
+        throw new Error(result.error || "Erro ao excluir conta.");
       }
 
       // Redireciona para home após exclusão concluída

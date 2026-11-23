@@ -84,8 +84,9 @@ export function validateEnv() {
   }
 }
 
-// Executa validação de inicialização
-validateEnv();
+// Nota: validateEnv() é exportado para validação sob demanda nos handlers de rotas e rate limit,
+// evitando que exceções não tratadas no nível superior do módulo causem queda do runtime serverless
+// e retornem respostas HTTP vazias sem corpo JSON.
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV || "development",

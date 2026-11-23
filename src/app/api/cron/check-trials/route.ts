@@ -15,33 +15,33 @@ export const dynamic = "force-dynamic";
  * 4. LGPD: Purge de logs de acesso (AccessLog) mais antigos que 90 dias.
  */
 export async function GET(req: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret || cronSecret.trim().length === 0) {
-    console.error("[Cron] CRON_SECRET não está configurado nas variáveis de ambiente.");
-    return NextResponse.json(
-      { error: "Acesso não autorizado ao cron: chave de segurança não configurada." },
-      { status: 401 }
-    );
-  }
-
-  const authHeader = req.headers.get("authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
-  }
-
-  const providedToken = authHeader.slice(7).trim();
-  const expectedSecretBuffer = Buffer.from(cronSecret.trim());
-  const providedTokenBuffer = Buffer.from(providedToken);
-
-  // Comparação em tempo constante para evitar Timing Attacks
-  if (
-    expectedSecretBuffer.length !== providedTokenBuffer.length ||
-    !crypto.timingSafeEqual(expectedSecretBuffer, providedTokenBuffer)
-  ) {
-    return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
-  }
-
   try {
+    const cronSecret = process.env.CRON_SECRET;
+    if (!cronSecret || cronSecret.trim().length === 0) {
+      console.error("[Cron] CRON_SECRET não está configurado nas variáveis de ambiente.");
+      return NextResponse.json(
+        { error: "Acesso não autorizado ao cron: chave de segurança não configurada." },
+        { status: 401 }
+      );
+    }
+
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
+    }
+
+    const providedToken = authHeader.slice(7).trim();
+    const expectedSecretBuffer = Buffer.from(cronSecret.trim());
+    const providedTokenBuffer = Buffer.from(providedToken);
+
+    // Comparação em tempo constante para evitar Timing Attacks
+    if (
+      expectedSecretBuffer.length !== providedTokenBuffer.length ||
+      !crypto.timingSafeEqual(expectedSecretBuffer, providedTokenBuffer)
+    ) {
+      return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
+    }
+
     const now = new Date();
     const fourDaysAhead = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
     const fiveDaysAhead = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000);

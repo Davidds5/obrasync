@@ -36,15 +36,15 @@ export async function GET() {
  * Desativa banners anteriores e publica o novo.
  */
 export async function POST(req: NextRequest) {
-  const admin = await requireSuperAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
-      { status: 403 }
-    );
-  }
-
   try {
+    const admin = await requireSuperAdmin();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
+        { status: 403 }
+      );
+    }
+
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== "object") {
       return NextResponse.json({ error: "Corpo da requisição inválido." }, { status: 400 });
@@ -87,15 +87,15 @@ export async function POST(req: NextRequest) {
  * 📢 Desativa imediatamente qualquer banner global ativo.
  */
 export async function DELETE() {
-  const admin = await requireSuperAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
-      { status: 403 }
-    );
-  }
-
   try {
+    const admin = await requireSuperAdmin();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Acesso proibido. Esta rota é restrita a Super Administradores." },
+        { status: 403 }
+      );
+    }
+
     await prismaAdmin.platformBanner.updateMany({
       where: { active: true },
       data: { active: false },

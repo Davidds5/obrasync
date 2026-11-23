@@ -22,21 +22,21 @@ export const dynamic = "force-dynamic";
  * 4. Revoga e limpa cookies de sessão.
  */
 export async function DELETE(req: NextRequest) {
-  // Limite estrito de 5 requisições por hora para operações destrutivas
-  const rate = await checkRateLimit(req, { limit: 5, windowMs: 60 * 60 * 1000 });
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Muitas tentativas. Por favor, aguarde antes de tentar novamente." },
-      { status: 429 }
-    );
-  }
-
-  const currentUser = await getCurrentUser();
-  if (!currentUser) {
-    return NextResponse.json({ error: "Acesso não autorizado." }, { status: 401 });
-  }
-
   try {
+    // Limite estrito de 5 requisições por hora para operações destrutivas
+    const rate = await checkRateLimit(req, { limit: 5, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Muitas tentativas. Por favor, aguarde antes de tentar novamente." },
+        { status: 429 }
+      );
+    }
+
+    const currentUser = await getCurrentUser();
+    if (!currentUser) {
+      return NextResponse.json({ error: "Acesso não autorizado." }, { status: 401 });
+    }
+
     const rawBody = await req.json().catch(() => ({}));
     const validation = validateBody(deleteAccountSchema, rawBody);
     if (!validation.success) {
