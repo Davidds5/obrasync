@@ -53,32 +53,36 @@ export interface RateLimitOptions {
 }
 
 /**
- * Obtém o IP confiável do cliente no ambiente de deploy da Vercel / Next.js.
- * Na infraestrutura da Vercel, o IP real é validado na borda (Edge Network)
- * e disponibilizado na propriedade nativa `req.ip` ou nos headers `x-vercel-ip` / `x-real-ip`.
- * O header `x-forwarded-for` só é considerado como último recurso em dev local,
- * pois pode conter valores arbitrários forjados pelo cliente quando não há proxy estrito.
+ * Obtém o IP confiável do cliente no ambiente de deploy da Vercel / Next.js 16.
+ * 
+ * 📌 INVESTIGAÇÃO TÉCNICA DAS FONTES (Next.js 16 + Vercel Edge):
+ * 1. `req.ip`: REMOVIDO pelo Next.js a partir da versão 15.0.0 (não existe no Next.js 16).
+ * 2. `x-vercel-ip`: NÃO EXISTE na Vercel (a Vercel documenta apenas headers de geolocalização como `x-vercel-ip-country`).
+ * 3. `x-real-ip`: Fonte primária confiável na infraestrutura da Vercel. A borda da Vercel (Edge Proxy)
+ *    sobrescreve este cabeçalho com o IP real da conexão de socket do cliente, impedindo spoofing via headers forjados.
+ * 4. `x-vercel-forwarded-for`: Header interno da Vercel que também reflete o IP verificado pela borda.
+ * 5. `x-forwarded-for`: Header padrão HTTP. Na Vercel, o IP real é mantido, mas em proxies encadeados pode
+ *    haver múltiplos IPs separados por vírgula (usado como fallback pegando o primeiro IP ou o valor direto).
  */
 export function getTrustedClientIp(req: NextRequest): string {
-  // 1. Runtime nativo da Vercel / Next.js
-  if ((req as any).ip) {
-    return (req as any).ip;
-  }
-  // 2. Header oficial e assinado pela borda da Vercel
-  const vercelIp = req.headers.get("x-vercel-ip");
-  if (vercelIp && vercelIp.trim()) {
-    return vercelIp.trim();
-  }
-  // 3. Header real-ip de reverse proxy confiável
+  // 1. x-real-ip: Injetado e garantido pela borda da Vercel (não pode ser forjado pelo cliente)
   const realIp = req.headers.get("x-real-ip");
   if (realIp && realIp.trim()) {
     return realIp.trim();
   }
-  // 4. Fallback em dev/testes locais
+
+  // 2. x-vercel-forwarded-for: Header específico da Vercel
+  const vercelForwardedFor = req.headers.get("x-vercel-forwarded-for");
+  if (vercelForwardedFor && vercelForwardedFor.trim()) {
+    return vercelForwardedFor.split(",")[0].trim();
+  }
+
+  // 3. x-forwarded-for: Padrão proxy / fallback em desenvolvimento local
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor && forwardedFor.trim()) {
     return forwardedFor.split(",")[0].trim();
   }
+
   return "anonymous-client";
 }
 

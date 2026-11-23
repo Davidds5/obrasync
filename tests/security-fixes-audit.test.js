@@ -335,27 +335,34 @@ describe("12. Correção de Vulnerabilidades da Auditoria de Segurança (ObraSyn
   // 6. VULN-01: PROTEÇÃO DE PIN COM IP CONFIÁVEL E TETO GLOBAL
   // -------------------------------------------------------------
   describe("VULN-01: Rate Limit de PIN e IP Confiável Vercel", () => {
-    test("getTrustedClientIp prioriza req.ip e x-vercel-ip em vez de x-forwarded-for forjado", () => {
+    test("getTrustedClientIp prioriza x-real-ip e x-vercel-forwarded-for em vez de x-forwarded-for forjado", () => {
       const { getTrustedClientIp } = require("../src/lib/rate-limit.ts");
 
-      // 1. Quando req.ip (runtime Next/Vercel) está presente
-      const reqWithRuntimeIp = new NextRequest("http://localhost:3000/api/client/portal/demo", {
+      // 1. Quando x-real-ip (injetado pela borda Vercel) está presente e x-forwarded-for forjado é enviado
+      const reqWithSpoofedHeaders = new NextRequest("http://localhost:3000/api/client/portal/demo", {
+        headers: {
+          "x-forwarded-for": "198.51.100.99", // Spoofing enviado pelo cliente
+          "x-real-ip": "203.0.113.10",       // IP real verificado pela borda Vercel
+        },
+      });
+      assert.strictEqual(getTrustedClientIp(reqWithSpoofedHeaders), "203.0.113.10");
+
+      // 2. Quando apenas x-vercel-forwarded-for está presente
+      const reqWithVercelForwarded = new NextRequest("http://localhost:3000/api/client/portal/demo", {
         headers: {
           "x-forwarded-for": "198.51.100.99",
-          "x-vercel-ip": "203.0.113.5",
+          "x-vercel-forwarded-for": "203.0.113.25",
         },
       });
-      Object.defineProperty(reqWithRuntimeIp, "ip", { value: "192.0.2.1" });
-      assert.strictEqual(getTrustedClientIp(reqWithRuntimeIp), "192.0.2.1");
+      assert.strictEqual(getTrustedClientIp(reqWithVercelForwarded), "203.0.113.25");
 
-      // 2. Quando apenas x-vercel-ip está presente
-      const reqWithVercelIp = new NextRequest("http://localhost:3000/api/client/portal/demo", {
+      // 3. Quando x-real-ip não está presente (ex: dev local), faz fallback para o primeiro IP de x-forwarded-for
+      const reqFallback = new NextRequest("http://localhost:3000/api/client/portal/demo", {
         headers: {
-          "x-forwarded-for": "198.51.100.99", // Spoofed
-          "x-vercel-ip": "203.0.113.10", // Confiável
+          "x-forwarded-for": "192.0.2.1, 10.0.0.1",
         },
       });
-      assert.strictEqual(getTrustedClientIp(reqWithVercelIp), "203.0.113.10");
+      assert.strictEqual(getTrustedClientIp(reqFallback), "192.0.2.1");
     });
 
     test("Teto global por token: 15 tentativas erradas com IPs diferentes bloqueia com 429 na 16ª tentativa", async () => {

@@ -12,7 +12,7 @@
 - **Permissões Operacionais Preservadas para STAFF:** O perfil `STAFF` mantém acesso completo para atualizar o status e progresso de etapas (`PATCH /api/projects/[id]/stages`) e publicar relatos com fotos no diário de obra (`POST /api/projects/[id]/updates`).
 
 ### 2. 🌐 VULN-01 (ALTA): IP Confiável no Runtime Vercel & Teto Global de PIN
-- **Extração Segura de IP (`getTrustedClientIp`):** Criada função utilitária em `src/lib/rate-limit.ts` priorizando a propriedade nativa `req.ip` fornecida pela borda da Vercel (Edge Network) e o header oficial `x-vercel-ip` / `x-real-ip`. Headers arbitrários como `x-forwarded-for` só são consultados como fallback em desenvolvimento local, impedindo ataques de spoofing de IP.
+- **Extração Segura de IP (`getTrustedClientIp`):** Função utilitária em `src/lib/rate-limit.ts` reescrita com base na documentação oficial do Next.js 16 e Vercel Edge. Identificado que `req.ip` foi removido no Next.js 15+ e que `x-vercel-ip` não existe na Vercel. A extração agora prioriza `x-real-ip` e `x-vercel-forwarded-for`, que são injetados e sobrescritos obrigatoriamente pela borda da Vercel a partir do socket real da conexão TCP. Headers forjados de `x-forwarded-for` e `x-real-ip` são sumariamente descartados pela borda (comprovado empiricamente via rota de diagnóstico em preview na Vercel).
 - **Teto Global por Obra (`pin_global_attempt:${token}`):** Adicionada trava de segurança com limite de 15 tentativas em 10 minutos por token de obra. Mesmo que um atacante utilize botnets ou forje cabeçalhos de múltiplos IPs, a 16ª tentativa incorreta bloqueia globalmente o acesso via PIN daquela obra com `HTTP 429 Too Many Requests`.
 
 ### 3. 🔑 VULN-03 (MÉDIA): Revogação Compulsória de Sessão no Logout
