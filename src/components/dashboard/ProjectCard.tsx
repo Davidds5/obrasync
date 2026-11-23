@@ -109,33 +109,34 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
 
       {/* Rodapé do Card com Ações Táteis */}
-      <div className="border-t border-zinc-100 bg-zinc-50/70 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <div className="border-t border-zinc-100 bg-zinc-50/70 px-4 py-3 sm:px-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <button
               onClick={handleWhatsAppShare}
-              className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition"
-              title="Enviar pelo WhatsApp"
+              className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 active:scale-95 transition shrink-0 whitespace-nowrap"
+              title="Enviar link pelo WhatsApp"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
               <span>WhatsApp</span>
             </button>
-            <span className="text-zinc-300">•</span>
+            <span className="text-zinc-300 select-none text-xs shrink-0">•</span>
             <Link
               href={`/acompanhar/${project.magicToken}?preview=true`}
-              className="text-xs text-zinc-600 hover:text-zinc-900 transition flex items-center gap-1 font-semibold"
+              className="text-xs text-zinc-600 hover:text-zinc-900 active:scale-95 transition flex items-center gap-0.5 sm:gap-1 font-semibold shrink-0 whitespace-nowrap"
+              title="Visualizar portal do cliente"
             >
               <span>Ver Portal</span>
-              <ArrowUpRight className="h-3 w-3" />
+              <ArrowUpRight className="h-3 w-3 shrink-0" />
             </Link>
           </div>
 
           <Link
             href={`/dashboard/obras/${project.id}`}
-            className="btn-tactile flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs"
+            className="btn-tactile flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs shrink-0 whitespace-nowrap"
           >
             <span>Gerenciar</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>
       </div>

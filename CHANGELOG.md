@@ -2,6 +2,36 @@
 
 ---
 
+## 🛡️ [2026-11-23] — Correção e Mitigação das Vulnerabilidades de Segurança (Auditoria de Pentest)
+
+### 1. 🛑 VULN-02 (ALTA): RBAC Estrito contra Ações Indevidas de STAFF
+- **Proteção de Exclusão e Configuração de Obras:** Em `src/app/api/projects/[id]/route.ts` (métodos `PATCH` e `DELETE`), adicionada checagem explícita de papel do usuário (`role`). Usuários com perfil `STAFF` que tentarem alterar metadados estruturais ou realizar soft-delete da obra são bloqueados imediatamente com código `HTTP 403 Forbidden`.
+- **Proteção de Criação de Obras:** Em `src/app/api/projects/route.ts` (`POST`), apenas `OWNER` e `SUPER_ADMIN` podem cadastrar novas obras. `STAFF` recebe 403.
+- **Proteção de Exclusão de Etapas e Documentos:** Em `src/app/api/projects/[id]/stages/route.ts` (`DELETE`) e `src/app/api/projects/[id]/documents/route.ts` (`DELETE`), a exclusão é restrita a `OWNER` e `SUPER_ADMIN`.
+- **Proteção de Checkout e Assinaturas:** Em `src/app/api/billing/checkout/route.ts` (`POST`), apenas `OWNER` e `SUPER_ADMIN` podem iniciar sessões de pagamento do Stripe para o escritório.
+- **Permissões Operacionais Preservadas para STAFF:** O perfil `STAFF` mantém acesso completo para atualizar o status e progresso de etapas (`PATCH /api/projects/[id]/stages`) e publicar relatos com fotos no diário de obra (`POST /api/projects/[id]/updates`).
+
+### 2. 🌐 VULN-01 (ALTA): IP Confiável no Runtime Vercel & Teto Global de PIN
+- **Extração Segura de IP (`getTrustedClientIp`):** Criada função utilitária em `src/lib/rate-limit.ts` priorizando a propriedade nativa `req.ip` fornecida pela borda da Vercel (Edge Network) e o header oficial `x-vercel-ip` / `x-real-ip`. Headers arbitrários como `x-forwarded-for` só são consultados como fallback em desenvolvimento local, impedindo ataques de spoofing de IP.
+- **Teto Global por Obra (`pin_global_attempt:${token}`):** Adicionada trava de segurança com limite de 15 tentativas em 10 minutos por token de obra. Mesmo que um atacante utilize botnets ou forje cabeçalhos de múltiplos IPs, a 16ª tentativa incorreta bloqueia globalmente o acesso via PIN daquela obra com `HTTP 429 Too Many Requests`.
+
+### 3. 🔑 VULN-03 (MÉDIA): Revogação Compulsória de Sessão no Logout
+- **Invalidação Server-Side Imediata:** Em `src/app/api/auth/me/route.ts` (`DELETE`), o logout padrão agora invoca incondicionalmente `revokeAllUserSessions(userId)`, incrementando o `tokenVersion` do usuário no banco de dados. Qualquer token JWT prévio capturado ou copiado por terceiros é imediatamente invalidado com `HTTP 401 Unauthorized`.
+
+### 4. 🔏 VULN-04 (MÉDIA): Sanitização de Erros em Respostas 500 (Zero Leaks)
+- **Eliminação de Vazamento de Mensagens de Banco:** Em `src/app/api/admin/tenants/route.ts` e `src/app/api/billing/webhook/route.ts`, os retornos manuais `{ error, details: errMessage }` foram substituídos por `handleApiError(error, "...")`. Mensagens internas do Prisma (códigos de constraint, nomes de colunas e stacks) agora são estritamente ocultadas em produção e testes.
+
+### 5. ⚡ VULN-05 (MÉDIA): Exigência Estrita de Upstash Redis em Produção
+- **Validação Antecipada de Ambiente (`src/lib/env.ts`):** As variáveis `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` foram adicionadas a `requiredProductionEnvVars`. Tentativas de iniciar o servidor em produção sem o Redis configurado disparam erro fatal impeditivo, garantindo que o rate limiting distribuído nunca fique inativo silenciosamente.
+
+### 6. 🛡️ VULN-06, VULN-07 e VULN-08: Hardening Adicional
+- **Ocultação de Fingerprinting (VULN-06):** Adicionado `poweredByHeader: false` no `next.config.ts`, removendo o cabeçalho `X-Powered-By: Next.js`.
+- **Política de Senhas Fortes (VULN-08):** `authRegisterSchema` em `src/lib/validations.ts` atualizado para exigir senha com no mínimo 10 caracteres (anteriormente 6).
+- **Prevenção de Quebra de Linha em Cards (`ProjectCard.tsx`):** Adicionado `shrink-0 whitespace-nowrap` e balanceamento de espaçamentos no rodapé dos cards do painel, impedindo que o link "Ver Portal" quebre para uma segunda linha em larguras compactas.
+- **Suíte de Testes Automatizados TDD (`tests/security-fixes-audit.test.js`):** Implementados 15 testes automatizados cobrindo todas as vulnerabilidades (fase Red comprovada antes das correções e Green após as correções). Suíte global expandida de 158 para 173 testes com 100% de sucesso.
+
+---
+
 ## 📱 [2026-11-23] — Desbloqueio do Scroll Touch no Portal do Cliente & Padronização de Largura dos Botões de Status
 
 ### 1. 📜 Desbloqueio de Scroll Touch no iOS Safari (`globals.css` & Portal do Cliente)

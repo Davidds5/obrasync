@@ -6,6 +6,7 @@ import { calculateWeightedProgress, getDefaultStages } from "@/lib/progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError, validateBody } from "@/lib/api-response";
 import { createProjectSchema } from "@/lib/validations";
+import { USER_ROLES } from "@/types";
 
 interface StageInput {
   name: string;
@@ -69,6 +70,14 @@ export async function POST(req: NextRequest) {
   const context = await getTenantContext();
   if (!context) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem cadastrar novas obras
+  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas proprietários do escritório (OWNER) podem cadastrar novas obras." },
+      { status: 403 }
+    );
   }
 
   try {

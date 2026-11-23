@@ -5,6 +5,7 @@ import { stripe } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError, validateBody } from "@/lib/api-response";
 import { billingCheckoutSchema } from "@/lib/validations";
+import { USER_ROLES } from "@/types";
 
 // POST /api/billing/checkout - Cria sessão de checkout no Stripe para assinatura do Plano PRO
 export async function POST(req: NextRequest) {
@@ -19,6 +20,14 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user || !user.tenantId) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem gerenciar planos e assinaturas
+  if (user.role !== USER_ROLES.OWNER && user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas proprietários do escritório (OWNER) podem gerenciar planos e assinaturas." },
+      { status: 403 }
+    );
   }
 
   const rawBody = await req.json().catch(() => ({}));

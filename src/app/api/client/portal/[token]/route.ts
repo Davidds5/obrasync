@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma, { prismaAdmin } from "@/lib/prisma";
 import { calculateWeightedProgress } from "@/lib/progress";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getTrustedClientIp } from "@/lib/rate-limit";
 import { logPlatformAccess } from "@/lib/logger";
 import { sanitizeClientName, sanitizePublicAddress } from "@/lib/privacy";
 import { parseImagesJson } from "@/lib/json-parser";
@@ -108,9 +108,28 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Rate limit específico por token + IP nas tentativas de PIN (máx. 5 por 10 min)
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "anonymous-client";
+    // 🛡️ VULN-01: Teto global por token (obra): se houver mais de 15 tentativas em 10 min no total da obra,
+    // bloqueia validação de PIN para toda a obra por 15 minutos (mitigação contra botnets e ataques distribuídos)
+    const globalPinRate = await checkRateLimit(req, {
+      limit: 15,
+      windowMs: 10 * 60 * 1000,
+      key: `pin_global_attempt:${token}`,
+    });
+
+    if (!globalPinRate.allowed) {
+      return NextResponse.json(
+        {
+          error: "O acesso a esta obra foi temporariamente bloqueado por excesso de tentativas de PIN. Por segurança, aguarde alguns minutos.",
+          requiresPin: true,
+          projectName: project.name,
+          tenantName: project.tenant?.name,
+        },
+        { status: 429 }
+      );
+    }
+
+    // Rate limit específico por IP confiável + token nas tentativas de PIN (máx. 5 por 10 min)
+    const clientIp = getTrustedClientIp(req);
     const pinRateKey = `pin_attempt:${token}:${clientIp}`;
 
     const pinRate = await checkRateLimit(req, {

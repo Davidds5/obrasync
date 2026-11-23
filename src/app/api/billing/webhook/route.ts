@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { prismaAdmin } from "@/lib/prisma";
 import { sendTenantStatusEmail } from "@/lib/email";
+import { handleApiError } from "@/lib/api-response";
 import Stripe from "stripe";
 
 export const dynamic = "force-dynamic";
@@ -179,11 +180,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ received: true, eventType: event.type });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[Stripe Webhook Handler Error]:", error);
-    return NextResponse.json(
-      { error: "Erro ao processar evento de faturamento.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao processar evento de faturamento.");
   }
 }

@@ -330,4 +330,66 @@ describe("12. Correção de Vulnerabilidades da Auditoria de Segurança (ObraSyn
       assert.strictEqual(res10.success, true, "Senha de 10 caracteres deve ser aceita");
     });
   });
+
+  // -------------------------------------------------------------
+  // 6. VULN-01: PROTEÇÃO DE PIN COM IP CONFIÁVEL E TETO GLOBAL
+  // -------------------------------------------------------------
+  describe("VULN-01: Rate Limit de PIN e IP Confiável Vercel", () => {
+    test("getTrustedClientIp prioriza req.ip e x-vercel-ip em vez de x-forwarded-for forjado", () => {
+      const { getTrustedClientIp } = require("../src/lib/rate-limit.ts");
+
+      // 1. Quando req.ip (runtime Next/Vercel) está presente
+      const reqWithRuntimeIp = new NextRequest("http://localhost:3000/api/client/portal/demo", {
+        headers: {
+          "x-forwarded-for": "198.51.100.99",
+          "x-vercel-ip": "203.0.113.5",
+        },
+      });
+      Object.defineProperty(reqWithRuntimeIp, "ip", { value: "192.0.2.1" });
+      assert.strictEqual(getTrustedClientIp(reqWithRuntimeIp), "192.0.2.1");
+
+      // 2. Quando apenas x-vercel-ip está presente
+      const reqWithVercelIp = new NextRequest("http://localhost:3000/api/client/portal/demo", {
+        headers: {
+          "x-forwarded-for": "198.51.100.99", // Spoofed
+          "x-vercel-ip": "203.0.113.10", // Confiável
+        },
+      });
+      assert.strictEqual(getTrustedClientIp(reqWithVercelIp), "203.0.113.10");
+    });
+
+    test("Teto global por token: 15 tentativas erradas com IPs diferentes bloqueia com 429 na 16ª tentativa", async () => {
+      clearSessionCookies();
+
+      // Dispara 15 tentativas de PIN incorreto forjando headers diferentes de IP a cada requisição
+      for (let i = 1; i <= 15; i++) {
+        const req = new NextRequest(`http://localhost:3000/api/client/portal/${projectA.magicToken}?pin=9999`, {
+          headers: {
+            "x-forwarded-for": `198.51.100.${i}`,
+            "x-real-ip": `198.51.100.${i}`,
+          },
+        });
+        const res = await clientPortalHandler.GET(req, {
+          params: Promise.resolve({ token: projectA.magicToken }),
+        });
+        // As 15 primeiras tentativas devem ser rejeitadas como 401 (PIN incorreto), pois cada IP só fez 1 requisição
+        assert.strictEqual(res.status, 401, `Tentativa ${i} deve ser 401 PIN incorreto`);
+      }
+
+      // 16ª tentativa: mesmo vindo de um IP totalmente novo e nunca visto antes (198.51.100.99),
+      // o teto global por token da obra foi estourado (15 tentativas em 10 min) e deve retornar 429!
+      const req16 = new NextRequest(`http://localhost:3000/api/client/portal/${projectA.magicToken}?pin=9999`, {
+        headers: {
+          "x-forwarded-for": "198.51.100.99",
+          "x-real-ip": "198.51.100.99",
+        },
+      });
+      const res16 = await clientPortalHandler.GET(req16, {
+        params: Promise.resolve({ token: projectA.magicToken }),
+      });
+      assert.strictEqual(res16.status, 429, "16ª tentativa deve retornar 429 devido ao teto global por obra");
+      const json16 = await res16.json();
+      assert.ok(json16.error.includes("bloqueado"), "Mensagem deve indicar bloqueio temporário da obra");
+    });
+  });
 });

@@ -8,7 +8,7 @@ const authRegisterSchema = z.object({
   officeName: z.string().trim().min(2).max(100),
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email(),
-  password: z.string().min(6).max(100),
+  password: z.string().min(10).max(100),
   acceptTerms: z.literal(true, {
     message: "Você deve ler e concordar com os Termos de Uso e a Política de Privacidade para criar uma conta.",
   }),

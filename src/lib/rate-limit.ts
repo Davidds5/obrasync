@@ -53,6 +53,36 @@ export interface RateLimitOptions {
 }
 
 /**
+ * Obtém o IP confiável do cliente no ambiente de deploy da Vercel / Next.js.
+ * Na infraestrutura da Vercel, o IP real é validado na borda (Edge Network)
+ * e disponibilizado na propriedade nativa `req.ip` ou nos headers `x-vercel-ip` / `x-real-ip`.
+ * O header `x-forwarded-for` só é considerado como último recurso em dev local,
+ * pois pode conter valores arbitrários forjados pelo cliente quando não há proxy estrito.
+ */
+export function getTrustedClientIp(req: NextRequest): string {
+  // 1. Runtime nativo da Vercel / Next.js
+  if ((req as any).ip) {
+    return (req as any).ip;
+  }
+  // 2. Header oficial e assinado pela borda da Vercel
+  const vercelIp = req.headers.get("x-vercel-ip");
+  if (vercelIp && vercelIp.trim()) {
+    return vercelIp.trim();
+  }
+  // 3. Header real-ip de reverse proxy confiável
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp && realIp.trim()) {
+    return realIp.trim();
+  }
+  // 4. Fallback em dev/testes locais
+  const forwardedFor = req.headers.get("x-forwarded-for");
+  if (forwardedFor && forwardedFor.trim()) {
+    return forwardedFor.split(",")[0].trim();
+  }
+  return "anonymous-client";
+}
+
+/**
  * Função de Rate Limiting Distribuído (Upstash Redis) com Fallback In-Memory em Dev
  */
 export async function checkRateLimit(
@@ -63,13 +93,12 @@ export async function checkRateLimit(
   const windowMs = options.windowMs || 60 * 1000;
   const windowSeconds = Math.max(1, Math.floor(windowMs / 1000));
 
-  // Identificador da requisição: usa chave customizada ou obtém IP do cliente
+  // Identificador da requisição: usa chave customizada ou obtém IP confiável do cliente
   let identifier: string;
   if (options.key) {
     identifier = options.key;
   } else {
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    identifier = forwardedFor ? forwardedFor.split(",")[0].trim() : "anonymous-client";
+    identifier = getTrustedClientIp(req);
   }
 
   // 1. Se Upstash Redis estiver configurado, usa rate limit distribuído multi-instâncias

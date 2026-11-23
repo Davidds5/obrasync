@@ -8,6 +8,7 @@ import { calculateWeightedProgress } from "@/lib/progress";
 import { handleApiError, validateBody } from "@/lib/api-response";
 import { parseImagesJson } from "@/lib/json-parser";
 import { updateProjectSchema } from "@/lib/validations";
+import { USER_ROLES } from "@/types";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -69,6 +70,14 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   const context = await getTenantContext();
   if (!context) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem alterar configurações/metadados da obra
+  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas proprietários do escritório (OWNER) podem alterar configurações da obra." },
+      { status: 403 }
+    );
   }
 
   try {
@@ -177,6 +186,14 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const context = await getTenantContext();
   if (!context) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem excluir obras
+  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas o proprietário do escritório (OWNER) ou administrador pode excluir obras." },
+      { status: 403 }
+    );
   }
 
   try {

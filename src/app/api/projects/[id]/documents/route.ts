@@ -5,6 +5,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 import { handleApiError, validateBody } from "@/lib/api-response";
 import { createDocumentSchema } from "@/lib/validations";
+import { USER_ROLES } from "@/types";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -101,6 +102,14 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const context = await getTenantContext();
   if (!context) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem excluir documentos
+  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas proprietários do escritório (OWNER) podem excluir documentos." },
+      { status: 403 }
+    );
   }
 
   const { searchParams } = new URL(req.url);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getTenantContext } from "@/lib/auth";
-import { STAGE_STATUS } from "@/types";
+import { STAGE_STATUS, USER_ROLES } from "@/types";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError, validateBody } from "@/lib/api-response";
 import { createStageSchema, updateStageSchema } from "@/lib/validations";
@@ -176,6 +176,14 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const context = await getTenantContext();
   if (!context) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // 🛡️ VULN-02: Apenas OWNER ou SUPER_ADMIN podem excluir etapas da obra
+  if (context.user.role !== USER_ROLES.OWNER && context.user.role !== USER_ROLES.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Apenas proprietários do escritório (OWNER) podem excluir etapas da obra." },
+      { status: 403 }
+    );
   }
 
   const { searchParams } = new URL(req.url);

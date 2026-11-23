@@ -78,7 +78,7 @@ export const authRegisterSchema = z.object({
     .max(150, "O e-mail pode ter no máximo 150 caracteres."),
   password: z
     .string()
-    .min(6, "A senha deve ter no mínimo 6 caracteres.")
+    .min(10, "A senha deve ter no mínimo 10 caracteres.")
     .max(100, "A senha pode ter no máximo 100 caracteres."),
   acceptTerms: z.literal(true, {
     message: "Você deve ler e concordar com os Termos de Uso e a Política de Privacidade para criar uma conta.",

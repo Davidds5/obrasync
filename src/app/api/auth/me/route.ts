@@ -23,21 +23,16 @@ export async function GET() {
 
 export async function DELETE(req: NextRequest) {
   const context = await getTenantContext();
-  
-  // Se solicitado revokeAll=true (ex: encerrar todas as sessões por segurança)
-  const url = new URL(req.url);
-  const revokeAll = url.searchParams.get("revokeAll") === "true";
 
-  if (context && revokeAll) {
+  // 🛡️ VULN-03: Revogação compulsória de sessão no servidor via incremento de tokenVersion
+  if (context) {
     await revokeAllUserSessions(context.user.userId);
   }
 
   await clearSessionCookie();
   return NextResponse.json({
     success: true,
-    message: revokeAll
-      ? "Todas as sessões ativas foram revogadas com sucesso."
-      : "Sessão finalizada com sucesso.",
+    message: "Sessão finalizada com sucesso e revogada no servidor.",
   });
 }
 

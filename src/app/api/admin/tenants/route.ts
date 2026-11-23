@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prismaAdmin } from "@/lib/prisma";
 import { requireSuperAdmin } from "@/lib/auth";
+import { handleApiError } from "@/lib/api-response";
 
 export const dynamic = "force-dynamic";
 
@@ -140,11 +141,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("[AdminTenants] Erro ao listar escritórios:", error);
-    return NextResponse.json(
-      { error: "Erro ao consultar lista de escritórios.", details: errMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, "Erro ao consultar lista de escritórios.");
   }
 }
