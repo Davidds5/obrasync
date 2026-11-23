@@ -142,7 +142,7 @@ export default function ClientPortalPage() {
     tenant.slug?.toLowerCase().includes("mariana");
 
   return (
-    <div className="min-h-screen text-[#141416] antialiased pb-20 selection:bg-[#18181B] selection:text-white bg-[#FBFBFA]">
+    <div className="min-h-screen min-h-[100dvh] text-[#141416] antialiased pb-32 sm:pb-28 pb-[calc(140px+env(safe-area-inset-bottom))] selection:bg-[#18181B] selection:text-white bg-[#FBFBFA]">
       {/* Barra de Retorno Exclusiva da Arquiteta */}
       {isPreviewMode && isArchitectLogged && (
         <div className="bg-[#18181B] text-[#FAF6F0] px-3.5 sm:px-6 py-2 text-xs flex items-center justify-between gap-2.5 border-b border-stone-800 animate-in fade-in duration-200">

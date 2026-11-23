@@ -18,7 +18,7 @@ interface PortalStagesTabProps {
 
 export function PortalStagesTab({ stages }: PortalStagesTabProps) {
   return (
-    <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm tab-content-fade">
+    <div className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm tab-content-fade pb-10">
       <h3 className="font-heading text-base font-bold text-stone-900 mb-6">Etapas da Reforma</h3>
 
       <div className="relative border-l-2 border-amber-200 ml-4 sm:ml-6 space-y-6 sm:space-y-8 pl-6 sm:pl-8">

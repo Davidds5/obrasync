@@ -260,7 +260,7 @@ export function StageStatusMenu({
 
   return (
     <div ref={containerRef} className="relative inline-flex items-center">
-      {/* Botão Trigger com Alvo de Toque Mínimo de 44px */}
+      {/* Botão Trigger com Alvo de Toque Mínimo de 44px e Largura Padronizada Uniforme (124px) */}
       <button
         ref={triggerRef}
         type="button"
@@ -271,11 +271,11 @@ export function StageStatusMenu({
         aria-label={`Status da etapa: ${getStatusLabel(optimisticStatus)}. Clique para alterar.`}
         onClick={toggleOpen}
         onKeyDown={handleTriggerKeyDown}
-        className={`group relative flex items-center justify-between gap-1.5 px-2 py-1 text-xs font-bold rounded-xl border select-none min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-1 active:scale-[0.98] ${getTriggerStyles()} ${
+        className={`group relative flex items-center justify-between gap-1.5 px-2.5 py-1 text-xs font-bold rounded-xl border select-none min-h-[44px] w-[124px] sm:w-[128px] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-1 active:scale-[0.98] ${getTriggerStyles()} ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         }`}
       >
-        <span className="whitespace-nowrap">{getStatusLabel(optimisticStatus)}</span>
+        <span className="whitespace-nowrap truncate">{getStatusLabel(optimisticStatus)}</span>
         <ChevronDown
           size={13}
           strokeWidth={2.5}

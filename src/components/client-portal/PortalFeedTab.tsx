@@ -40,7 +40,7 @@ export function PortalFeedTab({
   }
 
   return (
-    <div className="mt-6 space-y-6 tab-content-fade">
+    <div className="mt-6 space-y-6 tab-content-fade pb-10">
       {updates.map((update, index) => (
         <ScrollReveal key={update.id} delay={index * 60}>
           <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm interactive-card">

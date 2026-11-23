@@ -16,7 +16,7 @@ interface PortalDocumentsTabProps {
 
 export function PortalDocumentsTab({ documents }: PortalDocumentsTabProps) {
   return (
-    <div className="mt-6 space-y-4 tab-content-fade">
+    <div className="mt-6 space-y-4 tab-content-fade pb-10">
       <h3 className="font-heading text-base font-bold text-stone-900">Plantas & Documentos Aprovados</h3>
 
       {documents.length === 0 ? (

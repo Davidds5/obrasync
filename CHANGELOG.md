@@ -2,6 +2,19 @@
 
 ---
 
+## 📱 [2026-11-23] — Desbloqueio do Scroll Touch no Portal do Cliente & Padronização de Largura dos Botões de Status
+
+### 1. 📜 Desbloqueio de Scroll Touch no iOS Safari (`globals.css` & Portal do Cliente)
+- **Substituição de `overflow-x: hidden` por `overflow-x: clip`:** No iOS Safari, `overflow-x: hidden` no `html` e `body` cria um container interno de rolagem e bloqueia o gesto de rolagem vertical da janela (`touch scroll lock`). A adoção de `overflow-x: clip` elimina o overflow horizontal sem interferir no eixo Y.
+- **Ativação de Rolagem Tátil com Momentum:** Adicionado `-webkit-overflow-scrolling: touch`, `touch-action: pan-y` e `overflow-y: auto` no `html`/`body`.
+- **Safe Area Padding no Portal do Cliente (`/acompanhar/[token]`):** Adicionado `min-h-[100dvh]` e `pb-[calc(140px+env(safe-area-inset-bottom))]` (além de `pb-10` nas abas de Diário, Etapas e Plantas), garantindo que o último card de documento ou etapa nunca fique preso atrás da barra inferior do Safari e tenha rolagem fluida e confortável para cima e para baixo.
+
+### 2. 📏 Largura Padronizada Uniforme dos Botões de Status (`StageStatusMenu.tsx`)
+- **Fim do Visual Desalinhado / Jagged:** O botão do seletor de status agora possui largura fixa padronizada (`w-[124px] sm:w-[128px] shrink-0`) com `justify-between` e `px-2.5`.
+- **Alinhamento em Coluna Perfeita:** Todos os três estados ("Concluída", "Em andamento" e "Não iniciada") agora ocupam rigorosamente a mesma largura, alinhando as bordas esquerdas, direitas e os chevrons em uma linha vertical limpa e simétrica na lista de etapas.
+
+---
+
 ## 📱 [2026-11-22] — Correção Definitiva de Stacking Context, Portal Fixed & Títulos sem Corte
 
 ### 1. 🌐 Renderização via Portal (`createPortal` no `document.body`)
