@@ -1,116 +1,60 @@
-# 🏗️ ObraSync (SaaS Multi-Tenant de Gestão de Obras)
+# ObraSync — Gestão de Obras e Portal do Cliente para Arquitetos
 
-> **Plataforma SaaS Multi-Tenant** desenvolvida com **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS** e **Prisma ORM**.
-> 
-> Criada para escritórios de arquitetura, engenheiros e construtoras gerenciarem cronogramas de obras, diário de obra com fotos, plantas/documentos e fornecerem um **Portal com Magic Link exclusivo** para o cliente final acompanhar o progresso em tempo real sem necessidade de login.
+> **Problema:** escritórios de arquitetura e engenharia perdem horas toda semana enviando fotos e atualizações de obra por WhatsApp, sem histórico centralizado, sem cálculo claro de avanço físico e com clientes sem visibilidade do cronograma.
+>
+> **Solução:** aplicação web Full Stack multi-tenant onde o escritório gerencia etapas, pesos e fotos da obra, e compartilha um **Portal do Cliente via Magic Link** (mobile-first, sem necessidade de cadastro) com progresso ponderado em tempo real e relatórios em PDF.
 
----
-
-## 🌐 Ambiente de Produção (Live)
-
-| Recurso | Link |
-| :--- | :--- |
-| 🚀 **Aplicação em Produção** | [obrasync-delta.vercel.app](https://obrasync-delta.vercel.app) |
-| 📱 **Portal do Cliente (Demo)** | [Acompanhar Obra](https://obrasync-delta.vercel.app/acompanhar/a12aa6c6-0292-42c9-8af6-8f737f59ea6e) |
-| 💻 **Repositório GitHub** | [github.com/Davidds5/obrasync](https://github.com/Davidds5/obrasync) |
+- **Demo em produção:** https://obrasync-bf1t.onrender.com *(inclui link público "Ver portal de exemplo" sem login)*
 
 ---
 
-## ✨ Principais Funcionalidades
+## Stack & Arquitetura
 
-- **🏢 Arquitetura Multi-Tenant:** Cada escritório/construtora possui seu próprio workspace (`tenantId`) com isolamento estrito de dados e customização de marca.
-- **📊 Cálculo de Progresso Ponderado Real:** O percentual de avanço da obra é calculado automaticamente com base no peso e complexidade de cada etapa.
-- **📸 Diário de Obra Visual:** Linha do tempo de atualizações com fotos, eventos automáticos do sistema e controle de visibilidade (privado do escritório vs. visível para o cliente).
-- **📁 Gestão de Documentos e Plantas:** Upload e visualização de pranchas executivas, contratos, memoriais descritivos e arquivos em PDF/imagens.
-- **🪄 Magic Link / Portal do Cliente:** Acesso direto para o proprietário da obra acompanhar a evolução sem fricção de cadastros ou senhas.
-- **🔐 Autenticação & Permissões:** Autenticação stateless via JWT + senhas com hash BCrypt e controle de papéis (Owner, Staff, Client).
-
----
-
-## 🛠️ Stack Tecnológica
-
-| Camada | Tecnologia |
-| :--- | :--- |
-| **Framework Fullstack** | [Next.js 16](https://nextjs.org/) (App Router, Server Components & Route Handlers) |
-| **Frontend & UI** | [React 19](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Lucide React](https://lucide.dev/) |
-| **Linguagem** | [TypeScript 5](https://www.typescriptlang.org/) |
-| **ORM & Banco de Dados** | [Prisma ORM](https://www.prisma.io/) + Neon Serverless PostgreSQL |
-| **Segurança & Auth** | JWT (`jsonwebtoken`) + BCrypt (`bcryptjs`) |
-| **Deploy & Hosting** | [Vercel](https://vercel.com/) |
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
+- **Backend:** Node.js (Next.js Route Handlers), Prisma ORM, PostgreSQL (Neon), Zod
+- **Segurança & Infra:** JWT + bcryptjs, isolamento multi-tenant com `runWithTenant`, rate limit com Upstash Redis, anonimização de IP (LGPD)
+- **Integrações:** Stripe (assinaturas e webhooks), Cloudinary (galeria de fotos), Resend (e-mails transacionais), `@react-pdf/renderer` (relatórios)
+- **Testes & CI:** 178 testes automatizados em 32 suítes (`node:test`) + GitHub Actions CI
 
 ---
 
-## 📁 Estrutura de Pastas
+## Qualidade e Testes Automatizados
 
-```
-src/
-├── app/
-│   ├── (auth)/             # Rotas de Login e Cadastro de Escritório
-│   ├── acompanhar/[token]/ # Portal Público do Cliente via Magic Token
-│   ├── dashboard/          # Painel Administrativo do Arquiteto/Construtor
-│   │   └── obras/[id]/     # Gestão detalhada da obra (Fases, Diário, Documentos)
-│   └── api/                # Route Handlers (REST Endpoints)
-│       ├── auth/           # Login, Registro e Sessão
-│       ├── client/portal/  # Consumo público de dados do Magic Link
-│       ├── projects/       # CRUD de Obras, Etapas, Updates e Documentos
-│       └── upload/         # Upload de fotos e arquivos
-├── lib/
-│   ├── auth.ts             # Extração e validação do contexto de Tenant
-│   ├── prisma.ts           # Cliente Singleton do Prisma
-│   └── progress.ts         # Motor de cálculo de progresso ponderado
-└── prisma/
-    └── schema.prisma       # Modelagem relacional do banco de dados
-```
+A suíte oficial cobre isolamento multi-tenant/IDOR, validação Zod, webhooks Stripe, cálculo de progresso ponderado, segurança JWT/Cron (timing-safe) e anonimização de IP (LGPD):
 
----
-
-## ⚙️ Como Executar Localmente
-
-### 1. Pré-requisitos
-- [Node.js](https://nodejs.org/) (v18.18+ ou v20+)
-- npm / yarn / pnpm
-
-### 2. Clonar o Repositório
 ```bash
+npm test
+# 178 testes | 32 suítes | 0 falhas (~2.2s)
+```
+
+---
+
+## Decisões Técnicas
+
+1. **Isolamento Multi-Tenant na camada de dados:** uso de contexto por tenant (`runWithTenant`) com testes automatizados que verificam que um `OWNER`/`STAFF` do Tenant A recebe `403`/`404` ao tentar acessar recursos do Tenant B.
+2. **Portal do Cliente sem atrito:** acesso via Magic Link com validação opcional de PIN e expiração configurável, evitando abandono por cadastro obrigatório.
+3. **Webhooks Stripe resilientes:** tratamento explícito de `checkout.session.completed`, `invoice.payment_failed` (com registro de `pastDueSince` e carência) e `invoice.payment_succeeded`.
+
+---
+
+## Como Rodar Localmente
+
+```bash
+# 1. Clone o repositório e instale as dependências
 git clone https://github.com/Davidds5/obrasync.git
 cd obrasync
-```
-
-### 3. Instalar Dependências
-```bash
 npm install
-```
 
-### 4. Configurar Variáveis de Ambiente
-Copie o arquivo `.env.example` para `.env`:
-```bash
+# 2. Configure as variáveis de ambiente
 cp .env.example .env
-```
 
-Gere segredos criptográficos com `openssl rand -hex 32` para `JWT_SECRET` e `CRON_SECRET`:
-```bash
-openssl rand -hex 32
-```
-
-Configure `DATABASE_URL` e `DIRECT_URL` apontando para sua instância PostgreSQL (ex: Neon). Caso deseje popular o Super Admin inicial no primeiro seed, defina `SEED_ADMIN_PASSWORD` (mínimo de 12 caracteres).
-
-### 5. Executar Migrações e Seed
-```bash
+# 3. Gere o Prisma Client e rode as migrações
+npx prisma generate
 npx prisma migrate deploy
-node prisma/seed.js
-```
 
-### 6. Iniciar o Servidor de Desenvolvimento
-```bash
+# 4. Execute os testes e inicie o servidor
+npm test
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000) no seu navegador para acessar a aplicação!
-
----
-
-## 👨‍💻 Desenvolvedor
-
-**David Silva** — Desenvolvedor Fullstack (Java / TypeScript / Next.js)  
-- GitHub: [@Davidds5](https://github.com/Davidds5)  
-- LinkedIn: [David Silva](https://www.linkedin.com/in/david-silva-17b2882bb)
+Acesse `http://localhost:3000`.
