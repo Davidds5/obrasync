@@ -4,7 +4,7 @@
 >
 > **Solução:** aplicação web Full Stack multi-tenant onde o escritório gerencia etapas, pesos e fotos da obra, e compartilha um **Portal do Cliente via Magic Link** (mobile-first, sem necessidade de cadastro) com progresso ponderado em tempo real e relatórios em PDF.
 
-- **Demo em produção:** https://obrasync-bf1t.onrender.com *(inclui link público "Ver portal de exemplo" sem login)*
+- **Demo em produção (Vercel):** https://obrasync-delta.vercel.app *(inclui link público "Ver portal de exemplo" sem login)*
 
 ---
 
